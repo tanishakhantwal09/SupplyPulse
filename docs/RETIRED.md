@@ -15,7 +15,7 @@ but **they must not be reported** in the paper, the dashboard or a presentation.
 
 ## LEGACY result files (marked 29 Nov 2026)
 
-These files in `experiments/results/` were written by the five old scripts and are kept unchanged (nothing deleted).
+These files in `experiments/results/` were written by the old scripts and are kept unchanged (nothing deleted).
 They are **LEGACY**: produced by old code, before the PortWatch capacities, the fair evaluator and the calibration,
 and they must not be reported. The scripts now write to `experiments/runs/` (git-ignored), like every other
 experiment, so running them no longer changes these files.
@@ -29,8 +29,11 @@ experiment, so running them no longer changes these files.
 | `experiments/results/parametric_evaluation.json` | `experiments/parametric_evaluation.py` |
 | `experiments/results/graphs/parametric_fig1_divergence_curve.png`, `parametric_fig2_saturation_heatmap.png`, `parametric_fig3_financial_cost.png` | `experiments/parametric_evaluation.py` |
 
-The other figures in `experiments/results/graphs/` (`chart1`–`chart4`, `fig5`–`fig8`) come from `generate_graphs.py`,
-which still writes there; they show retired figures (above) and are LEGACY too.
+| `experiments/results/graphs/chart1_f1_comparison.png`, `chart2_response_time.png`, `chart3_carbon_penalty.png`, `chart4_feature_matrix.png` | `generate_graphs.py` (shows the retired F1 and cost figures above) |
+| `experiments/results/graphs/fig5_system_architecture.png`, `fig6_bpr_congestion_curve.png`, `fig7_confidence_zones.png`, `fig8_agent_pipeline.png` | `generate_paper_figures.py` (old BPR, gate and pipeline figures) |
+
+`generate_graphs.py` and `generate_paper_figures.py` also write to `experiments/runs/graphs/` now (29 Nov 2026), so no
+script changes a tracked file. The paper figures will come from the new results (planned `make_figures.py`).
 
 ## What replaces them
 

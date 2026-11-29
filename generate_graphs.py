@@ -10,7 +10,7 @@ import numpy as np
 import json
 import os
 
-os.makedirs("experiments/results/graphs", exist_ok=True)
+os.makedirs("experiments/runs/graphs", exist_ok=True)
 
 plt.rcParams.update({'font.family':'sans-serif','font.size':11,'axes.titlesize':13,
     'axes.titleweight':'bold','axes.spines.top':False,'axes.spines.right':False,'figure.dpi':150})
@@ -44,7 +44,7 @@ ax.axhline(y=0.991,color=GRAY,linewidth=1,linestyle='--',alpha=0.6)
 ax.text(2.4,0.976,'Brintrup\nrange',fontsize=9,color='gray',ha='right',style='italic')
 ax.set_ylim(0.75,1.05); ax.set_ylabel('F1 Score'); ax.set_facecolor('#FAFAFA')
 plt.tight_layout()
-plt.savefig('experiments/results/graphs/chart1_f1_comparison.png',bbox_inches='tight',dpi=150)
+plt.savefig('experiments/runs/graphs/chart1_f1_comparison.png',bbox_inches='tight',dpi=150)
 plt.close(); print('Chart 1 saved')
 
 # Chart 2 — Response time
@@ -61,7 +61,7 @@ ax.axhline(y=30,color='red',linewidth=2,linestyle='--',alpha=0.7)
 ax.text(3.4,38,'30s target',fontsize=10,color='red',ha='right',fontweight='bold')
 ax.set_ylabel('Seconds (log scale)'); ax.set_facecolor('#FAFAFA')
 plt.tight_layout()
-plt.savefig('experiments/results/graphs/chart2_response_time.png',bbox_inches='tight',dpi=150)
+plt.savefig('experiments/runs/graphs/chart2_response_time.png',bbox_inches='tight',dpi=150)
 plt.close(); print('Chart 2 saved')
 
 # Chart 3 — Carbon
@@ -78,7 +78,7 @@ axes[1].set_title('EU ETS Carbon Penalty (USD)\n@ $70.20/tonne EUA'); axes[1].se
 for bar,val in zip(b2,cusd):
     axes[1].text(bar.get_x()+bar.get_width()/2,bar.get_height()+5000,f'${val:,.0f}',ha='center',va='bottom',fontweight='bold')
 plt.tight_layout()
-plt.savefig('experiments/results/graphs/chart3_carbon_penalty.png',bbox_inches='tight',dpi=150)
+plt.savefig('experiments/runs/graphs/chart3_carbon_penalty.png',bbox_inches='tight',dpi=150)
 plt.close(); print('Chart 3 saved')
 
 # Chart 4 — Feature matrix
@@ -100,10 +100,10 @@ for i,(b,s,p) in enumerate(zip(br,sy,sp)):
 ax.text(0.5,-0.12,f'F1: {f1:.3f}  |  Avg response: {avg_rt:.1f}s  |  Cost: ${cost:.4f}/analysis  |  10.9× faster than Brintrup 2026',
     transform=ax.transAxes,ha='center',fontsize=10,fontweight='bold',color=NAVY)
 plt.tight_layout()
-plt.savefig('experiments/results/graphs/chart4_feature_matrix.png',bbox_inches='tight',dpi=150)
+plt.savefig('experiments/runs/graphs/chart4_feature_matrix.png',bbox_inches='tight',dpi=150)
 plt.close(); print('Chart 4 saved')
 
-print('\nAll 4 charts in: experiments/results/graphs/')
-for f in sorted(os.listdir('experiments/results/graphs/')):
-    size=os.path.getsize(f'experiments/results/graphs/{f}')/1024
+print('\nAll 4 charts in: experiments/runs/graphs/')
+for f in sorted(os.listdir('experiments/runs/graphs/')):
+    size=os.path.getsize(f'experiments/runs/graphs/{f}')/1024
     print(f'  {f} — {size:.0f} KB')

@@ -10,7 +10,7 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
 import numpy as np
 import os
 
-os.makedirs("experiments/results/graphs", exist_ok=True)
+os.makedirs("experiments/runs/graphs", exist_ok=True)
 
 plt.rcParams.update({'font.family': 'sans-serif', 'font.size': 11, 'axes.titlesize': 13,
     'axes.titleweight': 'bold', 'axes.spines.top': False, 'axes.spines.right': False, 'figure.dpi': 150})
@@ -84,7 +84,7 @@ draw_box(ax, 6, 6.0, 9.8, 1.6, "Final Unified Decision\n+ Gap 3 XAI Attribution 
          facecolor=GREEN, textcolor=NAVY, fontsize=13)
 
 plt.tight_layout(rect=[0, 0, 1, 0.97])
-plt.savefig('experiments/results/graphs/fig5_system_architecture.png', bbox_inches='tight', dpi=150)
+plt.savefig('experiments/runs/graphs/fig5_system_architecture.png', bbox_inches='tight', dpi=150)
 plt.close()
 print('Figure 5 saved')
 
@@ -131,7 +131,7 @@ ax.set_facecolor('#FAFAFA')
 ax.grid(True, alpha=0.25, linestyle=':')
 
 plt.tight_layout()
-plt.savefig('experiments/results/graphs/fig6_bpr_congestion_curve.png', bbox_inches='tight', dpi=150)
+plt.savefig('experiments/runs/graphs/fig6_bpr_congestion_curve.png', bbox_inches='tight', dpi=150)
 plt.close()
 print('Figure 6 saved')
 
@@ -178,7 +178,7 @@ ax.set_title(
 )
 
 plt.tight_layout()
-plt.savefig('experiments/results/graphs/fig7_confidence_zones.png', bbox_inches='tight', dpi=150)
+plt.savefig('experiments/runs/graphs/fig7_confidence_zones.png', bbox_inches='tight', dpi=150)
 plt.close()
 print('Figure 7 saved')
 
@@ -217,13 +217,13 @@ ax.text(8, 0.9,
 ax.text(8, 5.55, 'SupplyPulse 4-Agent Sequential Pipeline',
         ha='center', va='center', fontsize=15, fontweight='bold', color='black')
 
-plt.savefig('experiments/results/graphs/fig8_agent_pipeline.png', bbox_inches='tight', dpi=150)
+plt.savefig('experiments/runs/graphs/fig8_agent_pipeline.png', bbox_inches='tight', dpi=150)
 plt.close()
 print('Figure 8 saved')
 
-print('\nAll 4 paper figures in: experiments/results/graphs/')
+print('\nAll 4 paper figures in: experiments/runs/graphs/')
 for name in ['fig5_system_architecture.png', 'fig6_bpr_congestion_curve.png',
              'fig7_confidence_zones.png', 'fig8_agent_pipeline.png']:
-    path = f'experiments/results/graphs/{name}'
+    path = f'experiments/runs/graphs/{name}'
     size = os.path.getsize(path) / 1024
     print(f'  {name} — {size:.0f} KB')

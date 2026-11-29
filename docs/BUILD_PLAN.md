@@ -155,6 +155,8 @@ Each gap is tied to a cited paper and a measurable before/after.
 
 ## 5. Known open issues
 
+The complete list (open items, every ASSUMPTION constant, limitations, planned stages, with status) is in **docs/OPEN_ITEMS.md** (29 Nov 2026).
+
 1. **Cost model:** default vessel counts (for example 350 for a critical mega-hub) exceed the alternative ports' vessel_capacity, so BPR delays and the trade-delay cost explode. A Shanghai simulation gives a 74-day delay and about USD 94 billion. Calibrate vessel counts, capacities and daily trade values against published figures. This must be fixed before any result is reported.
    - *Status 26 Nov 2026 (Stage 1):* the delay blow-up is fixed (standard BPR alpha, ships spread per day): Shanghai now gives a ship-weighted delay of 3.0 days and a total of USD 9.1 B. **Still open:** USD 6.4 B of that is "inventory at risk", driven by 800 containers per vessel tied to severity and unsourced values; daily trade value (USD 850 M/day) is also unsourced. These are labelled ASSUMPTION and still need calibration (Section 7, item 1).
    - *Observation (development set, not tuned):* with the fixed 0.35/0.60 thresholds only 3% of development events reach PROCEED (11% of "critical" ones). To be discussed before Stage 2-3; thresholds must not be tuned on the held-out set.

@@ -55,6 +55,7 @@ def haversine_nm(lat1, lon1, lat2, lon2):
     return 2 * R * math.asin(math.sqrt(a))
 
 # ── Helper: Find nearest port ─────────────────────────────────────────────────
+# ASSUMPTION: an event is linked to a port only within 800 nm; no source (BUILD_PLAN 5, irrelevant-news item).
 def find_nearest_port(lat, lon, max_nm=800):
     nearest = None
     min_dist = float('inf')
@@ -91,6 +92,7 @@ def find_affected_commodities(port_id, route_ids):
     return list(affected_commodities)[:5]
 
 # ── Helper: Estimate freight impact ──────────────────────────────────────────
+# ASSUMPTION: freight-rate impact (%) by severity, set by hand; no source. Used as freight_impact_pct.
 FREIGHT_IMPACT = {
     'critical': {'min': 35, 'max': 65, 'mean': 48},
     'high':     {'min': 15, 'max': 35, 'mean': 24},
@@ -106,6 +108,9 @@ def estimate_freight_impact(severity, num_mentions):
 
 # ── Helper: Estimate affected vessels ────────────────────────────────────────
 def estimate_vessels(port, severity):
+    # ASSUMPTION: vessels affected by port type and severity, set by hand; no source. Since 29 Nov 2026 the
+    # pipeline uses PortWatch demand instead (agents/demand.py); these counts remain only as the labelled
+    # FALLBACK for open-ocean bypass routes.
     capacity_map = {
         'mega_hub':     {'critical': 350, 'high': 180, 'medium': 80,  'low': 25},
         'major_hub':    {'critical': 180, 'high': 90,  'medium': 40,  'low': 12},
@@ -120,6 +125,7 @@ def estimate_vessels(port, severity):
 # ── Helper: Generate agent decision ──────────────────────────────────────────
 def generate_agent_decision(port, severity, affected_routes,
                              freight_impact, vessels_affected, duration_hrs):
+    # ASSUMPTION: REROUTE if critical or high (the same rule as the pipeline's decision; never score one against the other).
     reroute       = severity in ['critical', 'high']
     alt_ports     = port.get('alternate_ports', [])
     alt_port_name = None
@@ -152,8 +158,10 @@ def generate_agent_decision(port, severity, affected_routes,
             alternate = primary_route.get('alternate_transit_days', 30)
             add_transit_days = max(0, alternate - normal)
 
+    # ASSUMPTION (dataset column only, not used by the pipeline): random cost factor USD 8,000-25,000; no source.
     estimated_cost = int(freight_impact * vessels_affected * np.random.uniform(8000, 25000))
 
+    # RETIRED (docs/RETIRED.md): confidence fixed by severity, not calculated.
     confidence = {
         'critical': 0.91, 'high': 0.82,
         'medium':   0.71, 'low':  0.58
@@ -187,6 +195,8 @@ def assign_severity(goldstein, tone, mentions):
     else:            return 'low'
 
 # ── Helper: Estimate duration ─────────────────────────────────────────────────
+# ASSUMPTION: event duration (hours) by severity, set by hand; no source. Still used for every event
+# (agents/demand.py spreads the PortWatch demand over max(duration_days, 1)).
 DURATION_MAP = {
     'critical': 144, 'high': 72, 'medium': 36, 'low': 12
 }
