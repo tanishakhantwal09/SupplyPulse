@@ -128,19 +128,34 @@ For each event, the alternates of its port are taken from `ports.json`. Ships ar
 | `capped_system_optimal` | capacity-constrained system optimum, ceiling RHO_MAX = 0.95 |
 | `bpr_no_split` | all to the best port by the same score, using travel time with all ships there |
 
-Metrics (same definitions for every strategy), weighted by diverted ships and then by events:
-- **Over-capacity share**: ships sent to a congested link with V/C > 1.
-- **Travel time**: sailing + BPR port time. **Port time**: p_i · (1 + 0.15 · v^4); 0 on open-ocean bypasses.
-- **System total time**: ship-days per day of all ships at the receiving links (diverted + existing). The system
-  optimum is guaranteed to be lowest on this measure (tested).
-- **M/G/1 wait**: Pollaczek–Khinchine, `Wq = λ·E[S²] / (2(1 − ρ))`, `E[S²] = (1 + cs²)·E[S]²`. Each congested link is one
+Metrics: **one evaluator for every strategy** (since 29 Nov 2026, `fair_port` in `experiments/gap_ablation.py`),
+weighted by diverted ships and then by events. Whatever strategy sent the ships, each link is judged at its
+**real capacity C_i** (RHO_MAX is not used here) on the ships it serves over the event, x_i per day:
+
+| Step | Formula |
+|---|---|
+| Room for diverted ships | μ_i = C_i − L_i (existing traffic keeps its slots) |
+| x_i ≤ μ_i | no queue |
+| x_i > μ_i | Newell (1982) fluid queue: E_i = (x_i − μ_i)·D ships wait, each W_i = x_i·D / (2μ_i); total E_i × W_i ship-days |
+| μ_i ≤ 0 | the ships there are counted as unplaceable, not averaged in |
+| Port time, every ship at i | p_i·(1 + 0.15·v⁴), v = (L_i + min(x_i, μ_i)) / C_i ≤ 1 |
+| Ship time | s_i + port time (+ W_i for a waiting ship); averaged over **all** ships |
+| Open-ocean bypass | no queue, no port time |
+
+- **Why BPR's v stops at 1:** once a port is full the extra delay is the queue; BPR above 1 would count it twice.
+  (Before, all 500 Suez ships at Durban gave V/C 8.3 and a BPR port time of 722 days.)
+- **A capped plan's waiting ships** are served later by its ports in proportion to the placed flow, so they count at
+  those ports like every other ship. The strategy's own unplaced share is still reported (excess-demand share).
+- **Over-capacity share**: ships at a link offered more than its capacity, (L_i + x_i)/C_i > 1.
+  **Max utilisation**: highest offered V/C. **Travel time without queue**: sailing + BPR port time only.
+- **System total time**: ship-days per day of all ships at the receiving links, BPR on the placed flow (the
+  system-optimum objective; the system optimum is lowest on it, tested).
+- **M/G/1 wait** (separate metric): Pollaczek–Khinchine, `Wq = λ·E[S²] / (2(1 − ρ))`, `E[S²] = (1 + cs²)·E[S]²`. Each congested link is one
   server with service rate = `vessel_capacity` per day (ASSUMPTION); arrivals = current load + diverted ships per day.
-  `cs² = 1.0` is an **ASSUMPTION** (exponential service, the M/M/1 case) until the Rauca et al. (2025) PDF gives a value.
-  Unstable queues (ρ ≥ 1) are reported as a share of ships; the mean wait is over stable links only. Open-ocean bypasses
-  have no queue.
+  `cs² = 1.0` is the main setting (ASSUMPTION, exponential service); sensitivities cs = 0.2 and 0.114 (Rauca et al. 2025).
+  Unstable queues (ρ ≥ 1) are reported as a share of ships; the mean wait is over stable links only.
 - **CO2 and EU ETS cost**: `agents/carbon.py` (Directive (EU) 2023/959), with the event year for the phase-in.
-- **Excess-demand share**: ships per day that do not fit under the ceiling and wait (capped strategies only).
-- **Max utilisation**: highest V/C of any congested link receiving ships.
+- **Excess-demand share**: the strategy's own ships per day that do not fit under its ceiling (capped strategies only).
 - **Limitation:** M/G/1 assumes a steady state; a 6-day surge is not a steady state, so the waits are indicative only.
 
 Because utilisation is static and vessels / duration follow the dataset rules, the result depends only on

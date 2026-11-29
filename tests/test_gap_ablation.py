@@ -44,14 +44,50 @@ def test_shanghai_case_strategies():
     assert all(so <= out[s]["system_total_time"] + 1e-9 for s in full)
 
 
-def test_waiting_ships_are_included_in_every_average():
+def _port(cap=10.0, util=0.6, sail=2.0, p=1.0, congested=True):
+    return {"name": "X", "congested": congested, "port_capacity": cap, "port_utilization": util,
+            "sailing_time_days": sail, "free_flow_days": p if congested else 0.0}
+
+
+def test_fair_port_no_queue_below_capacity():
+    f = ga.fair_port(_port(), 3.0, 6.0)                      # room 4/day, 3 arrive
+    assert f["E"] == 0 and f["EW"] == 0 and f["placeable"]
+    v = (6.0 + 3.0) / 10.0
+    assert f["port_days"] == pytest.approx(18.0 * 1.0 * (1 + 0.15 * v ** 4))
+
+
+def test_fair_port_overload_goes_to_the_queue_not_to_bpr():
+    f = ga.fair_port(_port(), 8.0, 6.0)                      # room 4/day, 8 arrive for 6 days
+    assert f["E"] == pytest.approx((8.0 - 4.0) * 6.0)        # Newell: E = (x - mu) D
+    assert f["EW"] == pytest.approx(24.0 * 8.0 * 6.0 / (2 * 4.0))   # W = x D / (2 mu)
+    assert f["port_days"] == pytest.approx(48.0 * 1.15)      # v capped at 1
+    assert f["offered_vc"] == pytest.approx(1.4)
+
+
+def test_fair_port_full_port_is_unplaceable_and_bypass_has_no_queue():
+    assert not ga.fair_port(_port(util=1.0), 2.0, 6.0)["placeable"]
+    f = ga.fair_port(_port(congested=False), 50.0, 6.0)
+    assert f["E"] == 0 and f["port_days"] == 0 and f["sail_port_days"] == pytest.approx(300 * 2.0)
+
+
+def test_waiting_ships_of_a_capped_plan_are_judged_at_the_ports_that_serve_them():
     out = ga.evaluate_case("P001", "critical", 350, 144, 2026, radius_nm=500)
     m = out["capped_user_equilibrium"]
-    assert m["waiting_ships"] > 0 and m["avg_wait_of_waiting_days"] > 0
-    assert m["travel_time_days"] > m["travel_time_placed_days"]             # waiting raises the all-ship mean
-    assert m["total_waiting_ship_days"] == pytest.approx(m["waiting_ships"] * m["avg_wait_of_waiting_days"])
-    for s in ("nearest", "user_equilibrium", "system_optimal", "free_capacity_split"):
-        assert out[s]["waiting_ships"] == 0                                  # uncapped: nobody waits
+    assert m["excess_ships"] > 0                                         # its own plan leaves ships waiting
+    assert sum(m["ports_all_ships"].values()) == 350                     # ... and they still count
+    for s in ga.STRATEGIES:
+        r = out[s]
+        assert r["travel_time_days"] >= r["travel_time_no_queue_days"] - 1e-12
+        if r["waiting_ships"] > 0:
+            assert r["total_waiting_ship_days"] == pytest.approx(r["waiting_ships"] * r["avg_wait_of_waiting_days"])
+
+
+def test_overloading_one_port_shows_up_as_queue_wait():
+    out = ga.evaluate_case("P045", "critical", 500, 144, 2026)
+    near = out["nearest"]                                                # all 500 ships to Durban
+    assert near["waiting_ships"] > 0 and near["over_capacity_share"] == 1.0
+    assert near["port_time_days"] <= 1.15 + 1e-9                         # BPR v capped at 1: p_i * 1.15
+    assert out["capped_user_equilibrium"]["waiting_ships"] == 0          # the Cape bypass has no queue
 
 
 def test_service_time_spread_changes_only_queue_waits():
@@ -114,5 +150,9 @@ def test_cli_requires_gate_flag():
 
 def test_floating_point_noise_is_not_counted_as_waiting():
     out = ga.evaluate_case("P021", "high", 90, 72, 2025)
-    for s in ("free_capacity_split", "user_equilibrium", "system_optimal", "nearest"):
+    within = [s for s in ga.STRATEGIES if out[s]["max_utilisation"] is None or out[s]["max_utilisation"] <= 1]
+    assert "free_capacity_split" in within and "capped_user_equilibrium" in within
+    for s in within:                         # no link offered more than C_i -> exactly no queue
         assert out[s]["waiting_ships"] == 0 and out[s]["avg_wait_of_waiting_days"] == 0
+    for s in set(ga.STRATEGIES) - set(within):
+        assert out[s]["waiting_ships"] > 0

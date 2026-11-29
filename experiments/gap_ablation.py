@@ -10,18 +10,20 @@ Strategies compared for every event (ships per day = vessels / max(duration_days
   capped_system_optimal   : capacity-constrained system optimum (ceiling RHO_MAX)
   bpr_no_split            : all ships to the best port by the score, using travel time with all ships there
 
-Same metric definitions for every strategy, weighted by diverted ships:
-  - over-capacity share : share of ships sent to a congested link with V/C > 1
-  - travel time         : sailing time + BPR port time (days)
-  - port time           : BPR port time p_i * (1 + 0.15 * (V/C)^4) (days); 0 on open-ocean bypasses
-  - system total time   : ship-days per day of ALL ships at the receiving links (diverted + existing)
-  - M/G/1 waiting time  : Pollaczek-Khinchine mean wait at congested links (application to ports:
+One evaluator for every strategy (fair_port, since 29 Nov 2026), weighted by diverted ships. Each link is
+judged at its real capacity C_i on the ships it serves over the event (placed + waiting for it):
+  - travel time         : sailing + BPR port time (v capped at 1) + Newell queue wait, over ALL ships
+  - port time           : p_i * (1 + 0.15 * v^4), v = (L_i + min(x_i, C_i - L_i)) / C_i <= 1; 0 on bypasses
+  - waiting ships       : Newell (1982) fluid queue at room C_i - L_i: E_i = (x_i - mu_i) D, W_i = x_i D / (2 mu_i)
+  - over-capacity share : share of ships at a link offered more than its capacity, (L_i + x_i) / C_i > 1
+  - max utilisation     : highest offered V/C of any congested link that serves ships
+  - system total time   : ship-days per day of ALL ships at the receiving links (diverted + existing), BPR
+                          on the placed flow (the system-optimum objective)
+  - M/G/1 waiting time  : Pollaczek-Khinchine mean wait (separate metric; application to ports:
                           Rauca et al. 2025); unstable-queue share; open-ocean bypasses have no queue
   - CO2 and EU ETS cost : agents/carbon.py
-  - excess-demand share : share of diverted ships per day that do not fit under the ceiling and wait
-                          (capped strategies only; uncapped strategies force every ship in)
-  - max utilisation     : highest V/C of any congested link that receives ships
-Time metrics are averaged over the ships that ARE assigned.
+  - excess-demand share : the strategy's OWN unplaced share (capped strategies; RHO_MAX); those ships are
+                          judged by the evaluator at the links that serve them later
 Plus the signal-gate outcome counts by severity.
 
 The routing result depends only on (port, severity, vessels, duration, year) when utilisation
@@ -58,7 +60,7 @@ COLUMNS = ["event_id", "event_date", "severity", "nearest_port_id", "vessels_aff
 STRATEGIES = ["nearest", "score_no_bpr", "free_capacity_split", "user_equilibrium", "capped_user_equilibrium",
               "system_optimal", "capped_system_optimal", "bpr_no_split"]
 SUPPLYPULSE_STRATEGY = "capped_user_equilibrium"
-METRICS = ["over_capacity_share", "travel_time_days", "port_time_days", "travel_time_placed_days",
+METRICS = ["over_capacity_share", "travel_time_days", "port_time_days", "travel_time_no_queue_days",
            "waiting_ships", "avg_wait_of_waiting_days", "unplaceable_ships", "system_total_time",
            "unstable_queue_share", "mg1_wait_days_stable_ports", "excess_demand_share", "max_utilisation",
            "co2_tonnes", "ets_cost_usd", "ports_used"]
@@ -112,35 +114,72 @@ def _excess(demand, flows):
     return gap if gap > 1e-9 * max(demand, 1.0) else 0.0
 
 
+def fair_port(a, x, days):
+    """ONE evaluator for every strategy at one receiving link, at its real capacity C_i (no RHO_MAX).
+
+    x = ships per day that this link serves for the event (placed + those that wait for it).
+      room            mu_i = C_i - L_i (existing traffic keeps its slots)
+      queue           Newell (1982) fluid queue, agents/queueing.py: if x > mu_i, E_i = (x - mu_i) D ships wait,
+                      each W_i = x D / (2 mu_i) on average; mu_i <= 0 -> the ships cannot be placed (flagged)
+      BPR port time   p_i (1 + 0.15 v^4) with v = (L_i + min(x, mu_i)) / C_i <= 1: once a port is full the
+                      extra delay is the queue, so BPR above v = 1 would count the same overload twice
+      open-ocean bypass: no queue and no port time
+    """
+    n = x * days
+    if not a["congested"]:
+        return {"ships": n, "sail_port_days": n * a["sailing_time_days"], "port_days": 0.0, "E": 0.0, "EW": 0.0,
+                "placeable": True, "offered_vc": None}
+    C = a["port_capacity"]
+    L = C * a["port_utilization"]
+    mu = C - L
+    q = fluid_queue(x, mu, days)
+    v = min((L + min(x, max(mu, 0.0))) / C, 1.0)
+    port_t = a["free_flow_days"] * (1 + wardrop.BPR_ALPHA * v ** wardrop.BPR_BETA)
+    return {"ships": n, "sail_port_days": n * (a["sailing_time_days"] + port_t), "port_days": n * port_t,
+            "E": q["waiting_ships"], "EW": q["total_waiting_ship_days"] if q["placeable"] else 0.0,
+            "placeable": q["placeable"], "offered_vc": (L + x) / C}
+
+
 def evaluate_allocation(alts, flows, vessels, origin_cc, year, demand_per_day=None, duration_hours=24,
                         scv=None):
-    """Metrics for one allocation (flows = diverted ships per day per alternate).
+    """Metrics for one allocation (flows = ships per day the strategy places immediately).
 
-    demand_per_day: ships per day that needed a port; demand minus placed flow waits at anchorage.
-    Waiting ships get the Newell (1982) fluid-queue wait (agents/queueing.py) and then sail to the
-    same ports in proportion to the placed flow. Time averages are over ALL ships (A3).
+    Fair evaluation (29 Nov 2026): whatever strategy sent the ships, each link is judged by fair_port()
+    on the ships it serves over the event. Ships a capped strategy could not place (its own excess demand)
+    are served later by the same links in proportion to the placed flow, so they count at those links.
+    Time averages are over ALL ships; ships at a link with no room at all are counted as unplaceable,
+    not averaged in. The M/G/1 wait is a separate metric.
     """
     scv = SERVICE_TIME_SCV if scv is None else scv
     demand = demand_per_day if demand_per_day is not None else sum(flows)
-    total = sum(flows) or 1.0
-    assigned_ships = round(vessels * sum(flows) / demand) if demand > 0 else 0
+    placed_flow = sum(flows)
+    total = placed_flow or 1.0
+    assigned_ships = round(vessels * placed_flow / demand) if demand > 0 else 0
     ships = route.split_vessels(assigned_ships, flows)
-    all_ships = route.split_vessels(vessels, flows) if sum(flows) > 0 else ships   # waiting ships sail later
+    all_ships = route.split_vessels(vessels, flows) if placed_flow > 0 else ships   # waiting ships served later
     days = max(float(duration_hours) / 24.0, route.MIN_EVENT_DAYS)
-    over = travel = port = wait_w = unstable = finite = 0.0
+    scale = demand / placed_flow if placed_flow > 0 else 0.0
+    served = [x * scale for x in flows]                                             # per day, placed + waiting
+    n_all = sail_port = port = E = EW = unplaceable = 0.0
+    over = unstable = wait_w = finite = 0.0
     max_util = None
     co2 = ets = 0.0
-    for a, x, n in zip(alts, flows, all_ships):
+    for a, x, n in zip(alts, served, all_ships):
         if x <= 0:
             continue
-        t = route.link_times(a, x)
-        travel += t["travel_time_days"] * x
-        port += t["port_time_days"] * x
+        f = fair_port(a, x, days)
+        if not f["placeable"]:
+            unplaceable += f["ships"]
+        else:
+            n_all += f["ships"]
+            sail_port += f["sail_port_days"]
+            port += f["port_days"]
+            E += f["E"]
+            EW += f["EW"]
         if a["congested"]:
-            max_util = t["volume_ratio"] if max_util is None else max(max_util, t["volume_ratio"])
-            over += x if t["volume_ratio"] > 1 else 0
-            load = a["port_capacity"] * a["port_utilization"]
-            wq = mg1_wait_days(load + x, a["port_capacity"], scv)
+            max_util = f["offered_vc"] if max_util is None else max(max_util, f["offered_vc"])
+            over += x if f["offered_vc"] > 1 else 0
+            wq = mg1_wait_days(a["port_capacity"] * a["port_utilization"] + x, a["port_capacity"], scv)
         else:
             wq = 0.0  # open-ocean bypass: no queue
         if math.isinf(wq):
@@ -151,36 +190,25 @@ def evaluate_allocation(alts, flows, vessels, origin_cc, year, demand_per_day=No
         c = carbon.calculate_carbon(a["distance_nm"], n, origin_cc, a.get("country_code"), year)
         co2 += c["total_co2_tonnes"]
         ets += c["carbon_cost_usd"]
-    # Placed flow equal to demand up to floating-point noise counts as "everything placed".
-    placed = demand if _excess(demand, flows) == 0 else sum(flows)
-    q = fluid_queue(demand, placed, days)
-    E, W = q["waiting_ships"], q["avg_wait_of_waiting_days"]
-    placed_travel, placed_port = travel / total, port / total
-    if not q["placeable"]:
-        all_travel = all_port = None          # no room at all: cannot be averaged, counted below
-    elif demand > 0:
-        all_travel = (travel * days + E * (W + placed_travel)) / (demand * days)
-        all_port = (port * days + E * placed_port) / (demand * days)
-    else:
-        all_travel, all_port = placed_travel, placed_port
+    served_total = sum(served) or 1.0
     return {
-        "over_capacity_share": over / total,
-        "travel_time_days": all_travel,                 # ALL ships, waiting included
-        "port_time_days": all_port,
-        "travel_time_placed_days": placed_travel,       # ships placed immediately only
+        "over_capacity_share": over / served_total,     # ships at links offered more than C_i (L + x > C)
+        "travel_time_days": (sail_port + EW) / n_all if n_all else None,   # ALL placeable ships, queue wait included
+        "port_time_days": port / n_all if n_all else None,
+        "travel_time_no_queue_days": sail_port / n_all if n_all else None,  # sailing + BPR port time only
         "waiting_ships": E,
-        "avg_wait_of_waiting_days": W if q["placeable"] else None,
-        "total_waiting_ship_days": q["total_waiting_ship_days"] if q["placeable"] else None,
-        "unplaceable_ships": 0.0 if q["placeable"] else E,
+        "avg_wait_of_waiting_days": EW / E if E > 0 else 0.0,
+        "total_waiting_ship_days": EW,
+        "unplaceable_ships": unplaceable,
         "system_total_time": wardrop.system_total_time([route.to_link(a) for a in alts], flows),
-        "unstable_queue_share": unstable / total,
+        "unstable_queue_share": unstable / served_total,
         "mg1_wait_days_stable_ports": (wait_w / finite) if finite else None,
-        "excess_demand_share": _excess(demand, flows) / demand if demand > 0 else 0.0,
+        "excess_demand_share": _excess(demand, flows) / demand if demand > 0 else 0.0,   # the strategy's own plan
         "excess_ships": vessels - assigned_ships,
-        "max_utilisation": max_util,
+        "max_utilisation": max_util,                    # highest offered V/C, (L + x) / C, at a congested link
         "co2_tonnes": co2,
         "ets_cost_usd": ets,
-        "ports_used": sum(1 for n in ships if n > 0),
+        "ports_used": sum(1 for n in all_ships if n > 0),
         "ports": {a["name"]: n for a, n in zip(alts, ships) if n > 0},
         "ports_all_ships": {a["name"]: n for a, n in zip(alts, all_ships) if n > 0},
     }
