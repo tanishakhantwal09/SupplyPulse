@@ -13,6 +13,25 @@ but **they must not be reported** in the paper, the dashboard or a presentation.
 | Comparison with Brintrup/AlMahri 2026 (F1 0.962–0.991, $0.0836, 229.8 s) | `brintrup_baseline.json`, `formal_evaluation.json` | Preprint (arXiv:2601.09680): disclosed reference only, never evidence (BUILD_PLAN section 2). |
 | Confidence 91% / 82% / 71% (and 93/88/84/92% on the dashboard) | old orchestrator and dashboard; still in the dataset column `decision_confidence` | Fixed by severity, not calculated. Replaced by the signal gate (`agents/confidence.py`). |
 
+## LEGACY result files (marked 29 Nov 2026)
+
+These files in `experiments/results/` were written by the five old scripts and are kept unchanged (nothing deleted).
+They are **LEGACY**: produced by old code, before the PortWatch capacities, the fair evaluator and the calibration,
+and they must not be reported. The scripts now write to `experiments/runs/` (git-ignored), like every other
+experiment, so running them no longer changes these files.
+
+| LEGACY file | Written by |
+|---|---|
+| `experiments/results/brintrup_baseline.json` | `experiments/brintrup_baseline.py` |
+| `experiments/results/formal_evaluation.json` | `experiments/formal_evaluation.py` |
+| `experiments/results/live_proof.json` | `experiments/live_demo.py` |
+| `experiments/results/paper_comparison.json` | `experiments/paper_scenarios.py` |
+| `experiments/results/parametric_evaluation.json` | `experiments/parametric_evaluation.py` |
+| `experiments/results/graphs/parametric_fig1_divergence_curve.png`, `parametric_fig2_saturation_heatmap.png`, `parametric_fig3_financial_cost.png` | `experiments/parametric_evaluation.py` |
+
+The other figures in `experiments/results/graphs/` (`chart1`–`chart4`, `fig5`–`fig8`) come from `generate_graphs.py`,
+which still writes there; they show retired figures (above) and are LEGACY too.
+
 ## What replaces them
 
 - **Detection accuracy:** 100 held-out events labelled by two reviewers (Tanisha and Mirza); Cohen's kappa for label

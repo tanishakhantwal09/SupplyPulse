@@ -19,7 +19,7 @@ from rich.table import Table
 from rich import box
 
 console = Console()
-os.makedirs("experiments/results", exist_ok=True)
+os.makedirs("experiments/runs", exist_ok=True)
 
 # Load validation data
 df = pd.read_parquet(
@@ -224,10 +224,10 @@ final_results = {
     'scenarios': agent_results
 }
 
-with open("experiments/results/formal_evaluation.json", "w") as f:
+with open("experiments/runs/formal_evaluation.json", "w") as f:
     json.dump(final_results, f, indent=2, default=str)
 
-console.print(f"\n[bold green]Results saved to experiments/results/formal_evaluation.json[/bold green]")
+console.print(f"\n[bold green]Results saved to experiments/runs/formal_evaluation.json[/bold green]")
 console.print(f"\n[bold]Key findings:[/bold]")
 console.print(f"  SupplyPulse is [bold green]{229.8/avg_time:.1f}x faster[/bold green] than Brintrup 2026")
 console.print(f"  [RETIRED, ASSUMPTION] SupplyPulse costs [bold green]{0.0836/cost_per_analysis:.0f}x less[/bold green] per analysis than Brintrup 2026")

@@ -14,7 +14,7 @@ from rich.table import Table
 
 console = Console()
 
-GRAPH_DIR = "experiments/results/graphs"
+GRAPH_DIR = "experiments/runs/graphs"
 os.makedirs(GRAPH_DIR, exist_ok=True)
 
 # ── Setup ─────────────────────────────────────────────────────────────────────
@@ -212,7 +212,7 @@ out = {
     "summary": summary,
     "financial_cost": fig3,
 }
-with open("experiments/results/parametric_evaluation.json", "w") as f:
+with open("experiments/runs/parametric_evaluation.json", "w") as f:
     json.dump(out, f, indent=2)
 
 console.print(f"\n[bold green]Saved plots to {GRAPH_DIR}/[/bold green]")
@@ -222,4 +222,4 @@ for name in ("parametric_fig1_divergence_curve.png", "parametric_fig2_saturation
              "parametric_fig3_financial_cost.png"):
     path = f"{GRAPH_DIR}/{name}"
     console.print(f"  {name}: {os.path.getsize(path) / 1024:.1f} KB")
-console.print("  results: experiments/results/parametric_evaluation.json")
+console.print("  results: experiments/runs/parametric_evaluation.json")

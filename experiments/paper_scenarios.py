@@ -7,7 +7,7 @@ from rich.rule import Rule
 from rich import box
 
 console = Console()
-os.makedirs("experiments/results", exist_ok=True)
+os.makedirs("experiments/runs", exist_ok=True)
 
 # ── Scenarios derived from existing paper contexts ────────────────────────────
 
@@ -185,7 +185,7 @@ for scenario, existing, result in zip(scenarios, existing_outputs, all_results):
 console.print(comp_table)
 
 # Save results
-with open("experiments/results/paper_comparison.json", "w") as f:
+with open("experiments/runs/paper_comparison.json", "w") as f:
     json.dump(all_results, f, indent=2, default=str)
 
-console.print(f"\n[bold green]Results saved to experiments/results/paper_comparison.json[/bold green]")
+console.print(f"\n[bold green]Results saved to experiments/runs/paper_comparison.json[/bold green]")

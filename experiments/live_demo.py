@@ -3,6 +3,7 @@ import zipfile
 import io
 import pandas as pd
 import json
+import os
 import time
 import math
 from datetime import datetime, timezone, timedelta
@@ -398,11 +399,12 @@ if __name__ == "__main__":
         'total_latency_seconds': elapsed
     }
 
-    with open("experiments/results/live_proof.json", "w") as f:
+    os.makedirs("experiments/runs", exist_ok=True)   # git-ignored: runs never write tracked files
+    with open("experiments/runs/live_proof.json", "w") as f:
         json.dump(proof, f, indent=2, default=str)
 
     console.print(Rule("[bold green]LIVE PROOF COMPLETE[/bold green]", style="green"))
-    console.print(f"\n[bold]Proof saved to: experiments/results/live_proof.json[/bold]")
+    console.print(f"\n[bold]Proof saved to: experiments/runs/live_proof.json[/bold]")
     console.print(
         f"[dim]Contains: GDELT endpoint, event ID, clickable URL, "
         f"epistemic confidence score, agent decision — all timestamped.[/dim]"

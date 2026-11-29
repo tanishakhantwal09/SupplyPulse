@@ -35,7 +35,7 @@ from rich.panel import Panel
 from rich import box
 
 console = Console()
-os.makedirs("experiments/results", exist_ok=True)
+os.makedirs("experiments/runs", exist_ok=True)
 
 # ── Load reference data ───────────────────────────────────────────────────────
 with open("dataset/reference/ports.json") as f:
@@ -317,10 +317,10 @@ def run_evaluation():
         'individual_results': results
     }
 
-    with open("experiments/results/brintrup_baseline.json", "w") as f:
+    with open("experiments/runs/brintrup_baseline.json", "w") as f:
         json.dump(output, f, indent=2, default=str)
 
-    console.print(f"\n[bold green]Results saved to experiments/results/brintrup_baseline.json[/bold green]")
+    console.print(f"\n[bold green]Results saved to experiments/runs/brintrup_baseline.json[/bold green]")
     console.print(f"\n[bold]Key finding:[/bold]")
     console.print(f"  Brintrup baseline F1: [bold]{f1:.3f}[/bold] vs their published 0.962-0.991")
     console.print(f"  SupplyPulse LLM pipeline: 21.16s avg vs Brintrup published LLM pipeline: 229.8s")
