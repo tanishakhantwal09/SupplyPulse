@@ -219,3 +219,21 @@ def test_suez_demand_comes_from_portwatch_transits():
     r = run_supplypulse(SUEZ_CRITICAL)
     assert r["demand"]["source"] == "portwatch_mean_calls" and r["demand"]["vessels"] == round(41.18 * 6)
     assert r["dataset_vessels_affected"] == 500
+
+
+def test_supervisor_prompt_wording_rules():
+    from agents import demand
+    from agents.supervisor_agent import SYSTEM_PROMPT, build_user_prompt
+    prompt = build_user_prompt(demand.apply_to_event(SHANGHAI_CRITICAL))
+    assert "nearest" not in prompt.lower()                        # nothing invites "divert to the nearest port"
+    assert "nearest" in SYSTEM_PROMPT and "freight-rate increase" in SYSTEM_PROMPT
+    assert "Freight-rate increase estimate: 48.0%" in prompt
+    assert "mean daily PortWatch calls" in prompt
+
+
+def test_route_prompt_says_filled_up_to_the_ceiling():
+    from agents.route_optimization_agent import build_user_prompt, plan_routes
+    plan = plan_routes("P001", "critical", 592, 144)
+    prompt = build_user_prompt("Port of Shanghai", "critical", [], plan["alternates"], plan)
+    assert "ports are filled up to 95% of capacity" in prompt
+    assert "held at anchorage so that no port exceeds 95% of capacity" in prompt

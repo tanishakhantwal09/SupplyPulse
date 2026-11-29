@@ -6,7 +6,8 @@ For every number in an agent's LLM text, two things must hold:
   2. WORDING: the number is described as the right thing. The prompt is split into
               sections by its CAPITALISED headings. A number that only appears under
               a "SINGLE-PORT OPTIONS" heading must be called a single-port option
-              (or "all ships to one port") in its sentence; a number that only appears
+              (or "all ships to one port") in its sentence, in a sentence it refers back
+              to, or in the first sentence of its paragraph; a number that only appears
               under "SPLIT PLAN" must not be called a single-port option.
 
 Usage:
@@ -99,6 +100,20 @@ def _context(text, pos):
     return sentence
 
 
+def _paragraph_lead(text, pos):
+    """First sentence of the paragraph (one line of the LLM text) that holds pos.
+
+    A label given there ("In the single-port option, ...") carries through the whole paragraph
+    (decision 29 Nov 2026). Trade-off: inside a paragraph that opens with a single-port label, a later
+    sentence that wrongly calls an option figure "the plan" is not caught; a paragraph that opens with
+    the split plan still flags single-port figures, and labels never carry into the next paragraph."""
+    line_start = text.rfind("\n", 0, pos) + 1
+    line_end = text.find("\n", pos)
+    line = text[line_start:line_end if line_end != -1 else len(text)]
+    end = line.find(". ")
+    return (line if end == -1 else line[:end]).strip()
+
+
 def _is_list_marker(text, shown, pos):
     line_start = text.rfind("\n", 0, pos) + 1
     return text[line_start:pos].strip() in ("", "*", "-", "**") and re.fullmatch(r"\d\.?", shown) is not None
@@ -118,8 +133,10 @@ def check_text(prompt, text):
         if not kinds:
             report["not_from_code"].append({"number": shown, "sentence": sentence})
             continue
-        says_single = bool(SINGLE_WORDS.search(sentence))
-        says_split = bool(SPLIT_WORDS.search(sentence))
+        lead = _paragraph_lead(text, pos)
+        labelled = sentence if lead in sentence else lead + " ... " + sentence
+        says_single = bool(SINGLE_WORDS.search(labelled))
+        says_split = bool(SPLIT_WORDS.search(labelled))
         if kinds == {"single"} and not says_single:
             report["mislabelled"].append({"number": shown, "is": "single-port option", "sentence": sentence})
         elif kinds == {"split"} and says_single and not says_split:

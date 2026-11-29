@@ -80,3 +80,21 @@ def test_chain_of_referring_sentences():
     text = ("The single-port option to Busan costs $12,737,550. It also has a 2.46-day delay. "
             "However, this option emits 9,353 t.")
     assert check_text(PROMPT, text)["ok"]
+
+
+def test_label_in_the_first_sentence_carries_through_the_paragraph():
+    # Pattern from the 29 Nov 2026 Groq run: "In the single-port option, ... The delay (...) is lower than ..."
+    text = ("**TRADE-OFF**\nIn the single-port option, sending all 350 ships to Busan costs $12,737,550. "
+            "The delay (2.46 days) is lower than the split plan delay (3.03 days), and the CO2 (9,353 t) is shown. "
+            "However, this option is a what-if.")
+    assert check_text(PROMPT, text)["ok"]
+
+
+def test_label_does_not_carry_into_the_next_paragraph():
+    text = "In the single-port option, Busan costs $12,737,550.\nThe delay is 2.46 days."
+    assert [x["number"] for x in check_text(PROMPT, text)["mislabelled"]] == ["2.46"]
+
+
+def test_split_led_paragraph_still_flags_a_single_port_figure():
+    text = "The split plan totals $9,117,711,732, and the delay is 2.46 days."
+    assert [x["number"] for x in check_text(PROMPT, text)["mislabelled"]] == ["2.46"]

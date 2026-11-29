@@ -18,7 +18,8 @@ Never mention any other agents.
 Do NOT choose an alternate port, route, corridor, risk rating, probability or any other number:
 those are calculated by code later. Use only the figures and names given.
 Describe the port as "disrupted" and ships as "affected" or "diverted". Never use the words
-halted, grounded, stranded or closed. Use only numbers given above. Do not calculate new numbers (no sums, differences or percentages).
+halted, grounded, stranded, closed or nearest (receiving ports are chosen later by code, by travel time
+and capacity, not by distance). Write the freight figure as "an X% freight-rate increase". Use only numbers given above. Do not calculate new numbers (no sums, differences or percentages).
 The affected routes are routes that CALL AT the disrupted port; a route's name (for example
 "via Suez") describes the route, not a second disruption. Do not say a route or canal is closed.
 Write exactly these 3 sections, at most 3 sentences each:
@@ -31,13 +32,23 @@ def _parse_list(value):
     return json.loads(value) if isinstance(value, str) else list(value or [])
 
 
+def _demand_note(event):
+    d = event.get("demand") or {}
+    if d.get("source") == "portwatch_mean_calls":
+        return (f" (the port's mean daily PortWatch calls {d['mean_daily_calls']} x closure share "
+                f"{d['closure_share']} over the event)")
+    if d.get("source"):
+        return " (dataset rule-based estimate)"
+    return ""
+
+
 def build_user_prompt(event):
     route_ids = _parse_list(event.get("affected_routes"))
     route_names = [r["name"] for r in routes() if r["route_id"] in route_ids]
     return f"""DISRUPTION EVENT
 Event date: {event.get('event_date', 'N/A')}
 Location: {event.get('event_location', 'N/A')}
-Nearest port: {event['nearest_port_name']} ({event.get('nearest_port_country', 'N/A')})
+Disrupted port: {event['nearest_port_name']} ({event.get('nearest_port_country', 'N/A')})
 Severity label (rule-based): {event['severity'].upper()}
 Port type: {event.get('port_type', 'N/A')}; strategic importance: {event.get('port_strategic_importance', 'N/A')}
 
@@ -45,8 +56,8 @@ IMPACT INPUTS (rule-based estimates from the dataset enrichment)
 - Distance from event to port: {event.get('distance_to_port_nm', 'N/A')} nm
 - Affected routes (routes that call at this port): {', '.join(route_names or route_ids) or 'none'}
 - At-risk commodities: {', '.join(_parse_list(event.get('affected_commodities'))) or 'none'}
-- Freight-rate impact estimate: {event.get('freight_impact_pct', 'N/A')}%
-- Vessels affected estimate: {event.get('vessels_affected', 'N/A')}
+- Freight-rate increase estimate: {event.get('freight_impact_pct', 'N/A')}% (a freight-rate increase, not a share of freight rates)
+- Ships diverted: {event.get('vessels_affected', 'N/A')}{_demand_note(event)}
 - Duration estimate: {event.get('duration_hours', 'N/A')} hours
 
 NEWS SIGNAL (GDELT)
