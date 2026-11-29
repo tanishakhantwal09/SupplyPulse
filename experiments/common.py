@@ -118,6 +118,8 @@ def run_metadata(config):
             "gate_weights": confidence.WEIGHTS,
             "gate_thresholds": [confidence.REJECT_BELOW, confidence.PROCEED_FROM],
             "eua_price_eur": carbon.EUA_PRICE_EUR,
+            "co2_kg_per_nm": carbon.CO2_KG_PER_NM,
+            "sailing_speed_nm_per_day": route.SAILING_SPEED_NM_PER_DAY,
         },
     }
 

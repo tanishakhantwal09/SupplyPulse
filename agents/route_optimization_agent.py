@@ -28,7 +28,12 @@ from agents.wardrop import BPR_ALPHA, BPR_BETA  # noqa: F401  (re-exported; sour
 
 EARTH_RADIUS_NM = 3440.065  # mean Earth radius 6,371.0 km / 1.852 km per nm.
 
-SAILING_SPEED_NM_PER_DAY = 400  # ASSUMPTION: ~16.7 knots container-ship service speed; no source yet.
+# Sailing speed (calibrated 29 Nov 2026): 16.20 knots, the average open-water speed of Asia-Europe container
+# ships rerouted via the Cape of Good Hope (239 round trips, mean 18,875 TEU), Sun R. et al. (2026),
+# Transportation Research Part A 203, 104737, Table 10, p. 13. Sensitivity: 15.28 knots (via Suez, same table).
+SAILING_SPEED_KNOTS = 16.20
+SAILING_SPEED_KNOTS_SENSITIVITY = 15.28
+SAILING_SPEED_NM_PER_DAY = SAILING_SPEED_KNOTS * 24   # 1 knot = 1 nm per hour -> 388.8 nm/day
 COST_PER_NM_USD = 45            # ASSUMPTION: rerouting cost per vessel per nm; no source yet (BUILD_PLAN 5.2).
 SEVERITY_COST_MULTIPLIER = {    # ASSUMPTION: urgency premium by severity; no source yet.
     "critical": 1.8, "high": 1.4, "medium": 1.2, "low": 1.0,
@@ -60,7 +65,7 @@ NON_CARGO_PORT_TYPES = UNCONGESTED_PORT_TYPES | CANAL_PORT_TYPES
 
 # Candidate ports (28 Nov 2026). The old hand-made 3-port 'alternate_ports' lists left out
 # obvious ports (e.g. Ningbo-Zhoushan, 82 nm from Shanghai).
-CANDIDATE_RADIUS_NM = 1500  # ASSUMPTION: about 3.75 days of sailing at 400 nm/day; no source.
+CANDIDATE_RADIUS_NM = 1500  # ASSUMPTION: about 3.9 days of sailing at 388.8 nm/day; no source.
 MIN_CANDIDATES = 3          # ASSUMPTION: if fewer cargo ports are inside the radius, add the nearest ones.
 # For a disrupted canal/strait or bypass route the alternative is a different ROUTE, not a nearby
 # port, so its hand-made 'alternate_ports' list (bypass routes + ports) is kept. ASSUMPTION: that

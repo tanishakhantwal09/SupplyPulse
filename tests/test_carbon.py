@@ -4,8 +4,9 @@ import pytest
 from agents import carbon
 
 
-def test_eua_price_is_one_named_constant():
-    assert carbon.EUA_PRICE_EUR == 65.0
+def test_calibrated_constants():
+    assert carbon.EUA_PRICE_EUR == 69.38                  # Trading Economics, July 2024 (Vaca-Cabrero p. 11)
+    assert carbon.CO2_KG_PER_NM == 1027.0 and carbon.CO2_KG_PER_NM_SENSITIVITY == 597.0
 
 
 @pytest.mark.parametrize("origin,dest,share", [
@@ -34,9 +35,15 @@ def test_non_eu_voyage_costs_nothing_but_still_emits():
 
 def test_carbon_cost_formula():
     c = carbon.calculate_carbon(300, 10, "NLD", "DEU", 2025)
-    co2 = 300 * carbon.FUEL_TONNE_PER_NM * carbon.CO2_PER_TONNE_FUEL * 10
+    co2 = 300 * 1027.0 / 1000 * 10                        # 3,081 t
     assert c["total_co2_tonnes"] == pytest.approx(co2, abs=0.01)
-    assert c["carbon_cost_usd"] == pytest.approx(co2 * 1.0 * 0.7 * 65.0 * 1.08, abs=0.05)
+    assert c["carbon_cost_usd"] == pytest.approx(co2 * 1.0 * 0.7 * 69.38 * 1.08, abs=0.05)
+
+
+def test_matches_vaca_cabrero_scenario_2_1():
+    """Montreal-Le Havre, 3,103 nm, 50% coverage, 1,027 kg/nm, EUR 69.38: EUR 110,549.43 (Table 3, p. 10)."""
+    covered = 3103 * 1027.0 / 1000 * 0.5
+    assert covered * carbon.EUA_PRICE_EUR == pytest.approx(110549.43, abs=0.01)
 
 
 def test_berth_emissions_flagged_as_not_modelled():

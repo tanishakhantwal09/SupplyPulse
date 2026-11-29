@@ -36,7 +36,7 @@ Travel time of a diverted ship at receiving link i, with x_i diverted ships per 
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| s_i | sailing time = Haversine great-circle distance / 400 nm per day | distance from ports.json coordinates (great-circle, so shorter than real sea routes: ASSUMPTION); speed ASSUMPTION |
+| s_i | sailing time = Haversine great-circle distance / 388.8 nm per day | distance from ports.json coordinates (great-circle, so shorter than real sea routes: ASSUMPTION); speed 16.20 kn, Sun et al. (2026), Table 10, p. 13 (sensitivity 15.28 kn) |
 | p_i | free-flow port time: 1.0 day for ports, 1.0 day transit + normal queue for canals/straits | **ASSUMPTION**, no source yet; results are sensitive to it (table below) |
 | L_i | ships already at the port per day = current utilisation × capacity | cargo ports: 12-month mean daily port calls (IMF PortWatch, Daily_Ports_Data, accessed 29 Nov 2026) |
 | C_i | daily capacity (vessel_capacity), vessel calls per day | cargo ports: p95 of daily port calls, 21 Nov 2025 – 20 Nov 2026 (same source); canals/straits: ASSUMPTION |
@@ -165,7 +165,7 @@ Because utilisation is static and vessels / duration follow the dataset rules, t
 
 **Candidate ports.** The hand-made 3-port `alternate_ports` lists left out obvious ports (Shanghai never got
 Ningbo-Zhoushan, 82 nm away). For a disrupted **cargo port**, the candidates are now every cargo port within
-**1,500 nm (ASSUMPTION: about 3.75 days at 400 nm/day; no source)**, excluding the disrupted port; if fewer than
+**1,500 nm (ASSUMPTION: about 3.9 days at 388.8 nm/day; no source)**, excluding the disrupted port; if fewer than
 **3 (ASSUMPTION)** are inside the radius, the nearest cargo ports are added (Santos and Lagos have none within 1,500 nm;
 Callao, Durban and Cape Town have one). For a disrupted **canal, strait or bypass route** the alternative is a
 different route, so its hand-made list (with the bypass routes) is kept (ASSUMPTION, no source).

@@ -7,17 +7,24 @@ Legal basis: Directive 2003/87/EC as amended by Directive (EU) 2023/959
     that depart from or arrive at an EU/EEA port from/to a non-EU port.
   - Art. 3gb: phase-in of the share of verified emissions to surrender:
     40% for 2024 emissions, 70% for 2025, 100% from 2026.
-Method of combining fuel, CO2 factor and allowance price follows
-Vaca-Cabrero et al. (2024) (BUILD_PLAN section 2, Gap 7).
+Method (distance x CO2 per nm x coverage x allowance price) follows Vaca-Cabrero et al. (2024),
+Formula (1), p. 9 (BUILD_PLAN section 2, Gap 7).
 """
 
-# ── Constants (replace the ASSUMPTION ones when a dated source is found) ─────
-EUA_PRICE_EUR = 65.0  # ASSUMPTION: no dated EUA price source yet (BUILD_PLAN 5.2). Replace with a
-                      # dated EU allowance settlement price and cite it here.
+# ── Constants (calibrated 29 Nov 2026) ───────────────────────────────────────
+# EU allowance price: EUR 69.38/t CO2 from Trading Economics, July 2024, as used by Vaca-Cabrero et al.
+# (2024), Sustainability 16, 10433, pp. 10-11 (Tables 2-4; the source and date are stated on p. 11).
+EUA_PRICE_EUR = 69.38
 EUR_TO_USD = 1.08     # ASSUMPTION: no dated exchange-rate source yet.
 
-FUEL_TONNE_PER_NM = 0.0191  # ASSUMPTION: one value for every ship size; no source yet.
-CO2_PER_TONNE_FUEL = 3.114  # IMO Resolution MEPC.308(73) (2018), carbon factor Cf for heavy fuel oil.
+# CO2 per nautical mile sailed, one value for every ship (ASSUMPTION: the paper gives no ship size).
+# Vaca-Cabrero et al. (2024), Tables 3-4, p. 10: EU MRV factor 1,027 kg CO2/nm of the Scenario 2 and 3 ship
+# (Scenario 3 = Singapore-Algeciras-Rotterdam, the Asia-Europe mainline trade). It replaces the old
+# 0.0191 t fuel/nm (no source) x 3.114 (IMO MEPC.308(73)), about 59.5 kg CO2/nm.
+CO2_KG_PER_NM = 1027.0
+# Sensitivity: 597 kg CO2/nm, the Scenario 1 ship (Maersk Chicago, Houston-Algeciras-Dubai), same paper,
+# Table 2, p. 10.
+CO2_KG_PER_NM_SENSITIVITY = 597.0
 
 # EU 27 member states + EEA (Norway, Iceland, Liechtenstein), ISO 3166-1 alpha-3.
 # Directive (EU) 2023/959 applies the maritime ETS to EEA ports as well.
@@ -70,7 +77,7 @@ def eua_price_usd():
 
 def calculate_carbon(distance_nm, vessels, origin_country_code, destination_country_code, year):
     """CO2 and EU ETS cost for `vessels` ships sailing `distance_nm` each."""
-    co2_per_vessel = distance_nm * FUEL_TONNE_PER_NM * CO2_PER_TONNE_FUEL
+    co2_per_vessel = distance_nm * CO2_KG_PER_NM / 1000.0
     total_co2 = co2_per_vessel * vessels
     coverage = coverage_share(origin_country_code, destination_country_code)
     phase = phase_in_share(year)
@@ -86,5 +93,6 @@ def calculate_carbon(distance_nm, vessels, origin_country_code, destination_coun
         "eua_price_usd_per_tonne": round(eua_price_usd(), 2),
         "carbon_cost_usd": round(covered_co2 * eua_price_usd(), 2),
         "regulation": "EU ETS, Directive (EU) 2023/959 (Art. 3ga coverage, Art. 3gb phase-in)",
+        "co2_kg_per_nm": CO2_KG_PER_NM,
         "berth_emissions_modelled": False,
     }

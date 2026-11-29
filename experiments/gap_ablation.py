@@ -48,7 +48,12 @@ from experiments import common
 # variation Cs = 0.2 for a single BULK-CARGO pier (Constanta); it does not transfer directly to container ports,
 # so it is run only as a sensitivity (--scv 0.04, since scv = Cs^2).
 SERVICE_TIME_SCV = 1.0  # ASSUMPTION: squared coefficient of variation of service time (1.0 = exponential,
-                        # i.e. the M/M/1 special case). To be replaced from Rauca et al. (2025) once the PDF is in.
+                        # i.e. the M/M/1 special case); kept as the main setting.
+# Rauca et al. (2025) state Cs = 0.2 (p. 16), but the code in their Table 4 (p. 17) computes
+# Cs = 20 / 175.2 h = 0.114. Both are run as sensitivities (scv = Cs^2).
+RAUCA_CS_STATED = 0.2
+RAUCA_CS_CODE = 0.114
+SCV_SENSITIVITIES = (RAUCA_CS_STATED ** 2, RAUCA_CS_CODE ** 2)
 # ASSUMPTION: each receiving port is modelled as ONE server whose service rate equals its daily
 # vessel_capacity from ports.json (IMF PortWatch p95 of daily port calls, agents/port_capacity.py);
 # arrivals = current daily load + diverted ships per day.
@@ -293,6 +298,10 @@ def main(argv=None):
     p.add_argument("--scv", type=float, default=None,
                    help=f"M/G/1 service-time SCV (default {SERVICE_TIME_SCV}, ASSUMPTION; Rauca et al. Cs=0.2 -> 0.04)")
     p.add_argument("--strategies", default=None, help="comma-separated subset (sensitivity runs)")
+    p.add_argument("--speed-knots", type=float, default=None,
+                   help=f"sailing speed (default {route.SAILING_SPEED_KNOTS} kn; sensitivity {route.SAILING_SPEED_KNOTS_SENSITIVITY})")
+    p.add_argument("--co2-kg-per-nm", type=float, default=None,
+                   help=f"CO2 per nm (default {carbon.CO2_KG_PER_NM}; sensitivity {carbon.CO2_KG_PER_NM_SENSITIVITY})")
     p.add_argument("--capacity-percentile", type=float, default=None,
                    help=f"percentile of PortWatch daily port calls used as C_i (default {port_capacity.CAPACITY_PERCENTILE}; "
                         f"sensitivity {', '.join(map(str, port_capacity.SENSITIVITY_PERCENTILES))})")
@@ -303,6 +312,10 @@ def main(argv=None):
     q = port_capacity.CAPACITY_PERCENTILE if args.capacity_percentile is None else args.capacity_percentile
     if q != port_capacity.CAPACITY_PERCENTILE:
         port_capacity.apply_percentile(q)       # sensitivity: in memory only, ports.json is not changed
+    if args.speed_knots is not None:          # sensitivity: module constants, this process only
+        route.SAILING_SPEED_NM_PER_DAY = args.speed_knots * 24
+    if args.co2_kg_per_nm is not None:
+        carbon.CO2_KG_PER_NM = args.co2_kg_per_nm
     df = common.sample(common.load_dev(COLUMNS), args.sample, args.seed)
     enforce = args.gate == "enforce"
     strategies = [x.strip() for x in args.strategies.split(",")] if args.strategies else None
@@ -314,7 +327,10 @@ def main(argv=None):
         "sample_size": args.sample, "utilisation": "static (ports.json)",
         "mg1_service_time_scv": scv,
         "mg1_scv_status": ("ASSUMPTION (main setting)" if scv == SERVICE_TIME_SCV else
-                           "SENSITIVITY: Rauca et al. (2025) use Cs = 0.2 for a single bulk-cargo pier (p. 16)"),
+                           "SENSITIVITY: Rauca et al. (2025), single bulk-cargo pier: Cs = 0.2 stated (p. 16), "
+                           "Cs = 20/175.2 = 0.114 in their code (Table 4, p. 17); scv = Cs^2"),
+        "sailing_speed_nm_per_day": route.SAILING_SPEED_NM_PER_DAY,
+        "co2_kg_per_nm": carbon.CO2_KG_PER_NM,
         "candidate_radius_nm": radius, "candidate_radius_status": "ASSUMPTION (1,500 nm main setting)",
         "min_candidates": route.MIN_CANDIDATES,
         "waiting_time_model": "Newell (1982) deterministic fluid queue: E = (lambda - mu) D, W = lambda D / (2 mu)",
