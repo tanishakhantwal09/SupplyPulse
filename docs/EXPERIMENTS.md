@@ -22,7 +22,7 @@ Rules for every experiment (BUILD_PLAN sections 2 and 6):
 | Script | What it does | Data | Status |
 |---|---|---|---|
 | `experiments/common.py` | Loaders, held-out guard, seeded sampling, gate filter, result writer | — | built, tested |
-| `experiments/gap_ablation.py` | Gap 1 ablation: eight strategies (nearest, score without BPR, free-capacity split, user equilibrium = SupplyPulse, system optimal, BPR without split). Over-capacity share, travel time, port time, system total time, M/G/1 wait, CO2 / EU ETS, gate split | development | built, tested; not yet run at full size |
+| `experiments/gap_ablation.py` | Gap 1 ablation: eight strategies (nearest, score without BPR, free-capacity split, uncapped/capped user equilibrium (capped = SupplyPulse), uncapped/capped system optimum, BPR without split), one fair evaluator. Over-capacity share, travel time, waiting ships, M/G/1 wait, CO2 / EU ETS, gate split | development | run at full size 29 Nov 2026 (calibrated) |
 | `experiments/labelling_kit.py` | Cohen's kappa between the two reviewers; gate precision / recall / F1 against agreed labels; severity baseline | 100 held-out events (final evaluation) | built, tested; waiting for labels |
 | `experiments/published_comparison.py` | C1-C4 comparison from `published_values.json` | PDFs | values filled from the PDFs with page and table (28 Nov 2026); status COMPLETE; values not given by a paper are marked `not_in_paper` |
 | `experiments/llm_number_check.py` | Every number in an LLM text must come from that agent's prompt and be described as the right thing (split plan vs single-port option) | run output | built, tested |
@@ -184,75 +184,133 @@ ships then sail to the same ports in proportion to the placed flow. **Every time
 (waiting ships included), so all strategies are compared over the same ships; "ships waiting" and "average wait of
 waiting ships" are reported separately.
 
-### Shanghai check (manual scenario, 350 ships over 144 h, 1,500 nm candidates, p_i 1.0 d, RHO_MAX 0.95, static utilisation, no LLM)
+### Results after calibration (29 Nov 2026)
 
-Candidates: Ningbo-Zhoushan (82 nm), Busan, Guangzhou, Shenzhen, Osaka-Kobe, Tokyo-Yokohama, Ho Chi Minh City.
+One rerun with everything calibrated so far: **C_i** = PortWatch p95 (above), the **fair evaluator** (one Newell queue at
+real capacity for every strategy), **CO2 1,027 kg/nm**, **EUA EUR 69.38/t**, **speed 16.20 kn = 388.8 nm/day**. Still
+ASSUMPTION: p_i = 1.0 d, RHO_MAX = 0.95, radius 1,500 nm, SCV 1.0, EUR→USD 1.08, the 6 chokepoint values, and the vessel
+counts and durations from the dataset rules. Development set only, seed 42, no sampling, static utilisation, no LLM.
 
-| Strategy | Ships per port | Max utilisation | Ships waiting | Avg travel time, all ships | Avg port time | Over-capacity share | Unstable-queue share | CO2 (t) |
-|---|---|---|---|---|---|---|---|---|
-| capped UE (main) | Ningbo 101, Busan 96, Guangzhou 78, Shenzhen 75 | 95% | 0 | 2.193 d | 1.109 d | 0.00 | 0.00 | 9,016 |
-| uncapped UE | Ningbo 350 | 144% | 0 | 1.858 d | 1.653 d | 1.00 | 1.00 | 1,705 |
-| capped SO | Ningbo 101, Busan 96, Guangzhou 66, Shenzhen 63, Osaka 24 | 95% | 0 | 2.199 d | 1.101 d | 0.00 | 0.00 | 9,131 |
-| uncapped SO | Ningbo 233, Busan 107, Guangzhou 10 | 121% | 0 | 1.786 d | 1.259 d | 0.67 | 0.67 | 4,384 |
-| free-capacity split | all 7 ports | 87% | 0 | 2.653 d | 1.072 d | 0.00 | 0.00 | 13,175 |
-| all-to-Ningbo (nearest) | Ningbo 350 | 144% | 0 | 1.858 d | 1.653 d | 1.00 | 1.00 | 1,705 |
-| all-to-Busan | Busan 350 | 169% | 0 | 3.356 d | 2.233 d | 1.00 | 1.00 | 9,353 |
+**Shanghai and Suez, old vs new** (`experiments/scenario_tables.py`; new = `experiments/results/scenario_tables.json`;
+old = `experiments/results/before_calibration/scenario_tables_stage0.json`: TEU × 2.5 capacities, old evaluator, old
+constants. The same folder keeps stage 1 = new capacities only and stage 2 = + fair evaluator, to separate the effects.)
 
-With a 500 nm radius (fallback gives Ningbo, Busan, Guangzhou; room 49.5 ships/day for 58.3/day) the capped UE leaves
-**53 ships waiting, 3.54 d each**, average travel time of all ships 2.642 d. Radius 1,000 / 1,500 / 2,000 nm all give
-the same Shanghai plan (no waiting, 2.193 d).
+**Shanghai** (P001, critical, 350 ships over 144 h; candidates within 1,500 nm: Ningbo-Zhoushan, Busan, Guangzhou, Shenzhen, Osaka-Kobe, Tokyo-Yokohama, Ho Chi Minh)
+
+| Strategy | Version | Ships per port | Max offered V/C | Ships waiting | Avg wait of waiting ships | Avg travel time, all ships | Avg port time | Over-capacity share | CO2 (t) |
+|---|---|---|---|---|---|---|---|---|---|
+| capped UE (SupplyPulse) | old | Ningbo-Zhoushan 101, Busan 96, Guangzhou 78, Shenzhen 75 | 0.95 | 0.0 | 0.00 d | 2.193 d | 1.109 d | 0.00 | 9,016 |
+|  | new | Ningbo-Zhoushan 104, Osaka-Kobe 83, Busan 57, Guangzhou 49, Tokyo-Yokohama 30, Shenzhen 27 | 0.95 | 0.0 | 0.00 d | 2.391 d | 1.118 d | 0.00 | 177,959 |
+| uncapped UE | old | Ningbo-Zhoushan 350 | 1.44 | 0.0 | 0.00 d | 1.858 d | 1.653 d | 1.00 | 1,705 |
+|  | new | Ningbo-Zhoushan 350 | 1.41 | 218.8 | 8.00 d | 6.363 d | 1.150 d | 1.00 | 29,439 |
+| capped SO | old | Ningbo-Zhoushan 101, Busan 96, Guangzhou 66, Shenzhen 63, Osaka-Kobe 24 | 0.95 | 0.0 | 0.00 d | 2.199 d | 1.101 d | 0.00 | 9,131 |
+|  | new | Ningbo-Zhoushan 104, Osaka-Kobe 83, Busan 57, Guangzhou 49, Tokyo-Yokohama 30, Shenzhen 27 | 0.95 | 0.0 | 0.00 d | 2.391 d | 1.118 d | 0.00 | 177,959 |
+| uncapped SO | old | Ningbo-Zhoushan 233, Busan 107, Guangzhou 10 | 1.21 | 0.0 | 0.00 d | 1.786 d | 1.259 d | 0.67 | 4,384 |
+|  | new | Ningbo-Zhoushan 260, Busan 84, Guangzhou 4, Shenzhen 2 | 1.24 | 137.3 | 5.78 d | 3.881 d | 1.148 d | 0.98 | 64,663 |
+| free-capacity split | old | Ningbo-Zhoushan 61, Shenzhen 61, Guangzhou 58, Busan 55, Tokyo-Yokohama 48, Osaka-Kobe 41, Ho Chi Minh 26 | 0.87 | 0.0 | 0.00 d | 2.653 d | 1.072 d | 0.00 | 13,175 |
+|  | new | Ningbo-Zhoushan 78, Tokyo-Yokohama 67, Osaka-Kobe 62, Busan 45, Ho Chi Minh 40, Guangzhou 37, Shenzhen 21 | 0.92 | 0.0 | 0.00 d | 2.811 d | 1.101 d | 0.00 | 238,825 |
+| nearest | old | Ningbo-Zhoushan 350 | 1.44 | 0.0 | 0.00 d | 1.858 d | 1.653 d | 1.00 | 1,705 |
+|  | new | Ningbo-Zhoushan 350 | 1.41 | 218.8 | 8.00 d | 6.363 d | 1.150 d | 1.00 | 29,439 |
+| score, no BPR | old | Ningbo-Zhoushan 350 | 1.44 | 0.0 | 0.00 d | 1.858 d | 1.653 d | 1.00 | 1,705 |
+|  | new | Ningbo-Zhoushan 350 | 1.41 | 218.8 | 8.00 d | 6.363 d | 1.150 d | 1.00 | 29,439 |
+| BPR, no split | old | Ningbo-Zhoushan 350 | 1.44 | 0.0 | 0.00 d | 1.858 d | 1.653 d | 1.00 | 1,705 |
+|  | new | Ningbo-Zhoushan 350 | 1.41 | 218.8 | 8.00 d | 6.363 d | 1.150 d | 1.00 | 29,439 |
+
+**Suez Canal** (P045, critical, 500 ships over 144 h; hand-made list: Cape of Good Hope bypass, Durban, Cape Town)
+
+| Strategy | Version | Ships per port | Max offered V/C | Ships waiting | Avg wait of waiting ships | Avg travel time, all ships | Avg port time | Over-capacity share | CO2 (t) |
+|---|---|---|---|---|---|---|---|---|---|
+| capped UE (SupplyPulse) | old | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.041 d | 0.000 d | 0.00 | 119,445 |
+|  | new | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.331 d | 0.000 d | 0.00 | 2,062,473 |
+| uncapped UE | old | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.041 d | 0.000 d | 0.00 | 119,445 |
+|  | new | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.331 d | 0.000 d | 0.00 | 2,062,473 |
+| capped SO | old | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.041 d | 0.000 d | 0.00 | 119,445 |
+|  | new | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.331 d | 0.000 d | 0.00 | 2,062,473 |
+| uncapped SO | old | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.041 d | 0.000 d | 0.00 | 119,445 |
+|  | new | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.331 d | 0.000 d | 0.00 | 2,062,473 |
+| free-capacity split | old | Cape of Good Hope 465, Cape Town 18, Durban 17 | 0.67 | 0.0 | 0.00 d | 10.081 d | 0.073 d | 0.00 | 119,069 |
+|  | new | Cape of Good Hope 486, Durban 8, Cape Town 6 | 0.73 | 0.0 | 0.00 d | 10.345 d | 0.029 d | 0.00 | 2,059,475 |
+| nearest | old | Durban 500 | 4.69 | 0.0 | 0.00 d | 82.543 d | 73.368 d | 1.00 | 109,144 |
+|  | new | Durban 500 | 8.33 | 474.8 | 59.51 d | 67.097 d | 1.150 d | 1.00 | 1,884,596 |
+| score, no BPR | old | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.041 d | 0.000 d | 0.00 | 119,445 |
+|  | new | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.331 d | 0.000 d | 0.00 | 2,062,473 |
+| BPR, no split | old | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.041 d | 0.000 d | 0.00 | 119,445 |
+|  | new | Cape of Good Hope 500 | – | 0.0 | 0.00 d | 10.331 d | 0.000 d | 0.00 | 2,062,473 |
+
+
+Reading:
+- **Shanghai.** With the PortWatch capacities SupplyPulse spreads the 350 ships over 6 ports instead of 4 (Osaka-Kobe and
+  Tokyo-Yokohama gained room; Shenzhen lost it). Nothing waits and no port goes over 95%. The strategies that send
+  everything to Ningbo-Zhoushan now get **219 ships waiting 8.0 days**, because the evaluator no longer lets BPR absorb
+  the overload. Before, they looked fastest (1.858 d) only because BPR has no capacity limit.
+- **Suez.** Every strategy except "nearest" sends all or almost all ships round the Cape (no queue). Travel time rises from 10.041 to 10.331 d
+  because of the lower speed. "All to Durban" now shows its real cost: 475 ships waiting about 60 days, instead of a
+  BPR port time of 73 days (old capacities) or 722 days (new capacities, old evaluator).
+- **CO2** is about 17 times higher everywhere (1,027 instead of about 59.5 kg/nm).
 
 ### Full gap ablation (development set, seed 42, no sampling, static utilisation)
 
 Result files in `experiments/results/`: `gap_ablation.json` (gate enforced, main), `gap_ablation_gate_off.json.gz`
-(gate off; gzip-compressed to keep the repository small), `gap_ablation_radius_1000.json`,
-`gap_ablation_radius_2000.json`, `gap_ablation_scv_0.04.json`. Every file records its configuration (git commit,
-gate setting, radius, RHO_MAX, p_i, service-time SCV, capacities marked ASSUMPTION).
+(gate off; gzip-compressed), and the sensitivity files listed below. Every file records its configuration (git commit,
+gate setting, radius, RHO_MAX, p_i, SCV, capacity source and percentile, CO2 per nm, speed, EUA price). All runs used
+commit c2f12c6; they were run 5 at a time, so `git_dirty` is true in some files only because the other runs had already
+written their tracked result files (no code was changed). The pre-calibration results are in git history (commit 3f77bf0).
 
-**Run 1, gate enforced: 13,272 events, 852 distinct cases** (the expected count after comparing the unrounded gate
-score; 13,332 and 13,338 were rounding artefacts). Means are event-weighted; "waiting share" is ship-weighted.
+**Run 1, gate enforced: 13,272 events, 852 distinct cases.**
 
-| Strategy | Over-capacity share | Unstable-queue share | Avg travel time, all ships | Avg port time | Waiting-ship share | Avg wait of waiting ships | M/G/1 wait (stable ports) | Max utilisation | CO2 (t) |
-|---|---|---|---|---|---|---|---|---|---|
-| nearest | 0.991 | 0.991 | 11.654 d | 10.052 d | 0 | – | 0.744 d | 2.28 | 5,103 |
-| score without BPR | 0.931 | 0.931 | 9.096 d | 7.372 d | 0 | – | 0.348 d | 2.16 | 5,450 |
-| free-capacity split | 0.392 | 0.392 | 3.947 d | 1.200 d | 0 | – | 0.364 d | 1.01 | 8,588 |
-| uncapped UE | 0.825 | 0.825 | 3.929 d | 1.998 d | 0 | – | 0.405 d | 1.63 | 6,382 |
-| **capped UE (SupplyPulse)** | **0** | **0** | 4.137 d | 1.070 d | 0.231 | 3.407 d | 0.735 d | 0.95 | 8,265 |
-| uncapped SO | 0.577 | 0.577 | 3.583 d | 1.299 d | 0 | – | 7.493 d | 1.27 | 7,516 |
-| capped SO | 0 | 0 | 4.137 d | 1.064 d | 0.231 | 3.407 d | 0.647 d | 0.94 | 8,278 |
-| BPR without split | 0.931 | 0.931 | 8.966 d | 6.860 d | 0 | – | 0.348 d | 2.02 | 6,355 |
+| Strategy | Over-capacity share | Avg travel time, all ships | Avg port time | Waiting-ship share | Avg wait of waiting ships | M/G/1 wait (stable ports) | Own excess demand | Max offered V/C | CO2 (t) | EU ETS (USD) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| nearest | 0.991 | 16.342 d | 1.147 d | 0.838 | 22.290 d | 2.235 d | 0.000 | 4.11 | 88,116 | 72,595 |
+| score without BPR | 0.869 | 15.018 d | 1.101 d | 0.742 | 21.399 d | 0.164 d | 0.000 | 3.89 | 94,108 | 31,897 |
+| free-capacity split | 0.616 | 5.609 d | 1.085 d | 0.427 | 5.452 d | 0.484 d | 0.000 | 1.46 | 148,577 | 104,476 |
+| uncapped UE | 0.863 | 5.957 d | 1.099 d | 0.550 | 5.644 d | 0.305 d | 0.000 | 1.75 | 129,577 | 80,024 |
+| **capped UE (SupplyPulse)** | 0.616 | 5.520 d | 1.092 d | 0.427 | 5.460 d | 1.062 d | 0.398 | 1.53 | 145,721 | 87,526 |
+| uncapped SO | 0.734 | 5.537 d | 1.092 d | 0.470 | 5.378 d | 1.931 d | 0.000 | 1.49 | 138,553 | 81,152 |
+| capped SO | 0.616 | 5.521 d | 1.091 d | 0.427 | 5.460 d | 1.044 d | 0.398 | 1.53 | 145,745 | 87,656 |
+| BPR without split | 0.869 | 13.662 d | 1.101 d | 0.696 | 20.903 d | 0.161 d | 0.000 | 3.42 | 108,555 | 87,184 |
 
 **Run 2, gate off: 435,889 events, 3,221 distinct cases.**
 
-| Strategy | Over-capacity share | Unstable-queue share | Avg travel time, all ships | Avg port time | Waiting-ship share | Avg wait of waiting ships | M/G/1 wait (stable ports) | Max utilisation | CO2 (t) |
-|---|---|---|---|---|---|---|---|---|---|
-| nearest | 0.845 | 0.845 | 6.151 d | 4.545 d | 0 | – | 0.275 d | 1.65 | 1,886 |
-| score without BPR | 0.759 | 0.759 | 5.216 d | 3.466 d | 0 | – | 0.515 d | 1.57 | 2,031 |
-| free-capacity split | 0.133 | 0.133 | 3.812 d | 1.069 d | 0 | – | 0.289 d | 0.86 | 3,124 |
-| uncapped UE | 0.730 | 0.730 | 3.376 d | 1.618 d | 0 | – | 0.258 d | 1.37 | 2,232 |
-| **capped UE (SupplyPulse)** | **0** | **0** | 3.487 d | 1.048 d | 0.164 | 2.518 d | 0.606 d | 0.93 | 2,903 |
-| uncapped SO | 0.495 | 0.495 | 3.179 d | 1.183 d | 0 | – | 60.413 d | 1.13 | 2,587 |
-| capped SO | 0 | 0 | 3.488 d | 1.042 d | 0.164 | 2.518 d | 0.541 d | 0.92 | 2,907 |
-| BPR without split | 0.752 | 0.752 | 5.284 d | 3.318 d | 0 | – | 0.513 d | 1.51 | 2,271 |
+| Strategy | Over-capacity share | Avg travel time, all ships | Avg port time | Waiting-ship share | Avg wait of waiting ships | M/G/1 wait (stable ports) | Own excess demand | Max offered V/C | CO2 (t) | EU ETS (USD) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| nearest | 0.897 | 7.321 d | 1.145 d | 0.782 | 13.520 d | 0.763 d | 0.000 | 2.85 | 32,563 | 24,924 |
+| score without BPR | 0.732 | 6.813 d | 1.084 d | 0.670 | 13.026 d | 0.381 d | 0.000 | 2.67 | 35,076 | 12,284 |
+| free-capacity split | 0.403 | 4.358 d | 1.055 d | 0.339 | 3.675 d | 0.531 d | 0.000 | 1.16 | 54,125 | 38,958 |
+| uncapped UE | 0.754 | 4.123 d | 1.082 d | 0.489 | 3.635 d | 0.416 d | 0.000 | 1.55 | 45,196 | 27,475 |
+| **capped UE (SupplyPulse)** | 0.403 | 4.139 d | 1.070 d | 0.339 | 3.680 d | 0.902 d | 0.233 | 1.23 | 51,930 | 31,976 |
+| uncapped SO | 0.573 | 4.003 d | 1.073 d | 0.395 | 3.509 d | 1.052 d | 0.000 | 1.29 | 48,542 | 28,858 |
+| capped SO | 0.403 | 4.140 d | 1.068 d | 0.339 | 3.680 d | 0.885 d | 0.233 | 1.23 | 51,945 | 31,969 |
+| BPR without split | 0.711 | 6.130 d | 1.079 d | 0.606 | 11.664 d | 0.192 d | 0.000 | 2.01 | 43,322 | 28,919 |
 
-Reading: the uncapped strategies send 13–99 % of ships into ports above capacity (unstable M/G/1 queues); the capped
-plans never do, at the price of 16–23 % of ships waiting about 2.5–3.4 days. The uncapped system optimum's M/G/1 wait at
-its stable ports is very large because many of them sit just below ρ = 1.
+**Sensitivity (SupplyPulse = capped UE, gate enforced, 13,272 events):**
 
-**Radius sensitivity (SupplyPulse, gate enforced):**
+| Run | File | Avg travel time, all ships | Waiting-ship share | Avg wait of waiting ships | Over-capacity share | M/G/1 wait | CO2 (t) | EU ETS (USD) |
+|---|---|---|---|---|---|---|---|---|
+| main (p95, 1,500 nm, SCV 1.0, 1,027 kg/nm, 16.20 kn) | `gap_ablation.json` | 5.520 d | 0.427 | 5.460 d | 0.616 | 1.062 d | 145,721 | 87,526 |
+| capacity p90 | `gap_ablation_capacity_p90.json.gz` | 6.456 d | 0.488 | 7.206 d | 0.651 | 43.563 d | 147,076 | 97,373 |
+| capacity p99 | `gap_ablation_capacity_p99.json.gz` | 4.639 d | 0.321 | 3.972 d | 0.544 | 0.784 d | 143,645 | 82,052 |
+| radius 1,000 nm | `gap_ablation_radius_1000.json` | 6.066 d | 0.469 | 6.706 d | 0.649 | 1.768 d | 140,844 | 87,640 |
+| radius 2,000 nm | `gap_ablation_radius_2000.json` | 5.364 d | 0.370 | 5.363 d | 0.607 | 0.782 d | 154,518 | 88,971 |
+| Cs 0.2 (SCV 0.04) | `gap_ablation_scv_0.04.json` | 5.520 d | 0.427 | 5.460 d | 0.616 | 0.552 d | 145,721 | 87,526 |
+| Cs 0.114 (SCV 0.013) | `gap_ablation_scv_0.013.json.gz` | 5.520 d | 0.427 | 5.460 d | 0.616 | 0.538 d | 145,721 | 87,526 |
+| CO2 597 kg/nm | `gap_ablation_co2_597.json.gz` | 5.520 d | 0.427 | 5.460 d | 0.616 | 1.062 d | 84,708 | 50,879 |
+| speed 15.28 kn | `gap_ablation_speed_15.28.json.gz` | 5.684 d | 0.427 | 5.460 d | 0.616 | 1.063 d | 145,720 | 87,515 |
 
-| Radius | Avg travel time, all ships | Waiting-ship share | Avg wait of waiting ships | CO2 (t) |
-|---|---|---|---|---|
-| 1,000 nm | 4.209 d | 0.271 | 3.524 d | 8,080 |
-| 1,500 nm (main) | 4.137 d | 0.231 | 3.407 d | 8,265 |
-| 2,000 nm | 4.148 d | 0.199 | 3.488 d | 8,547 |
-
-**Service-time spread (Cs) sensitivity (gate enforced).** Main setting SCV = 1.0 (ASSUMPTION). Rauca et al. use
-Cs = 0.2 for a bulk pier (Logistics 9, 122, 2025, p. 16), i.e. SCV = 0.04; it does not transfer directly to container
-ports, so it is a sensitivity only. Changing Cs changes **only the M/G/1 waiting time** (for SupplyPulse
-0.735 d → 0.382 d; uncapped SO 7.493 d → 3.896 d). Over-capacity share, unstable-queue share, travel and port time,
-waiting ships and CO2 are identical, as expected: the allocation does not use the M/G/1 model.
+Reading:
+- **Demand often exceeds what the receiving ports can take.** With capacity in observed calls per day, the dataset's
+  vessel counts (for example 350 ships in 6 days for a critical mega-hub) are larger than the free room of the nearby
+  ports in many events. In those events every strategy overloads some port, so the over-capacity share is no longer 0
+  for the capped plans (0.616 gate enforced). It is the same as the free-capacity split's, because both use all the room
+  there is. The capped plans' waiting ships are now judged at the ports that serve them, like everyone else's.
+- **SupplyPulse has the lowest average travel time over all ships** (gate enforced 5.520 d; capped SO 5.521 d, uncapped
+  SO 5.537 d, free-capacity split 5.609 d, uncapped UE 5.957 d, single-port strategies 13.7–16.3 d). Gate off: uncapped SO
+  4.003 d, uncapped UE 4.123 d, SupplyPulse 4.139 d, free-capacity split 4.358 d. So with the fair evaluator the capped
+  plan is no longer clearly best on time when the gate is off.
+- **Single-port strategies are worst by far**: 70–84% of their ships wait (gate enforced), about 21–22 days each.
+- **Capacity percentile matters most**: p90 → travel time 6.456 d and 49% of ships waiting; p99 → 4.639 d and 32%.
+  The M/G/1 wait at p90 (43.6 d) is dominated by ports just below ρ = 1.
+- **Cs changes only the M/G/1 wait** (1.062 d → 0.552 d at Cs 0.2, 0.538 d at Cs 0.114), as expected: the allocation and
+  the Newell queue do not use it. **CO2 597 kg/nm** scales CO2 and ETS by 597/1,027. **Speed 15.28 kn** adds 0.164 d.
 
 ## Stage 2b (LLM, not started)
 

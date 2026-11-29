@@ -1,0 +1,424 @@
+{
+  "experiment": "published_comparison",
+  "config": {
+    "enforce_gate": false,
+    "gate_role": "not used: compares published figures",
+    "dataset_split": "none",
+    "values_file": "experiments/published_values.json",
+    "seed": 42,
+    "git_commit": "3a29a6dd1730df1e44aa802ef16e2bd4161d1f8b",
+    "git_dirty": true,
+    "created_utc": "2026-11-29T10:29:21+00:00",
+    "python": "3.14.7",
+    "llm_model": "openai/gpt-oss-20b",
+    "llm_enabled": true,
+    "constants": {
+      "bpr_alpha": 0.15,
+      "bpr_beta": 4.0,
+      "gate_weights": {
+        "mention_volume": 0.4,
+        "signal_strength": 0.35,
+        "tone": 0.25
+      },
+      "gate_thresholds": [
+        0.35,
+        0.6
+      ],
+      "eua_price_eur": 69.38,
+      "co2_kg_per_nm": 1027.0,
+      "sailing_speed_nm_per_day": 388.79999999999995
+    }
+  },
+  "results": {
+    "status": "COMPLETE",
+    "missing": [],
+    "table": [
+      {
+        "id": "C1a",
+        "system": "Rauca et al. (2025)",
+        "supplypulse_counterpart": "gap_ablation M/G/1 waiting time; RHO_MAX; service-time spread (SCV)",
+        "comparable": "partly: same queue model, but one bulk pier, not container ports",
+        "metrics": [
+          {
+            "name": "System utilisation rho, 2021 / 2022 / 2023",
+            "published_value": [
+              0.524,
+              0.854,
+              0.9
+            ],
+            "unit": "-",
+            "page": "11",
+            "table_or_figure": "Table 2",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Average waiting time in queue tq (anchorage only), 2021 / 2022 / 2023",
+            "published_value": [
+              87.321,
+              532.171,
+              788.4
+            ],
+            "unit": "h",
+            "page": "11",
+            "table_or_figure": "Table 2",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Average time in system t, 2021 / 2022 / 2023",
+            "published_value": [
+              245.721,
+              714.571,
+              963.6
+            ],
+            "unit": "h",
+            "page": "11",
+            "table_or_figure": "Table 2",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Average operational (service) time per vessel, 2021 / 2022 / 2023",
+            "published_value": [
+              158.4,
+              182.4,
+              175.2
+            ],
+            "unit": "h",
+            "page": "11",
+            "table_or_figure": "Table 2",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Service-time coefficient of variation Cs (Monte Carlo assumption, stated in text)",
+            "published_value": 0.2,
+            "unit": "-",
+            "page": "16",
+            "table_or_figure": "Section 4.5.1 text",
+            "not_in_paper": false,
+            "note": "INCONSISTENT in the paper: the code in Table 4 (p. 17) computes Cs = service_time_std / service_time_mean = 20 / 175.2 h (about 0.114), not 0.2."
+          },
+          {
+            "name": "Service-time variation coefficient (vs) used in the Table 2 results",
+            "published_value": null,
+            "unit": "-",
+            "page": "11",
+            "table_or_figure": "Table 2",
+            "not_in_paper": true,
+            "note": "Table 2 does not state vs; it is not derived here because that would be our estimate, not the paper's value."
+          },
+          {
+            "name": "Monte Carlo 2023: median waiting time tq (2.5% / 97.5%: 155.3 / 101,024 h)",
+            "published_value": 859.1,
+            "unit": "h",
+            "page": "17",
+            "table_or_figure": "Table 5",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Monte Carlo 2023: median utilisation rho",
+            "published_value": 0.9,
+            "unit": "-",
+            "page": "17",
+            "table_or_figure": "Table 5",
+            "not_in_paper": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": "C1b",
+        "system": "Wen et al. (2024)",
+        "supplypulse_counterpart": "none directly (Wen optimises a schedule, SupplyPulse allocates diverted ships); inputs useful for calibration",
+        "comparable": "no: different problem; headline values recorded for context only",
+        "metrics": [
+          {
+            "name": "Best Pareto solution, MOGWO: total cost",
+            "published_value": 113825165,
+            "unit": "USD",
+            "page": "18",
+            "table_or_figure": "Table 7",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Best Pareto solution, MOGWO: CO2",
+            "published_value": 352096,
+            "unit": "t",
+            "page": "18",
+            "table_or_figure": "Table 7",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Best Pareto solution, MOGWO: service unreliability",
+            "published_value": 0,
+            "unit": "%",
+            "page": "18",
+            "table_or_figure": "Table 7",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Minimum / maximum sailing speed used (from Song et al. 2015)",
+            "published_value": [
+              14.1,
+              26
+            ],
+            "unit": "knots",
+            "page": "14",
+            "table_or_figure": "Table 3",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Over-capacity share or waiting time comparable to the SupplyPulse ablation",
+            "published_value": null,
+            "unit": null,
+            "page": "-",
+            "table_or_figure": null,
+            "not_in_paper": true,
+            "note": "Wen limits queue capacity when rho > 1 (p. 8) but reports no comparable congestion metric."
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "system": "Vaca-Cabrero et al. (2024)",
+        "supplypulse_counterpart": "agents/carbon.py EU ETS cost per voyage",
+        "comparable": "yes for the ETS cost formula, with care: their leg factor is set by the DEPARTURE port, ours by the leg's two ports",
+        "metrics": [
+          {
+            "name": "ETS allowance price used",
+            "published_value": 69.38,
+            "unit": "EUR/t CO2",
+            "page": "10-11",
+            "table_or_figure": "Tables 2-4; date in text p. 11",
+            "not_in_paper": false,
+            "note": "Dated: 'obtained from trading economics in July 2024' (p. 11). Used by SupplyPulse since 29 Nov 2026 (agents/carbon.py)."
+          },
+          {
+            "name": "CO2 emission factor of the Scenario 1 ship (MRV)",
+            "published_value": 597,
+            "unit": "kg CO2/nm",
+            "page": "10",
+            "table_or_figure": "Table 2",
+            "not_in_paper": false,
+            "note": "SupplyPulse sensitivity value since 29 Nov 2026 (it used to assume about 59.5 kg CO2/nm, 10x lower)."
+          },
+          {
+            "name": "CO2 emission factor of the Scenario 2 and 3 ship (MRV)",
+            "published_value": 1027,
+            "unit": "kg CO2/nm",
+            "page": "10",
+            "table_or_figure": "Tables 3-4",
+            "not_in_paper": false,
+            "note": "SupplyPulse main value since 29 Nov 2026 (agents/carbon.py)."
+          },
+          {
+            "name": "Scenario 1.1 Houston-Algeciras-Dubai: ETS cost",
+            "published_value": 211841.87,
+            "unit": "EUR",
+            "page": "10",
+            "table_or_figure": "Table 2",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Scenario 2.1 Montreal-Le Havre: ETS cost",
+            "published_value": 110549.43,
+            "unit": "EUR",
+            "page": "10",
+            "table_or_figure": "Table 3",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Scenario 3.1 Singapore-Algeciras-Rotterdam: ETS cost (CO2 4,927.71 t)",
+            "published_value": 341884.54,
+            "unit": "EUR",
+            "page": "10",
+            "table_or_figure": "Table 4",
+            "not_in_paper": false,
+            "note": "The Table 4 caption says 'scenario 2'; the table is scenario 3 (typo in the paper)."
+          }
+        ]
+      },
+      {
+        "id": "C3",
+        "system": "Sun R. et al. (2026)",
+        "supplypulse_counterpart": "Suez disruption -> Cape of Good Hope bypass (SupplyPulse routes all Suez ships via the Cape)",
+        "comparable": "yes for time and CO2 of the Cape rerouting; their dollar 'environmental cost' uses a social cost of carbon (Table 8: 45 USD/t CO2), not an EU ETS price",
+        "metrics": [
+          {
+            "name": "Round trip time, total average, via Cape of Good Hope (n = 239)",
+            "published_value": 114.02,
+            "unit": "days",
+            "page": "13",
+            "table_or_figure": "Table 10",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Round trip time, total average, via Suez Canal (n = 268)",
+            "published_value": 91.28,
+            "unit": "days",
+            "page": "13",
+            "table_or_figure": "Table 10",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "GHG per round trip, total average, via Cape of Good Hope",
+            "published_value": 42886,
+            "unit": "t CO2e",
+            "page": "13",
+            "table_or_figure": "Table 10",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "GHG per round trip, total average, via Suez Canal",
+            "published_value": 28038,
+            "unit": "t CO2e",
+            "page": "13",
+            "table_or_figure": "Table 10",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Environmental cost per round trip, total average, via Cape / via Suez",
+            "published_value": [
+              1929972,
+              1261758
+            ],
+            "unit": "USD",
+            "page": "13",
+            "table_or_figure": "Table 10",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Average open-water speed, total average, via Cape / via Suez",
+            "published_value": [
+              16.2,
+              15.28
+            ],
+            "unit": "knots",
+            "page": "13",
+            "table_or_figure": "Table 10",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Environmental cost of carbon for CO2 (average; range 9-145)",
+            "published_value": 45,
+            "unit": "USD/t",
+            "page": "10",
+            "table_or_figure": "Table 8",
+            "not_in_paper": false,
+            "note": null
+          }
+        ]
+      },
+      {
+        "id": "C4",
+        "system": "Jannelli et al. (2025), journal version",
+        "supplypulse_counterpart": "llm_vs_code_decision (Stage 2b): LLM decides vs code decides",
+        "comparable": "as evidence for the design choice (code decides, LLM explains), not as a numeric benchmark",
+        "metrics": [
+          {
+            "name": "Cumulative global cost: soft baseline (S,s) = (100,60), no LLM",
+            "published_value": 159094,
+            "unit": "cost units",
+            "page": "29",
+            "table_or_figure": "Appendix 4, Table 1",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Cumulative global cost: hard baseline with demand-prediction tool, no LLM",
+            "published_value": 16645,
+            "unit": "cost units",
+            "page": "29",
+            "table_or_figure": "Appendix 4, Table 1",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Cumulative global cost: solo LLM agent (gemini-1.5-pro / flash)",
+            "published_value": [
+              172624,
+              221532
+            ],
+            "unit": "cost units",
+            "page": "29",
+            "table_or_figure": "Appendix 4, Table 1",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Cumulative global cost: solo LLM agent with tool (pro / flash)",
+            "published_value": [
+              16645,
+              15967
+            ],
+            "unit": "cost units",
+            "page": "29",
+            "table_or_figure": "Appendix 4, Table 1",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Cumulative global cost: agent negotiation with tool (pro / flash)",
+            "published_value": [
+              15393,
+              12790
+            ],
+            "unit": "cost units",
+            "page": "29",
+            "table_or_figure": "Appendix 4, Table 1",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Global bullwhip (coefficient of variation): EOQ tool baseline, no LLM",
+            "published_value": 0.79,
+            "unit": "-",
+            "page": "16",
+            "table_or_figure": "Table 2",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Global bullwhip: solo LLM agent (pro / flash)",
+            "published_value": [
+              4.54223,
+              0.36899
+            ],
+            "unit": "-",
+            "page": "16",
+            "table_or_figure": "Table 2",
+            "not_in_paper": false,
+            "note": null
+          },
+          {
+            "name": "Global bullwhip: agent negotiation with tool (pro / flash)",
+            "published_value": [
+              0.25827,
+              0.50744
+            ],
+            "unit": "-",
+            "page": "16",
+            "table_or_figure": "Table 2",
+            "not_in_paper": false,
+            "note": null
+          }
+        ]
+      }
+    ]
+  }
+}
