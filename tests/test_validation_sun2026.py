@@ -31,3 +31,7 @@ def test_co2_rows(res):
     for var in res["variants"].values():
         assert var["co2_ratio_supplypulse"] == pytest.approx(var["distance_ratio"])   # CO2 per nm has no speed term
         assert var["co2_ratio_speed_corrected"] == pytest.approx(var["distance_ratio"] * (16.20 / 15.28) ** 2)
+
+
+def test_a2_is_the_main_variant_and_time_note_is_recorded(res):
+    assert res["main_variant"] == "A2" and "sailing time only" in res["time_ratio_note"]

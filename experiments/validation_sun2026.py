@@ -20,9 +20,12 @@ p. 4) warns that the cubic law may not be realistic for high-speed large contain
 
 Waypoints: ports.json coordinates plus coordinates from Wikidata (P625), saved in
 data/waypoints/wikidata_waypoints.json with the fetch date and revision ids.
-  A1 = the waypoints agreed on 29 Nov 2026 (Bab-el-Mandeb and Gibraltar added to ports.json points).
-  A2 = A1 plus Cap-Vert, Cape Finisterre and Ushant, so the great circles do not cut across West Africa,
-       Spain and France (added after A1 was found to cross land; reported separately).
+  A2 (MAIN RESULT, decision 29 Nov 2026) = sea-path waypoints: A1 plus Cap-Vert, Cape Finisterre and Ushant,
+       so the great circles do not cut across West Africa, Spain and France.
+  A1 (reported next to it) = the first agreed waypoints (Bab-el-Mandeb and Gibraltar added to ports.json points).
+
+Time: our ratio is SAILING TIME ONLY; Sun's round trips include time in port, which is about the same on both
+routes and therefore lowers their ratio. The two are not the same quantity.
 
 Limitations (reported in the result): great circles are shorter than real sea routes; Sun's round trips include
 time in port and both directions, which narrows their time ratio compared with sailing alone; the Suez Canal
@@ -39,6 +42,7 @@ from agents.reference_data import ROOT, port_by_name
 from experiments import common
 
 WAYPOINT_FILE = ROOT / "data" / "waypoints" / "wikidata_waypoints.json"
+MAIN_VARIANT = "A2"   # sea-path waypoints (decision 29 Nov 2026); A1 is reported next to it
 
 # Sun R. et al. (2026), Transportation Research Part A 203, 104737, Table 10, p. 13 (total averages).
 SUN = {"round_trip_days": {"cape": 114.02, "suez": 91.28},
@@ -104,6 +108,9 @@ def build():
         "vaca_p11_pct": VACA_PCT_P11, "schoyen_brathen_pct": SCHOYEN_BRATHEN_PCT},
         "waypoints_source": {"file": str(WAYPOINT_FILE.relative_to(ROOT)), "fetched_at_utc": wp_meta["fetched_at_utc"],
                              "points": wp_meta["waypoints"]},
+        "main_variant": MAIN_VARIANT,
+        "time_ratio_note": ("ours = sailing time only; Sun's round trips include time in port, which lowers "
+                            "their ratio"),
         "variants": {}}
     for var, r in ROUTES.items():
         d = {k: path_nm(r[k], wikidata) for k in ("suez", "cape")}
@@ -133,12 +140,14 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out-dir", default=None)
     args = p.parse_args(argv)
+    common.capture_git_state()   # git state at the START of the run
     res = build()
     pub = res["published"]
     print(f"Sun: time ratio {pub['sun_round_trip_time_ratio']:.3f}, GHG ratio {pub['sun_ghg_ratio']:.3f}; "
           f"Vaca Singapore-Algeciras ratio {pub['vaca_singapore_algeciras_ratio']:.3f}")
-    for var, v in res["variants"].items():
-        print(f"{var}: Suez {v['distance_nm']['suez']:,.0f} nm, Cape {v['distance_nm']['cape']:,.0f} nm, ratio {v['distance_ratio']:.3f}; "
+    for var in sorted(res["variants"], key=lambda k: k != MAIN_VARIANT):
+        v = res["variants"][var]
+        print(f"{var}{' (main)' if var == MAIN_VARIANT else ''}: Suez {v['distance_nm']['suez']:,.0f} nm, Cape {v['distance_nm']['cape']:,.0f} nm, ratio {v['distance_ratio']:.3f}; "
               f"Sing-Gib vs Vaca {v['singapore_gibraltar_vs_vaca']['suez']:.3f} / {v['singapore_gibraltar_vs_vaca']['cape']:.3f}; "
               f"Gib-Rtm vs Vaca {v['gibraltar_rotterdam_vs_vaca']:.3f}; time ratio (Sun speeds) {v['time_ratio_sun_speeds']:.3f}; "
               f"CO2 ratio {v['co2_ratio_supplypulse']:.3f}, speed-corrected {v['co2_ratio_speed_corrected']:.3f}")

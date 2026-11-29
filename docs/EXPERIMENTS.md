@@ -10,6 +10,11 @@ Rules for every experiment (BUILD_PLAN sections 2 and 6):
   where the gate is enforced for live GDELT events only.
 - **Every result file** in `experiments/results/` records the git commit, seed (42), dataset split, gate setting,
   model and key constants (`experiments/common.py: run_metadata`).
+- **Runs never write tracked files** (since 29 Nov 2026). Every run writes to `experiments/runs/` (git-ignored) and
+  records the git state at its START (`git_dirty` counts modified tracked files and untracked, non-ignored files).
+  `python3 -m experiments.promote_results NAME ...` copies a result into `experiments/results/` only if
+  `git_dirty` is false and its commit is HEAD. (Before, parallel runs wrote tracked result files while the other
+  runs were still going, which set `git_dirty` to true.) Ablation results are written as `.json.gz`.
 - **No numbers from memory.** Published values come only from the PDFs (`experiments/published_values.json`).
 - Static port utilisation (`ports.json`) is used so results are reproducible; live PortWatch values change daily.
 - **Response times: cold and warm runs are reported separately.** Every run result has `timing_condition`:
@@ -65,6 +70,9 @@ writes the values into `ports.json`.
 - **C_i = 95th percentile** of the daily port calls over 21 Nov 2025 – 20 Nov 2026 (365 days, linear interpolation).
   The p95 is the **highest level the port regularly handled, not a true physical maximum**; a port can exceed it on
   a few days a year. Sensitivity: p90 and p99 (`gap_ablation --capacity-percentile 90|99`).
+- **Zero-call days are missing data** (decision 29 Nov 2026): they are left out of the mean and the percentile and
+  counted per port (23 of 44 ports have some; most: Port Said 39, Jebel Ali 30, Cape Town 24, Jeddah 18,
+  Seattle-Tacoma 11; Shanghai 3). The list is saved in every ablation result (`zero_call_days_per_port`).
 - **Static utilisation** = 12-month mean daily calls ÷ C_i. Live utilisation = last 7 days' mean daily calls ÷ C_i,
   with the same PortWatch ids.
 - **Ports made of several PortWatch entries** are summed: Shenzhen = Shekou + Yantian + Chiwan; Guangzhou = Nansha +
@@ -76,6 +84,24 @@ writes the values into `ports.json`.
   and the TEU-based baseline utilisation formula. 41 of 44 ports changed by more than 10%.
 - **Limitation:** calls count ships, not their size, so ports served by very large ships (Shenzhen p95 26,
   Los Angeles + Long Beach about 15) get a low C_i compared with their TEU throughput.
+
+### Diverted ships (demand, since 29 Nov 2026)
+
+`agents/demand.py`, used by the pipeline and by every experiment:
+
+- **Ships per day = mean daily PortWatch calls of the disrupted port × closure share**, in the same unit as C_i
+  (vessel calls per day, all vessel types; same 12-month snapshot; zero-call days left out).
+- **Closure share is a scenario parameter**, not tied to severity: main run **1.0** (full closure), sensitivity **0.5**
+  and **0.25** (ASSUMPTION: no source for how much traffic an event diverts). An event can carry its own
+  `closure_share`.
+- **Duration** still comes from the dataset's severity rule (ASSUMPTION); ships over the event = ships per day ×
+  max(duration_days, 1).
+- **Canals and straits** have no PortWatch *port* entry, so they keep the dataset's severity-rule vessel count, and the
+  result says so (`demand.source = severity_rule_fallback`). PortWatch has a separate chokepoint dataset
+  (`Daily_Chokepoints_Data`, with the Suez Canal, Panama Canal, Malacca, Lombok and the Cape of Good Hope); it is
+  **not mapped yet**.
+- The dataset's own count is kept as `dataset_vessels_affected`. `gap_ablation --demand severity_rule` reproduces
+  the old demand.
 
 ### A2: capacity-constrained equilibrium (since 28 Nov 2026, SupplyPulse's plan)
 
@@ -146,8 +172,10 @@ weighted by diverted ships and then by events. Whatever strategy sent the ships,
   (Before, all 500 Suez ships at Durban gave V/C 8.3 and a BPR port time of 722 days.)
 - **A capped plan's waiting ships** are served later by its ports in proportion to the placed flow, so they count at
   those ports like every other ship. The strategy's own unplaced share is still reported (excess-demand share).
-- **Over-capacity share**: ships at a link offered more than its capacity, (L_i + x_i)/C_i > 1.
-  **Max utilisation**: highest offered V/C. **Travel time without queue**: sailing + BPR port time only.
+- **Planned overload share** (since 29 Nov 2026): share of all diverted ships that the plan itself sends to a port
+  above C_i at the moment of allocation (placed flow x_i with (L_i + x_i)/C_i > 1). Capped plans are always 0.
+  **Queued share**: share of all diverted ships that wait (the Newell queue above). Both replace the old
+  "over-capacity share", which mixed the two. **Max utilisation**: highest offered V/C. **Travel time without queue**: sailing + BPR port time only.
 - **System total time**: ship-days per day of all ships at the receiving links, BPR on the placed flow (the
   system-optimum objective; the system optimum is lowest on it, tested).
 - **M/G/1 wait** (separate metric): Pollaczek–Khinchine, `Wq = λ·E[S²] / (2(1 − ρ))`, `E[S²] = (1 + cs²)·E[S]²`. Each congested link is one
@@ -325,41 +353,45 @@ Route, Rotterdam) plus Wikidata coordinates (property P625; fetched 29 Nov 2026,
 **A2** also adds Cap-Vert (Q216889), Cape Finisterre (Q1136198) and Ushant (Q16685979), because in A1 the great circles cut
 across West Africa, Spain and France. A2 was added after seeing A1, so both are reported.
 
+**A2 (sea-path waypoints) is the main result; A1 is reported next to it.**
+
 **Path check against published sea distances** (Vaca-Cabrero et al. 2024, Table 4, p. 10, Singapore–Algeciras and
 Algeciras–Rotterdam):
 
-| Leg | Vaca-Cabrero | A1 | A2 |
+| Leg | Vaca-Cabrero | **A2 (main)** | A1 |
 |---|---|---|---|
 | Singapore → Gibraltar via Suez | 6,889.98 nm | 6,840 nm (-0.7%) | 6,840 nm (-0.7%) |
-| Singapore → Gibraltar via the Cape | 10,694.69 nm | 9,650 nm (-9.8%) | 10,240 nm (-4.3%) |
-| Gibraltar → Rotterdam | 1,353.17 nm | 1,048 nm (-22.5%) | 1,250 nm (-7.6%) |
+| Singapore → Gibraltar via the Cape | 10,694.69 nm | 10,240 nm (-4.3%) | 9,650 nm (-9.8%) |
+| Gibraltar → Rotterdam | 1,353.17 nm | 1,250 nm (-7.6%) | 1,048 nm (-22.5%) |
 
 **Ratios, Cape ÷ Suez:**
 
-| Quantity | Published | A1 | A2 |
+| Quantity | Published | **A2 (main)** | A1 |
 |---|---|---|---|
-| Distance, Singapore → Rotterdam | Vaca-Cabrero Singapore–Algeciras 1.552 (Table 4); "nearly 30% more" (Schøyen & Bråthen 2011, in Sun p. 2) | 1.356 (10,698 / 7,888 nm) | 1.403 (11,354 / 8,090 nm) |
-| Time, at SupplyPulse's one speed (16.20 kn) | Sun round trip 1.249 (114.02 / 91.28 d, Table 10, p. 13) | 1.356 | 1.403 |
-| Time, at Sun's speeds (16.20 kn Cape, 15.28 kn Suez) | same | 1.279 | 1.324 |
-| CO2, SupplyPulse as is (1,027 kg/nm, no speed term) | Sun GHG 1.530 (42,886 / 28,038 t CO2e, Table 10) | 1.356 | 1.403 |
-| CO2 with (v / v_ref)² speed correction | same | 1.524 | 1.578 |
+| Distance, Singapore → Rotterdam | Vaca-Cabrero Singapore–Algeciras 1.552 (Table 4); "nearly 30% more" (Schøyen & Bråthen 2011, in Sun p. 2) | 1.403 (11,354 / 8,090 nm) | 1.356 (10,698 / 7,888 nm) |
+| Time, sailing only, one speed (16.20 kn) | Sun round trip 1.249 (114.02 / 91.28 d, Table 10, p. 13; includes port time) | 1.403 | 1.356 |
+| Time, sailing only, Sun's speeds (16.20 kn Cape, 15.28 kn Suez) | same | 1.324 | 1.279 |
+| CO2, SupplyPulse as is (1,027 kg/nm, no speed term) | Sun GHG 1.530 (42,886 / 28,038 t CO2e, Table 10) | 1.403 | 1.356 |
+| CO2 with (v / v_ref)² speed correction | same | 1.578 | 1.524 |
+
+**Time is not like for like:** our time ratio is **sailing time only**, while Sun's round trips **include time in
+port**. Port time is about the same on both routes, so it lowers their ratio.
 
 The speed correction is from Psaraftis & Kontovas (2014), Transportation Research Part C 44, footnote 8 (p. 26 of the
 peer-reviewed accepted manuscript): for a cubic fuel curve, CO2 over a voyage is proportional to the square of the speed.
 The same paper (section 2.2.1, p. 4) warns that the cubic law may not hold for high-speed large container ships.
 
 Reading:
-- **Distance.** Singapore → Gibraltar via Suez is within 1% of the published sea distance; via the Cape it is 4% (A2)
-  to 10% (A1) short, and Gibraltar → Rotterdam is 8% (A2) to 23% (A1) short (great circles). On Vaca-Cabrero's own
-  leg, Singapore → Gibraltar, our Cape ÷ Suez ratio is 1.41 (A1) / 1.50 (A2) against their 1.55. To Rotterdam our ratio
-  is 1.36–1.40, between "nearly 30%" and 1.55; it is lower than on the Gibraltar leg because a Cape ship to Rotterdam
+- **Distance (A2).** Singapore → Gibraltar via Suez is within 1% of the published sea distance, via the Cape 4% short,
+  Gibraltar → Rotterdam 8% short (A1: 10% and 23% short, because its great circles cross land). On Vaca-Cabrero's own
+  leg, Singapore → Gibraltar, our Cape ÷ Suez ratio is 1.50 (A1 1.41) against their 1.55. To Rotterdam it is 1.40
+  (A1 1.36), between "nearly 30%" and 1.55; it is lower than on the Gibraltar leg because a Cape ship to Rotterdam
   does not need to reach Gibraltar.
-- **Time.** Our sailing-only ratio (1.28–1.40, depending on waypoints and speeds) is higher than Sun's measured
-  round-trip ratio (1.249). This is expected:
-  Sun's round trips include time in port, which is the same on both routes and narrows the ratio.
-- **CO2.** Without a speed term our CO2 ratio equals the distance ratio (1.36–1.40) and **misses Sun's +53%**.
-  With the (v / v_ref)² correction it is 1.52–1.58, close to Sun's 1.530. So most of the gap is the speed effect:
-  ships went faster via the Cape. SupplyPulse's CO2 model has no speed term.
+- **Time (A2).** Our sailing-only ratio is 1.32 at Sun's speeds (1.40 at one speed), higher than Sun's round-trip
+  1.249, as expected because their figure includes port time.
+- **CO2 (A2).** Without a speed term our CO2 ratio equals the distance ratio (1.40) and **misses Sun's +53%**. With the
+  (v / v_ref)² correction it is 1.58 (A1 1.52), against Sun's 1.530. Most of the gap is the speed effect (ships went
+  faster via the Cape); SupplyPulse's CO2 model has no speed term.
 - **Limitations:** great circles; one origin–destination pair; Sun's figures are averages over 542 measured voyages,
   ours are one constructed voyage; the canal transit is not a separate leg (the Suez point is the northern entry).
 
