@@ -9,9 +9,10 @@
     "co2_kg_per_nm": 1027.0,
     "speed_correction": "(v / v_ref)^2, Psaraftis & Kontovas (2014) TR-C 44, footnote 8, p. 26 (accepted manuscript)",
     "seed": 42,
-    "git_commit": "1be4ef93d6da05ffc9bd891c52c9371eb18b6ef7",
+    "git_commit": "6243dc2b4b2055643005874a3159a35967c721fa",
     "git_dirty": false,
-    "created_utc": "2026-11-29T10:35:33+00:00",
+    "git_dirty_files": [],
+    "created_utc": "2026-11-29T11:35:43+00:00",
     "python": "3.14.7",
     "llm_model": "openai/gpt-oss-20b",
     "llm_enabled": true,
@@ -92,6 +93,8 @@
         }
       }
     },
+    "main_variant": "A2",
+    "time_ratio_note": "ours = sailing time only; Sun's round trips include time in port, which lowers their ratio",
     "variants": {
       "A1": {
         "waypoints": {
