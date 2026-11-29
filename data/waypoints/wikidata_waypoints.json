@@ -1,0 +1,52 @@
+{
+ "source": "Wikidata, property P625 (coordinate location)",
+ "api": "https://www.wikidata.org/w/api.php?action=wbgetentities",
+ "fetched_at_utc": "2026-11-29T10:33:37+00:00",
+ "waypoints": {
+  "Bab-el-Mandeb": {
+   "qid": "Q83318",
+   "label": "Bab-el-Mandeb",
+   "lat": 12.583333333333,
+   "lon": 43.333333333333,
+   "lastrevid": 2573006279,
+   "url": "https://www.wikidata.org/wiki/Q83318",
+   "n_p625_claims": 1
+  },
+  "Strait of Gibraltar": {
+   "qid": "Q36124",
+   "label": "Strait of Gibraltar",
+   "lat": 35.97388888888889,
+   "lon": -5.516111111111111,
+   "lastrevid": 2574308131,
+   "url": "https://www.wikidata.org/wiki/Q36124",
+   "n_p625_claims": 1
+  },
+  "Cap-Vert": {
+   "qid": "Q216889",
+   "label": "Cap-Vert",
+   "lat": 14.744722222222,
+   "lon": -17.520277777778,
+   "lastrevid": 2570394033,
+   "url": "https://www.wikidata.org/wiki/Q216889",
+   "n_p625_claims": 1
+  },
+  "Cape Finisterre": {
+   "qid": "Q1136198",
+   "label": "Cape Finisterre",
+   "lat": 42.8825,
+   "lon": -9.2722222222222,
+   "lastrevid": 2550448467,
+   "url": "https://www.wikidata.org/wiki/Q1136198",
+   "n_p625_claims": 1
+  },
+  "Ushant": {
+   "qid": "Q16685979",
+   "label": "Ushant",
+   "lat": 48.46,
+   "lon": -5.1,
+   "lastrevid": 2560896514,
+   "url": "https://www.wikidata.org/wiki/Q16685979",
+   "n_p625_claims": 1
+  }
+ }
+}
