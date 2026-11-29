@@ -13,6 +13,13 @@ export default function Explainability() {
   const plan = hasPlan(r);
   const cb = r?.cost_breakdown_usd || {};
   const v = (x) => (plan ? x : NA);
+  const alloc = r?.ship_allocation || [];
+  const recAlloc = alloc.find(a => a.port === r?.recommended_alternate_port);
+  // Whole ships are rounded; the per-day flow is not. Show both so "0 ships, 0.08/day" is not a puzzle.
+  const shipText = (a) => `${a.port}: ${a.vessels} whole (${a.vessels_exact ?? NA} exact, ${a.vessels_per_day}/day)`;
+  const capNote = recAlloc?.at_cap
+    ? `${recAlloc.port} is full (at the ${Math.round((r?.rho_max ?? 0) * 100)}% cap): a full port can be faster than T. Its travel time is ${recAlloc.travel_time_days} days, T is ${r?.equilibrium_time_days} days.`
+    : 'not at its cap: its travel time equals T';
 
   const pillars = [
     {
@@ -24,10 +31,11 @@ export default function Explainability() {
         { label: 'Port with Most Ships', value: v(`${r?.recommended_alternate_port} (${r?.alternate_port_country})`) },
         { label: 'Great-circle Distance', value: v(`${r?.distance_nm} nm`) },
         { label: 'Equilibrium Travel Time T', value: v(`${r?.equilibrium_time_days} days`) },
-        { label: 'Ports Receiving Ships', value: v((r?.ship_allocation || []).filter(a => a.vessels > 0).map(a => `${a.port} (${a.vessels})`).join(', ')) }
+        { label: 'Ports Receiving Ships', value: v(alloc.filter(a => a.vessels_per_day > 0).map(shipText).join('; ')), wrap: true },
+        { label: 'Most-ships Port vs T', value: v(capNote), wrap: true }
       ],
       formula: 't_i = s_i + p_i·(1 + 0.15·((L_i + x_i)/C_i)^4) = T at every port below the ceiling, L_i + x_i ≤ 0.95·C_i;  s_i = d_i / 400 nm/day,  d = 2R·arcsin(√(sin²(Δφ/2) + cos φ1·cos φ2·sin²(Δλ/2))), R = 3440.065 nm',
-      note: 'Ships are allocated by a capacity-constrained Wardrop (1952) user equilibrium: no port is filled above 95% of capacity (ASSUMPTION, keeps the queue stable); ports below that share the same travel time T, a full port may be faster, and no unused port is faster. Ships that do not fit wait (excess demand). Port time uses the BPR function, U.S. Bureau of Public Roads (1964). s_i = sailing time, p_i = free-flow port time (1.0 day, ASSUMPTION), L_i = ships already at the port per day, C_i = daily capacity (ASSUMPTION, not yet calibrated), x_i = diverted ships per day. Open-ocean bypass routes have no port time. The 0.40 risk + 0.35 time + 0.25 cost score is shown for comparison only and is not used for allocation.'
+      note: 'Ships are allocated by a capacity-constrained Wardrop (1952) user equilibrium: no port is filled above 95% of capacity (ASSUMPTION, keeps the queue stable); ports below that share the same travel time T, a full port may be faster, and no unused port is faster. Ships that do not fit wait (excess demand). Port time uses the BPR function, U.S. Bureau of Public Roads (1964). s_i = sailing time, p_i = free-flow port time (1.0 day, ASSUMPTION), L_i = ships already at the port per day, C_i = daily capacity (ASSUMPTION, not yet calibrated), x_i = diverted ships per day. Whole ships per port are x_i spread over the event and rounded so the total is exact (largest remainder); the per-day flow is not rounded, so a port can get 0 whole ships but a small flow per day. Open-ocean bypass routes have no port time. The 0.40 risk + 0.35 time + 0.25 cost score is shown for comparison only and is not used for allocation.'
     },
     {
       icon: Package,
@@ -99,8 +107,8 @@ export default function Explainability() {
               <div className="divide-y divide-[rgba(225,29,72,0.2)] mb-6">
                 {p.rows.map((row) => (
                   <div key={row.label} className="flex items-center justify-between gap-3 py-2.5 text-xs">
-                    <span className="cred-label text-[10px] text-neutral-500">{row.label}</span>
-                    <span className="mono font-semibold text-neutral-200 truncate max-w-[55%] text-right">
+                    <span className="cred-label text-[10px] text-neutral-500 shrink-0">{row.label}</span>
+                    <span className={`mono font-semibold text-neutral-200 max-w-[55%] text-right ${row.wrap ? 'whitespace-normal break-words' : 'truncate'}`}>
                       {row.value}
                     </span>
                   </div>

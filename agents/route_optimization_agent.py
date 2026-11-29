@@ -218,13 +218,18 @@ def waiting_summary(alternates, flows, vessels_affected, duration_hours):
     return out
 
 
-def apply_allocation(alternates, flows, ships, waiting_ships=0):
+def apply_allocation(alternates, flows, ships, waiting_ships=0, rho_max=None):
     """Write ships, V/C, port time and travel time onto each alternate.
 
-    vessels_diverted_here = ships placed immediately; vessels_waiting_for_here = ships that wait at
-    anchorage and are served later by this port (in proportion to its placed flow).
+    vessels_diverted_here = whole ships placed immediately (largest-remainder rounding of
+    vessels_exact, so the total is exact); vessels_exact = the same count before rounding;
+    vessels_per_day_here = the equilibrium flow per day (not rounded to whole ships).
+    A port can therefore show 0 whole ships with a small flow per day (for example 0.08/day).
+    vessels_waiting_for_here = ships that wait at anchorage and are served later by this port
+    (in proportion to its placed flow). at_cap = the port is filled to the ceiling rho_max.
     """
     later = split_vessels(int(waiting_ships), flows) if waiting_ships > 0 else [0] * len(flows)
+    placed, flow_sum = sum(ships), sum(flows)
     for alt, x, n, w in zip(alternates, flows, ships, later):
         alt["vessels_waiting_for_here"] = w
         t = link_times(alt, x)
@@ -232,7 +237,10 @@ def apply_allocation(alternates, flows, ships, waiting_ships=0):
         alt.update({
             "utilisation": round(vc, 3) if vc is not None else None,
             "vessels_diverted_here": n,
+            "vessels_exact": round(placed * x / flow_sum, 2) if flow_sum > 0 else 0.0,
             "vessels_per_day_here": round(x, 2),
+            # relative tolerance: the solver fills a capped port to cap_flow up to floating-point noise
+            "at_cap": rho_max is not None and vc is not None and vc >= rho_max * (1 - 1e-9),
             "current_load": round(alt["port_capacity"] * alt["port_utilization"], 1) if alt["congested"] else None,
             "volume_ratio": round(vc, 3) if vc is not None else None,
             "port_time_days": round(t["port_time_days"], 3),
@@ -307,7 +315,7 @@ def plan_routes(disrupted_port_id, severity, vessels_affected=0, duration_hours=
         raise NoAlternatesError(f"No usable alternate port for {disrupted['name']}")
 
     flows, ships, info = allocate(alternates, vessels_affected, duration_hours, method, rho_max)
-    apply_allocation(alternates, flows, ships, info["excess_ships"])
+    apply_allocation(alternates, flows, ships, info["excess_ships"], info["rho_max"])
     for a in alternates:
         a["sailing_time_days"] = round(a["sailing_time_days"], 3)
 
@@ -389,7 +397,7 @@ def _print_table(alternates):
         table.add_column(col)
     for a in alternates:
         vc = f"{a['volume_ratio'] * 100:.0f}%" if a["volume_ratio"] is not None else "uncongested"
-        table.add_row(a["name"], str(a["vessels_diverted_here"]), str(a["vessels_per_day_here"]), vc,
+        table.add_row(a["name"], f'{a["vessels_diverted_here"]} ({a["vessels_exact"]} exact)', str(a["vessels_per_day_here"]), vc,
                       f"{a['sailing_time_days']} d", f"{a['port_time_days']} d", f"{a['travel_time_days']} d",
                       str(a["score"]))
     console.print(table)

@@ -43,6 +43,27 @@ def test_small_event_fits_and_ports_below_the_ceiling_share_one_time():
     assert max(a["travel_time_days"] for a in below) - min(a["travel_time_days"] for a in below) < 1e-2
 
 
+def test_whole_ships_and_exact_ships_agree():
+    """vessels = largest-remainder rounding of vessels_exact; vessels_per_day is the unrounded flow."""
+    r = run_supplypulse(SHANGHAI_CRITICAL)
+    placed = sum(a["vessels"] for a in r["ship_allocation"])
+    assert sum(a["vessels_exact"] for a in r["ship_allocation"]) == pytest.approx(placed, abs=0.05)
+    assert all(abs(a["vessels"] - a["vessels_exact"]) < 1 for a in r["ship_allocation"])
+    assert "largest remainder" in r["ship_rounding_note"]
+
+
+def test_a_full_port_is_marked_at_cap_and_is_not_slower_than_T():
+    r = run_supplypulse(SHANGHAI_CRITICAL)
+    full = [a for a in r["ship_allocation"] if a["at_cap"]]
+    assert full                                                  # Shanghai fills at least one port to 95%
+    for a in full:
+        assert a["utilisation"] == pytest.approx(0.95, abs=1e-3)
+        assert a["travel_time_days"] <= r["equilibrium_time_days"] + 1e-3
+    assert all(not a["at_cap"] for a in r["ship_allocation"] if a["utilisation"] is None)
+    rec = next(a for a in r["ship_allocation"] if a["port"] == r["recommended_alternate_port"])
+    assert r["recommended_port_at_cap"] == rec["at_cap"]
+
+
 def test_bypass_route_takes_the_overflow_so_nothing_waits():
     r = run_supplypulse(SUEZ_CRITICAL)
     assert r["excess_ships"] == 0

@@ -180,8 +180,14 @@ def final_decision_node(state):
         "all_ships_avg_travel_time_days": route["all_ships_avg_travel_time_days"],
         "candidate_radius_nm": route["candidate_radius_nm"],
         "plan_weighted_delay_days": fin["delay_days"],
+        "recommended_port_at_cap": bool(rec.get("at_cap")),
+        "ship_rounding_note": ("vessels = whole ships over the event (vessels_exact rounded by largest "
+                               "remainder so the total is exact); vessels_per_day = equilibrium flow per day, "
+                               "not rounded to whole ships, so a port can show 0 vessels with a small flow per day"),
         "ship_allocation": [{"port": a["name"], "vessels": a["vessels_diverted_here"],
-                             "vessels_per_day": a["vessels_per_day_here"], "volume_ratio": a["volume_ratio"],
+                             "vessels_exact": a["vessels_exact"],
+                             "vessels_per_day": a["vessels_per_day_here"], "at_cap": a["at_cap"],
+                             "volume_ratio": a["volume_ratio"],
                              "sailing_time_days": a["sailing_time_days"],
                              "port_time_days": a["port_time_days"],
                              "travel_time_days": a["travel_time_days"],
