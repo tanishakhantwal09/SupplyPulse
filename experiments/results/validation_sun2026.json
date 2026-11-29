@@ -1,0 +1,207 @@
+{
+  "experiment": "validation_sun2026",
+  "config": {
+    "enforce_gate": false,
+    "gate_role": "not used: one fixed voyage",
+    "dataset_split": "none",
+    "method": "A: voyage-level waypoints, ratios only",
+    "sailing_speed_knots": 16.2,
+    "co2_kg_per_nm": 1027.0,
+    "speed_correction": "(v / v_ref)^2, Psaraftis & Kontovas (2014) TR-C 44, footnote 8, p. 26 (accepted manuscript)",
+    "seed": 42,
+    "git_commit": "1be4ef93d6da05ffc9bd891c52c9371eb18b6ef7",
+    "git_dirty": false,
+    "created_utc": "2026-11-29T10:35:33+00:00",
+    "python": "3.14.7",
+    "llm_model": "openai/gpt-oss-20b",
+    "llm_enabled": true,
+    "constants": {
+      "bpr_alpha": 0.15,
+      "bpr_beta": 4.0,
+      "gate_weights": {
+        "mention_volume": 0.4,
+        "signal_strength": 0.35,
+        "tone": 0.25
+      },
+      "gate_thresholds": [
+        0.35,
+        0.6
+      ],
+      "eua_price_eur": 69.38,
+      "co2_kg_per_nm": 1027.0,
+      "sailing_speed_nm_per_day": 388.79999999999995
+    }
+  },
+  "results": {
+    "published": {
+      "sun_round_trip_time_ratio": 1.2491235758106922,
+      "sun_ghg_ratio": 1.5295670161923105,
+      "sun_speed_ratio": 1.0602094240837696,
+      "vaca_singapore_algeciras_ratio": 1.5522091500991297,
+      "vaca_p11_pct": 49.1,
+      "schoyen_brathen_pct": 30
+    },
+    "waypoints_source": {
+      "file": "data/waypoints/wikidata_waypoints.json",
+      "fetched_at_utc": "2026-11-29T10:33:37+00:00",
+      "points": {
+        "Bab-el-Mandeb": {
+          "qid": "Q83318",
+          "label": "Bab-el-Mandeb",
+          "lat": 12.583333333333,
+          "lon": 43.333333333333,
+          "lastrevid": 2573006279,
+          "url": "https://www.wikidata.org/wiki/Q83318",
+          "n_p625_claims": 1
+        },
+        "Strait of Gibraltar": {
+          "qid": "Q36124",
+          "label": "Strait of Gibraltar",
+          "lat": 35.97388888888889,
+          "lon": -5.516111111111111,
+          "lastrevid": 2574308131,
+          "url": "https://www.wikidata.org/wiki/Q36124",
+          "n_p625_claims": 1
+        },
+        "Cap-Vert": {
+          "qid": "Q216889",
+          "label": "Cap-Vert",
+          "lat": 14.744722222222,
+          "lon": -17.520277777778,
+          "lastrevid": 2570394033,
+          "url": "https://www.wikidata.org/wiki/Q216889",
+          "n_p625_claims": 1
+        },
+        "Cape Finisterre": {
+          "qid": "Q1136198",
+          "label": "Cape Finisterre",
+          "lat": 42.8825,
+          "lon": -9.2722222222222,
+          "lastrevid": 2550448467,
+          "url": "https://www.wikidata.org/wiki/Q1136198",
+          "n_p625_claims": 1
+        },
+        "Ushant": {
+          "qid": "Q16685979",
+          "label": "Ushant",
+          "lat": 48.46,
+          "lon": -5.1,
+          "lastrevid": 2560896514,
+          "url": "https://www.wikidata.org/wiki/Q16685979",
+          "n_p625_claims": 1
+        }
+      }
+    },
+    "variants": {
+      "A1": {
+        "waypoints": {
+          "suez": [
+            "Port of Singapore",
+            "Port of Colombo",
+            "Bab-el-Mandeb",
+            "Port of Jeddah",
+            "Suez Canal (Northern Entry)",
+            "Port Said",
+            "Strait of Gibraltar",
+            "Port of Rotterdam"
+          ],
+          "cape": [
+            "Port of Singapore",
+            "Cape of Good Hope Route",
+            "Strait of Gibraltar",
+            "Port of Rotterdam"
+          ],
+          "cape_to_gibraltar": [
+            "Port of Singapore",
+            "Cape of Good Hope Route",
+            "Strait of Gibraltar"
+          ]
+        },
+        "distance_nm": {
+          "suez": 7888.5,
+          "cape": 10698.099999999999
+        },
+        "distance_ratio": 1.3561640362553082,
+        "singapore_gibraltar_nm": {
+          "suez": 6840.2,
+          "cape": 9649.8
+        },
+        "singapore_gibraltar_vs_vaca": {
+          "suez": 0.9927750153120909,
+          "cape": 0.9022982433338412
+        },
+        "gibraltar_rotterdam_nm": 1048.3000000000002,
+        "gibraltar_rotterdam_vs_vaca": 0.7746994095346483,
+        "time_ratio_supplypulse_speed": 1.3561640362553082,
+        "time_ratio_sun_speeds": 1.2791473132087103,
+        "sailing_days_supplypulse_speed": {
+          "suez": 20.289351851851855,
+          "cape": 27.515689300411523
+        },
+        "co2_t_per_ship_one_way": {
+          "suez": 8101.4895,
+          "cape": 10986.948699999999
+        },
+        "co2_ratio_supplypulse": 1.3561640362553082,
+        "co2_ratio_speed_corrected": 1.5243880790464688
+      },
+      "A2": {
+        "waypoints": {
+          "suez": [
+            "Port of Singapore",
+            "Port of Colombo",
+            "Bab-el-Mandeb",
+            "Port of Jeddah",
+            "Suez Canal (Northern Entry)",
+            "Port Said",
+            "Strait of Gibraltar",
+            "Cape Finisterre",
+            "Ushant",
+            "Port of Rotterdam"
+          ],
+          "cape": [
+            "Port of Singapore",
+            "Cape of Good Hope Route",
+            "Cap-Vert",
+            "Cape Finisterre",
+            "Ushant",
+            "Port of Rotterdam"
+          ],
+          "cape_to_gibraltar": [
+            "Port of Singapore",
+            "Cape of Good Hope Route",
+            "Cap-Vert",
+            "Strait of Gibraltar"
+          ]
+        },
+        "distance_nm": {
+          "suez": 8090.1,
+          "cape": 11353.9
+        },
+        "distance_ratio": 1.403431354371392,
+        "singapore_gibraltar_nm": {
+          "suez": 6840.2,
+          "cape": 10240.1
+        },
+        "singapore_gibraltar_vs_vaca": {
+          "suez": 0.9927750153120909,
+          "cape": 0.9574938591020403
+        },
+        "gibraltar_rotterdam_nm": 1249.9000000000005,
+        "gibraltar_rotterdam_vs_vaca": 0.923682907543029,
+        "time_ratio_supplypulse_speed": 1.403431354371392,
+        "time_ratio_sun_speeds": 1.3237303144935106,
+        "sailing_days_supplypulse_speed": {
+          "suez": 20.807870370370374,
+          "cape": 29.202417695473255
+        },
+        "co2_t_per_ship_one_way": {
+          "suez": 8308.5327,
+          "cape": 11660.4553
+        },
+        "co2_ratio_supplypulse": 1.403431354371392,
+        "co2_ratio_speed_corrected": 1.577518625454124
+      }
+    }
+  }
+}

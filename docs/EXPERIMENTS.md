@@ -312,6 +312,57 @@ Reading:
 - **Cs changes only the M/G/1 wait** (1.062 d → 0.552 d at Cs 0.2, 0.538 d at Cs 0.114), as expected: the allocation and
   the Newell queue do not use it. **CO2 597 kg/nm** scales CO2 and ETS by 597/1,027. **Speed 15.28 kn** adds 0.164 d.
 
+### Validation against Sun et al. (2026): voyage level, method A (29 Nov 2026)
+
+`experiments/validation_sun2026.py` → `experiments/results/validation_sun2026.json`. SupplyPulse's router only computes
+one diversion leg (Suez Canal → Cape point), not the extra length of an Asia–Europe voyage, so this check builds
+**Singapore → Rotterdam via Suez and via the Cape** from waypoints and compares **ratios only** (Cape ÷ Suez), using
+SupplyPulse's own distance (Haversine), speed and CO2 model.
+
+**Waypoints.** ports.json coordinates (Singapore, Colombo, Jeddah, Suez Canal northern entry, Port Said, Cape of Good Hope
+Route, Rotterdam) plus Wikidata coordinates (property P625; fetched 29 Nov 2026, saved with revision ids in
+`data/waypoints/wikidata_waypoints.json`): Bab-el-Mandeb (Q83318) and Strait of Gibraltar (Q36124). **A1** uses only those.
+**A2** also adds Cap-Vert (Q216889), Cape Finisterre (Q1136198) and Ushant (Q16685979), because in A1 the great circles cut
+across West Africa, Spain and France. A2 was added after seeing A1, so both are reported.
+
+**Path check against published sea distances** (Vaca-Cabrero et al. 2024, Table 4, p. 10, Singapore–Algeciras and
+Algeciras–Rotterdam):
+
+| Leg | Vaca-Cabrero | A1 | A2 |
+|---|---|---|---|
+| Singapore → Gibraltar via Suez | 6,889.98 nm | 6,840 nm (-0.7%) | 6,840 nm (-0.7%) |
+| Singapore → Gibraltar via the Cape | 10,694.69 nm | 9,650 nm (-9.8%) | 10,240 nm (-4.3%) |
+| Gibraltar → Rotterdam | 1,353.17 nm | 1,048 nm (-22.5%) | 1,250 nm (-7.6%) |
+
+**Ratios, Cape ÷ Suez:**
+
+| Quantity | Published | A1 | A2 |
+|---|---|---|---|
+| Distance, Singapore → Rotterdam | Vaca-Cabrero Singapore–Algeciras 1.552 (Table 4); "nearly 30% more" (Schøyen & Bråthen 2011, in Sun p. 2) | 1.356 (10,698 / 7,888 nm) | 1.403 (11,354 / 8,090 nm) |
+| Time, at SupplyPulse's one speed (16.20 kn) | Sun round trip 1.249 (114.02 / 91.28 d, Table 10, p. 13) | 1.356 | 1.403 |
+| Time, at Sun's speeds (16.20 kn Cape, 15.28 kn Suez) | same | 1.279 | 1.324 |
+| CO2, SupplyPulse as is (1,027 kg/nm, no speed term) | Sun GHG 1.530 (42,886 / 28,038 t CO2e, Table 10) | 1.356 | 1.403 |
+| CO2 with (v / v_ref)² speed correction | same | 1.524 | 1.578 |
+
+The speed correction is from Psaraftis & Kontovas (2014), Transportation Research Part C 44, footnote 8 (p. 26 of the
+peer-reviewed accepted manuscript): for a cubic fuel curve, CO2 over a voyage is proportional to the square of the speed.
+The same paper (section 2.2.1, p. 4) warns that the cubic law may not hold for high-speed large container ships.
+
+Reading:
+- **Distance.** Singapore → Gibraltar via Suez is within 1% of the published sea distance; via the Cape it is 4% (A2)
+  to 10% (A1) short, and Gibraltar → Rotterdam is 8% (A2) to 23% (A1) short (great circles). On Vaca-Cabrero's own
+  leg, Singapore → Gibraltar, our Cape ÷ Suez ratio is 1.41 (A1) / 1.50 (A2) against their 1.55. To Rotterdam our ratio
+  is 1.36–1.40, between "nearly 30%" and 1.55; it is lower than on the Gibraltar leg because a Cape ship to Rotterdam
+  does not need to reach Gibraltar.
+- **Time.** Our sailing-only ratio (1.28–1.40, depending on waypoints and speeds) is higher than Sun's measured
+  round-trip ratio (1.249). This is expected:
+  Sun's round trips include time in port, which is the same on both routes and narrows the ratio.
+- **CO2.** Without a speed term our CO2 ratio equals the distance ratio (1.36–1.40) and **misses Sun's +53%**.
+  With the (v / v_ref)² correction it is 1.52–1.58, close to Sun's 1.530. So most of the gap is the speed effect:
+  ships went faster via the Cape. SupplyPulse's CO2 model has no speed term.
+- **Limitations:** great circles; one origin–destination pair; Sun's figures are averages over 542 measured voyages,
+  ours are one constructed voyage; the canal transit is not a separate leg (the Suez point is the northern entry).
+
 ## Stage 2b (LLM, not started)
 
 `agents/architectures.py`, `experiments/architecture_benchmark.py`, `experiments/llm_vs_code_decision.py`.
