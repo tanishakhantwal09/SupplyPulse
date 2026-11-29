@@ -1,0 +1,155 @@
+"""Port capacity C_i and static utilisation from IMF PortWatch observed daily port calls.
+
+Source: IMF PortWatch, Daily_Ports_Data, accessed 29 Nov 2026 (portwatch.imf.org; ArcGIS FeatureServer
+Daily_Ports_Data, field `portcalls`). The 12-month snapshot used here is saved in the repository
+(SNAPSHOT_FILE, written by fetch_portwatch_snapshot.py), so results can be reproduced without re-fetching.
+
+Units and meaning (BUILD_PLAN 5):
+  - Capacity is in VESSEL CALLS PER DAY, all vessel types that PortWatch counts (cargo + tanker),
+    NOT in TEU.
+  - C_i = the CAPACITY_PERCENTILE-th percentile of daily port calls over the window. The 95th percentile
+    is the highest level the port regularly handled, NOT a true physical maximum.
+  - Static utilisation = 12-month mean daily calls / C_i.
+  - Canals, straits and open-ocean bypass routes are not PortWatch ports; they keep their hand-set
+    values in build_reference_databases.py.
+
+This replaces the old rule vessel_capacity = max(20, round(annual_teu_millions * 2.5)).
+"""
+import gzip
+import json
+import math
+
+from agents.reference_data import ROOT
+
+SNAPSHOT_FILE = ROOT / "data" / "portwatch" / "daily_ports_2025-11-21_2026-11-20.json.gz"
+SOURCE = "IMF PortWatch, Daily_Ports_Data, accessed 29 Nov 2026"
+WINDOW = ("2025-11-21", "2026-11-20")   # the last 12 months available on 29 Nov 2026 (365 days)
+# User decision, 29 Nov 2026: p95 main, p90 and p99 as sensitivity runs.
+CAPACITY_PERCENTILE = 95
+SENSITIVITY_PERCENTILES = (90, 99)
+
+# SupplyPulse cargo port -> the IMF PortWatch port ids that together make up that port.
+# Verified 29 Nov 2026 against the live Daily_Ports_Data service with `portname LIKE '%term%'` queries,
+# checked by name and country (PortWatch names in the comments). The 6 canals, straits and bypass
+# routes are not PortWatch ports and are not listed.
+PORTWATCH_IDS = {
+    "Port of Shanghai":                ["port1188"],                          # Shanghai
+    "Port of Singapore":               ["port1201"],                          # Singapore
+    "Port of Ningbo-Zhoushan":         ["port824", "port1429"],               # Ningbo + Zhoushan
+    "Port of Shenzhen":                ["port1189", "port1414", "port242"],   # Shekou (Shenzhen) + Yantian + Chiwan
+    "Port of Guangzhou":               ["port425", "port2401"],               # Guangzhou (Nansha) + Guangzhou (Huangpu);
+                                                                              # not the Nansha LNG terminal (port2483)
+    "Port of Busan":                   ["port1065"],                          # Busan
+    "Port of Tokyo-Yokohama":          ["port1305", "port1417"],              # Tokyo + Yokohama
+    "Port of Osaka-Kobe":              ["port862", "port581"],                # Osaka + Kobe
+    "Port of Tanjung Pelepas":         ["port1269"],                          # Tanjung Pelepas
+    "Port Klang":                      ["port960"],                           # Port Klang
+    "Port of Ho Chi Minh":             ["port1291", "port903"],               # Saigon + Cai Mep (Cai Mep lies in Ba Ria-Vung
+                                                                              # Tau province; included by user decision)
+    "Port of Laem Chabang":            ["port1197"],                          # Laem Chabang
+    "Port of Jakarta (Tanjung Priok)": ["port514"],                           # Tanjung Priok
+    "Port of Mumbai (JNPT)":           ["port776"],                           # Mumbai-Jawaharlal Nehru (Nhava Sheva)
+    "Port of Mundra":                  ["port777"],                           # Mundra
+    "Port of Colombo":                 ["port254"],                           # Colombo
+    "Port of Jebel Ali (Dubai)":       ["port744"],                           # Jebel Ali
+    "Port of Salalah":                 ["port746"],                           # Salalah
+    "Port of Jeddah":                  ["port518"],                           # Jeddah
+    "Port Said":                       ["port192"],                           # Port Said
+    "Port of Rotterdam":               ["port1114"],                          # Rotterdam
+    "Port of Antwerp-Bruges":          ["port57", "port1424"],                # Antwerp + Zeebrugge
+    "Port of Hamburg":                 ["port446"],                           # Hamburg
+    "Port of Felixstowe":              ["port343"],                           # Felixstowe
+    "Port of Southampton":             ["port1216"],                          # Southampton
+    "Port of Barcelona":               ["port118"],                           # Barcelona
+    "Port of Valencia":                ["port1348"],                          # Valencia
+    "Port of Genoa":                   ["port387"],                           # Genova
+    # PortWatch has ONE entry for both, port664 "Los Angeles-Long Beach". Its calls are split between the
+    # two ports by annual TEU (ASSUMPTION: no per-port call counts are available).
+    "Port of Los Angeles":             ["port664"],
+    "Port of Long Beach":              ["port664"],
+    "Port of Seattle-Tacoma":          ["port1248", "port1175"],              # Tacoma + Seattle
+    "Port of New York-New Jersey":     ["port815"],                           # New York-New Jersey
+    "Port of Savannah":                ["port1170"],                          # Savannah
+    "Port of Houston":                 ["port481"],                           # Houston (US-TX)
+    "Port of Vancouver":               ["port1350"],                          # Vancouver (CAN)
+    "Port of Santos":                  ["port1160"],                          # Santos
+    "Port of Callao":                  ["port1045"],                          # Callao
+    "Port of Colon":                   ["port1035"],                          # Colon
+    "Port of Durban":                  ["port311"],                           # Durban
+    "Port of Cape Town":               ["port215"],                           # Cape Town
+    "Port of Lagos (Apapa)":           ["port626"],                           # Lagos
+    "Port of Melbourne":               ["port729"],                           # Melbourne
+    "Port of Sydney (Botany)":         ["port161"],                           # Port Botany (port1243 "Sydney" has no calls)
+    "Port of Brisbane":                ["port174"],                           # Brisbane
+}
+
+
+def all_ids():
+    return sorted({pid for ids in PORTWATCH_IDS.values() for pid in ids})
+
+
+def percentile(values, q):
+    """Linear-interpolation percentile (numpy's default method)."""
+    v = sorted(values)
+    if not v:
+        raise ValueError("no values")
+    k = (len(v) - 1) * q / 100
+    f, c = math.floor(k), math.ceil(k)
+    return v[f] if f == c else v[f] + (v[c] - v[f]) * (k - f)
+
+
+def load_snapshot(path=SNAPSHOT_FILE):
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def shares(port_records):
+    """Share of a PortWatch id's calls given to each SupplyPulse port.
+
+    1.0 unless several SupplyPulse ports share one id (Los Angeles and Long Beach); then the calls
+    are split by annual TEU (ASSUMPTION)."""
+    teu = {p["name"]: p.get("annual_teu_millions", 0) for p in port_records}
+    out = {}
+    for name, ids in PORTWATCH_IDS.items():
+        sharing = [n for n, other in PORTWATCH_IDS.items() if set(other) & set(ids)]
+        total = sum(teu.get(n, 0) for n in sharing)
+        out[name] = teu.get(name, 0) / total if len(sharing) > 1 and total > 0 else 1.0
+    return out
+
+
+def daily_calls(snapshot, name, share=1.0):
+    """{date: port calls} for one SupplyPulse port: its PortWatch ids summed, times its share."""
+    by_date = {}
+    for pid in PORTWATCH_IDS[name]:
+        for date, calls in snapshot["ports"][pid]["daily"]:
+            by_date[date] = by_date.get(date, 0) + (calls or 0)
+    return {d: c * share for d, c in by_date.items()}
+
+
+def capacity_table(snapshot, port_records, q=CAPACITY_PERCENTILE):
+    """{port name: capacity, utilisation and the inputs behind them} for every PortWatch-mapped port."""
+    sh = shares(port_records)
+    table = {}
+    for name in PORTWATCH_IDS:
+        calls = list(daily_calls(snapshot, name, sh[name]).values())
+        cap = percentile(calls, q)
+        if cap <= 0:
+            raise ValueError(f"{name}: percentile {q} of daily port calls is 0; check the PortWatch mapping")
+        mean = sum(calls) / len(calls)
+        table[name] = {"vessel_capacity": round(cap, 2), "current_utilization": round(mean / cap, 3),
+                       "mean_daily_calls": round(mean, 2), "days": len(calls), "percentile": q,
+                       "portwatch_ids": PORTWATCH_IDS[name], "share_of_ids": round(sh[name], 4)}
+    return table
+
+
+def apply_percentile(q):
+    """Sensitivity runs only: recompute capacity and static utilisation of the cargo ports at
+    percentile q, in the loaded reference data (ports.json in memory; the file is not changed)."""
+    from agents.reference_data import ports
+    records = ports()
+    table = capacity_table(load_snapshot(), records, q)
+    for p in records:
+        if p["name"] in table:
+            p["vessel_capacity"] = table[p["name"]]["vessel_capacity"]
+            p["current_utilization"] = table[p["name"]]["current_utilization"]
+    return table

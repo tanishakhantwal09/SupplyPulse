@@ -38,8 +38,8 @@ Travel time of a diverted ship at receiving link i, with x_i diverted ships per 
 |---|---|---|
 | s_i | sailing time = Haversine great-circle distance / 400 nm per day | distance from ports.json coordinates (great-circle, so shorter than real sea routes: ASSUMPTION); speed ASSUMPTION |
 | p_i | free-flow port time: 1.0 day for ports, 1.0 day transit + normal queue for canals/straits | **ASSUMPTION**, no source yet; results are sensitive to it (table below) |
-| L_i | ships already at the port per day = current utilisation × capacity | ASSUMPTION (BUILD_PLAN 5, calibrate port capacities) |
-| C_i | full daily capacity (vessel_capacity) | ASSUMPTION (same) |
+| L_i | ships already at the port per day = current utilisation × capacity | cargo ports: 12-month mean daily port calls (IMF PortWatch, Daily_Ports_Data, accessed 29 Nov 2026) |
+| C_i | daily capacity (vessel_capacity), vessel calls per day | cargo ports: p95 of daily port calls, 21 Nov 2025 – 20 Nov 2026 (same source); canals/straits: ASSUMPTION |
 | 0.15, 4 | BPR alpha, beta | U.S. Bureau of Public Roads (1964), Traffic Assignment Manual |
 
 Every port used has the same travel time T; every unused port has t_i(0) ≥ T. T is found by bisection
@@ -53,6 +53,29 @@ every port used has the same marginal time `s_i + p_i · (1 + 0.75 · v_i^4)`, v
 
 The recommended port is the port with the most ships. The 0.40 risk + 0.35 time + 0.25 cost score is shown for
 comparison only and is not used for allocation.
+
+### Port capacity C_i (since 29 Nov 2026)
+
+**Source:** IMF PortWatch, Daily_Ports_Data, accessed 29 Nov 2026 (field `portcalls`). The 12-month snapshot is saved in
+`data/portwatch/daily_ports_2025-11-21_2026-11-20.json.gz` (written by `fetch_portwatch_snapshot.py`, with the fetch date),
+so every result can be reproduced without re-fetching. Code: `agents/port_capacity.py`; `build_reference_databases.py`
+writes the values into `ports.json`.
+
+- **Unit:** capacity is in **vessel calls per day, all vessel types PortWatch counts (cargo + tanker), not TEU.**
+- **C_i = 95th percentile** of the daily port calls over 21 Nov 2025 – 20 Nov 2026 (365 days, linear interpolation).
+  The p95 is the **highest level the port regularly handled, not a true physical maximum**; a port can exceed it on
+  a few days a year. Sensitivity: p90 and p99 (`gap_ablation --capacity-percentile 90|99`).
+- **Static utilisation** = 12-month mean daily calls ÷ C_i. Live utilisation = last 7 days' mean daily calls ÷ C_i,
+  with the same PortWatch ids.
+- **Ports made of several PortWatch entries** are summed: Shenzhen = Shekou + Yantian + Chiwan; Guangzhou = Nansha +
+  Huangpu (not the Nansha LNG terminal); Ningbo-Zhoushan = Ningbo + Zhoushan; Tokyo-Yokohama; Osaka-Kobe;
+  Antwerp-Bruges = Antwerp + Zeebrugge; Seattle-Tacoma; Ho Chi Minh = Saigon + Cai Mep. Sydney uses Port Botany.
+- **Los Angeles and Long Beach** share one PortWatch entry; its calls are split by annual TEU (**ASSUMPTION**).
+- **Canals, straits and bypass routes** are not PortWatch ports and keep their hand-set values (ASSUMPTION).
+- **Replaced:** the old rule `max(20, round(annual_teu_millions × 2.5))` (no source; 25 of 44 ports sat on the floor of 20)
+  and the TEU-based baseline utilisation formula. 41 of 44 ports changed by more than 10%.
+- **Limitation:** calls count ships, not their size, so ports served by very large ships (Shenzhen p95 26,
+  Los Angeles + Long Beach about 15) get a low C_i compared with their TEU throughput.
 
 ### A2: capacity-constrained equilibrium (since 28 Nov 2026, SupplyPulse's plan)
 

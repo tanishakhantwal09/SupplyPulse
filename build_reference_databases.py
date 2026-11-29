@@ -380,7 +380,7 @@ ports = [
 # current_utilization: baseline V/C ratio (0-1) before any rerouted volume lands.
 # Chokepoints/alternate routes have annual_teu_millions=0 (they're transit
 # corridors, not cargo-handling ports) so they're calibrated by hand against
-# real transit rates; regular ports scale off annual_teu_millions instead.
+# real transit rates; cargo ports use IMF PortWatch observed port calls (below).
 # ASSUMPTION (all 6 values below): set by hand when the database was built; the
 # transit-rate figures in the comments were not taken from a cited source.
 # Since 28 Nov 2026 the routing code treats the three 'alternate_route' entries
@@ -398,23 +398,22 @@ CHOKEPOINT_UTILIZATION = {
     "P045": 0.88, "P046": 0.15, "P047": 0.85,
     "P048": 0.20, "P049": 0.90, "P050": 0.10,
 }
-_max_teu = max(p["annual_teu_millions"] for p in ports)
+# Cargo ports (since 29 Nov 2026): capacity and static utilisation from observed daily port calls.
+# Source: IMF PortWatch, Daily_Ports_Data, accessed 29 Nov 2026 (saved snapshot, agents/port_capacity.py).
+# vessel_capacity = 95th percentile of daily port calls, 21 Nov 2025 - 20 Nov 2026, in vessel calls per day
+# (all vessel types, not TEU; the highest regularly observed level, not a true maximum).
+# current_utilization = 12-month mean daily calls / vessel_capacity.
+# This replaces the old rule max(20, round(annual_teu_millions * 2.5)) and its floor of 20.
+from agents.port_capacity import capacity_table, load_snapshot  # noqa: E402
+
+_capacity = capacity_table(load_snapshot(), ports)
 for p in ports:
     if p["port_type"] in ("chokepoint", "alternate_route"):
         p["vessel_capacity"] = CHOKEPOINT_CAPACITY[p["port_id"]]
         p["current_utilization"] = CHOKEPOINT_UTILIZATION[p["port_id"]]
     else:
-        # ASSUMPTION: vessel_capacity = max(20, round(annual_teu_millions * 2.5)) vessels per day.
-        # ASSUMPTION: the factor 2.5 vessels/day per million TEU/year has no source; it was chosen
-        #   so that capacity scales with port size.
-        # ASSUMPTION: the floor of 20 vessels/day has no source; it stops small ports from getting a
-        #   tiny capacity. It sets 25 of the 44 cargo ports to exactly 20 (BUILD_PLAN 5).
-        p["vessel_capacity"] = max(20, round(p["annual_teu_millions"] * 2.5))
-        # ASSUMPTION: baseline utilisation = min(0.50 + 0.35 * TEU / largest TEU, 0.92): bigger ports
-        #   are assumed busier. The 0.50, 0.35 and 0.92 have no source.
-        p["current_utilization"] = round(
-            min(0.50 + 0.35 * (p["annual_teu_millions"] / _max_teu), 0.92), 2
-        )
+        p["vessel_capacity"] = _capacity[p["name"]]["vessel_capacity"]
+        p["current_utilization"] = _capacity[p["name"]]["current_utilization"]
 
 # ── DATABASE 2: MAJOR SHIPPING ROUTES ────────────────────────────────────────
 routes = [

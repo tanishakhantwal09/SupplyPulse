@@ -116,8 +116,17 @@ def test_missing_key_is_a_clear_error(monkeypatch):
 
 
 def test_los_angeles_and_long_beach_share_one_combined_capacity():
-    assert pw.PORT_NAME_MAP["Port of Los Angeles"] == pw.PORT_NAME_MAP["Port of Long Beach"] == "port664"
-    assert pw._capacity_for("Port of Los Angeles") == pw._capacity_for("Port of Long Beach") == 27 + 23
+    from agents.reference_data import port_by_name
+    assert pw.PORT_NAME_MAP["Port of Los Angeles"] == pw.PORT_NAME_MAP["Port of Long Beach"] == ["port664"]
+    both = port_by_name("Port of Los Angeles")["vessel_capacity"] + port_by_name("Port of Long Beach")["vessel_capacity"]
+    assert pw._capacity_for("Port of Los Angeles") == pw._capacity_for("Port of Long Beach") == pytest.approx(both)
+
+
+def test_live_calls_are_summed_over_a_ports_ids_and_incomplete_days_dropped():
+    feats = [{"attributes": {"date": d, "portid": i, "portcalls": c}}
+             for d, i, c in [("2026-11-20", "a", 3), ("2026-11-20", "b", 4),
+                             ("2026-11-19", "a", 1), ("2026-11-19", "b", 2), ("2026-11-21", "a", 9)]]
+    assert pw._calls_by_date(feats, 2) == [7, 3]        # 11-21 has only one of the two ids
 
 
 def test_static_switch_skips_portwatch(monkeypatch):

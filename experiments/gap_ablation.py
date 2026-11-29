@@ -33,7 +33,7 @@ import argparse
 import math
 import os
 
-from agents import carbon, confidence, wardrop
+from agents import carbon, confidence, port_capacity, wardrop
 from agents.queueing import fluid_queue
 from agents import route_optimization_agent as route
 from agents.reference_data import port_by_id
@@ -48,7 +48,8 @@ from experiments import common
 SERVICE_TIME_SCV = 1.0  # ASSUMPTION: squared coefficient of variation of service time (1.0 = exponential,
                         # i.e. the M/M/1 special case). To be replaced from Rauca et al. (2025) once the PDF is in.
 # ASSUMPTION: each receiving port is modelled as ONE server whose service rate equals its daily
-# vessel_capacity from ports.json; arrivals = current daily load + diverted ships per day.
+# vessel_capacity from ports.json (IMF PortWatch p95 of daily port calls, agents/port_capacity.py);
+# arrivals = current daily load + diverted ships per day.
 # ASSUMPTION: canals and straits (port_type chokepoint) are treated the same way; open-ocean
 # bypass routes (port_type alternate_route) are uncongested and have no queue.
 
@@ -264,10 +265,16 @@ def main(argv=None):
     p.add_argument("--scv", type=float, default=None,
                    help=f"M/G/1 service-time SCV (default {SERVICE_TIME_SCV}, ASSUMPTION; Rauca et al. Cs=0.2 -> 0.04)")
     p.add_argument("--strategies", default=None, help="comma-separated subset (sensitivity runs)")
+    p.add_argument("--capacity-percentile", type=float, default=None,
+                   help=f"percentile of PortWatch daily port calls used as C_i (default {port_capacity.CAPACITY_PERCENTILE}; "
+                        f"sensitivity {', '.join(map(str, port_capacity.SENSITIVITY_PERCENTILES))})")
     args = p.parse_args(argv)
 
     os.environ["SUPPLYPULSE_STATIC_UTIL"] = "1"  # reproducible: no live PortWatch values
     os.environ["SUPPLYPULSE_QUIET"] = "1"
+    q = port_capacity.CAPACITY_PERCENTILE if args.capacity_percentile is None else args.capacity_percentile
+    if q != port_capacity.CAPACITY_PERCENTILE:
+        port_capacity.apply_percentile(q)       # sensitivity: in memory only, ports.json is not changed
     df = common.sample(common.load_dev(COLUMNS), args.sample, args.seed)
     enforce = args.gate == "enforce"
     strategies = [x.strip() for x in args.strategies.split(",")] if args.strategies else None
@@ -287,8 +294,12 @@ def main(argv=None):
         "rho_max": route.RHO_MAX, "rho_max_status": "ASSUMPTION (keeps M/G/1 stable; no source yet)",
         "port_free_flow_days": route.PORT_FREE_FLOW_DAYS, "canal_free_flow_days": route.CANAL_FREE_FLOW_DAYS,
         "free_flow_status": "ASSUMPTION (no source yet)",
-        "capacities_status": "ASSUMPTION: vessel_capacity, current_utilization and chokepoint values in "
-                             "ports.json are not yet calibrated (build_reference_databases.py, BUILD_PLAN 5)",
+        "capacity_source": port_capacity.SOURCE,
+        "capacity_percentile": q, "capacity_window": list(port_capacity.WINDOW),
+        "capacity_status": ("cargo ports: percentile of observed daily port calls (vessel calls per day, all vessel "
+                            "types, not TEU; the highest regularly observed level, not a true maximum); static "
+                            "utilisation = 12-month mean / C_i; LA/Long Beach split by TEU (ASSUMPTION); canals, "
+                            "straits and bypass routes: hand-set values (ASSUMPTION)"),
     }, out_dir=args.out_dir)
     print(f"events in {results['events_in']:,}, evaluated {results['events_evaluated']:,}, "
           f"skipped {results['events_skipped']:,}, distinct cases {results['distinct_cases']}")
