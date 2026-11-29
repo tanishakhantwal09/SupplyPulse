@@ -10,8 +10,8 @@ the held-out set (186,810 events) has not been used.
 | Type | Done | Open | Planned |
 |---|---|---|---|
 | A. Build and correctness items | 31 | 0 | – |
-| B. Open items and decisions | – | 13 | – |
-| C. Constants still labelled ASSUMPTION | – | 42 | – |
+| B. Open items and decisions | 4 done | 12 | – |
+| C. Constants still labelled ASSUMPTION | – | 43 | – |
 | D. Limitations (to state in the paper) | – | 12 | – |
 | E. Planned stages | – | – | 11 |
 
@@ -63,14 +63,17 @@ Most important before results are reported: **B1 cost model** (inventory at risk
 | B3 | **Live-feed distance limit.** The live demo maps an event to the nearest port with no distance limit (a Kuwait story was mapped to Genoa); `enrich_gdelt.py` uses 800 nm. | open | first found 26 Nov 2026 (Stage 1 report); this file | Apply the same 800 nm limit (C26) in `experiments/live_demo.py` / `dev_dashboard/server.py` and report "no port nearby" instead; planned for Stage 4. |
 | B4 | Gate passes few events: 3% of development events reach PROCEED (11% of critical). | open | BUILD_PLAN 5.1 | Decide with Tanisha whether the gate design changes; thresholds must not be tuned on the held-out set; score against the 100 labels (E6). |
 | B5 | Port risk rating not used in allocation (travel time only). | open | BUILD_PLAN 5.2 | Decide whether high-risk ports are excluded from the candidates. |
-| B6 | Two "waiting ship" numbers: the pipeline reports the plan's own excess under RHO_MAX (Shanghai: 133 ships), the fair evaluator counts ships that wait at real capacity (about 3.5). | open | EXPERIMENTS "Gap ablation: method"; this file | Decide which one the dashboard and LLM prompt show, or show both with labels. |
+| B6 | Two "waiting ship" numbers: the pipeline reports the plan's own excess under RHO_MAX (Shanghai: 133 ships), the fair evaluator counts ships that wait at real capacity (about 3.5). | done (29 Nov 2026) | EXPERIMENTS "Gap ablation: method"; this file | The plan's figure is the main one ("133 ships held at anchorage so no port exceeds 95%"); Explainability also shows the evaluator's figure at full capacity, labelled; commit 556fbe9. |
 | B7 | Canal and strait **live** utilisation is still the static value (no live PortWatch chokepoint fetch). | open | this file | Add a live fetch from Daily_Chokepoints_Data with the same 7-day rule, or state that canals are static. |
 | B8 | Newell queue assumptions: room μ unchanged after the event, FIFO, waiting ships served pro rata by the same ports. | open | BUILD_PLAN 5.2; queueing.py | Check against data or state as limitations. |
 | B9 | `annual_teu_millions` has no recorded source or year (now used only for the LA/Long Beach split). | open | build_reference_databases.py | Cite a dated TEU source, or keep as ASSUMPTION. |
 | B10 | Port `commodities` tags typed by hand (drive Inventory reallocation ports). | open | build_reference_databases.py; inventory_agent.py | Source them or keep as ASSUMPTION. |
 | B11 | Old GitHub token was in the git remote URL. The URL is now clean (checked 29 Nov 2026). | open (Tanisha's action) | BUILD_PLAN 4b | Tanisha confirms the token was revoked at github.com/settings/tokens. |
-| B12 | Number-and-wording check flagged 3 numbers in the Financial Auditor text (49,794 t, 186%, 95%) as "single-port option" not named. They are correct: the paragraph starts "In the single-port option…", but the checker only carries a label into sentences starting with a pronoun ("It", "This", "However, this…"), not "The delay…". Also the Supervisor wrote "48.0% of freight rates" (it means a 48.0% freight-rate increase). | open | this file | Let a label carry through a paragraph that opens with one; tighten the Supervisor prompt wording; rerun the check. |
-| B13 | BUILD_PLAN is out of date in places: §0 and §4 ("code lost", "last updated 26 Nov"), §3 lists FastAPI as current, §4a still describes the old over-capacity metric, §6.7 says results are written to `experiments/results/`; `docs/sample_run/` is from older code. | open | BUILD_PLAN; docs/sample_run | Update those sections; regenerate the sample run after the final Groq check (E1). |
+| B12 | Number-and-wording check flagged 3 numbers in the Financial Auditor text (49,794 t, 186%, 95%) as "single-port option" not named. They are correct: the paragraph starts "In the single-port option…", but the checker only carries a label into sentences starting with a pronoun ("It", "This", "However, this…"), not "The delay…". Also the Supervisor wrote "48.0% of freight rates" (it means a 48.0% freight-rate increase). | done (29 Nov 2026) | this file | A label in a paragraph's first sentence now carries through the paragraph (tests); Supervisor prompt fixed (no "nearest", "an X% freight-rate increase"); commit b4727ad. Groq check 29 Nov: all four texts pass. |
+| B13 | BUILD_PLAN is out of date in places: §0 and §4 ("code lost", "last updated 26 Nov"), §3 lists FastAPI as current, §4a still describes the old over-capacity metric, §6.7 says results are written to `experiments/results/`; `docs/sample_run/` is from older code. | done (29 Nov 2026) | BUILD_PLAN; docs/sample_run | BUILD_PLAN refreshed (c122cce); docs/sample_run regenerated from the current code (98661c9). |
+| B14 | **Single-port options scored by the same evaluator as the split plan** (they used to show "all to Ningbo" as faster, 2.988 d vs 3.7 d). | done (29 Nov 2026) | agents/evaluation.py; commit 556fbe9 | Now 12.008 d with 78% of ships waiting vs the split plan 2.898 d on the same evaluator; test checks the pipeline and the ablation agree. |
+| B15 | **Inventory exposure counts cargo more than once:** each matched commodity takes its share of ALL containers (Shanghai: 0.9 + 0.7 + 0.7 = 2.3 × the 473,600 containers on the ships). | open | agents/inventory_agent.py; found 29 Nov 2026 | Part of the cost-model proposal (B1): value the cargo of the diverted ships once (PortWatch tonnes × value per tonne). |
+| B16 | **Cost formulas:** trade delay = one day's trade value per day of delay (not a time cost of the delayed cargo); operating cost uses the event duration, not the extra days; freight increase = freight % × rerouting cost. | open | agents/financial_auditor_agent.py; found 29 Nov 2026 | Part of the cost-model proposal (B1); waiting for Tanisha's yes. |
 
 ## C. Constants still labelled ASSUMPTION (no source yet)
 
@@ -118,6 +121,7 @@ Most important before results are reported: **B1 cost model** (inventory at risk
 | C40 | Default utilisation 0.70 if a port record has none | agents/route_optimization_agent.py | open | Never hit with the current ports.json; keep or remove. |
 | C41 | `MIN_EVENT_DAYS` 1 (events shorter than a day use one day of capacity) | agents/route_optimization_agent.py; agents/demand.py | open | Setting. |
 | C42 | Severity multipliers and decision rules inside the dataset columns (`decision_*`, `decision_confidence`) | enrich_gdelt.py | open | Retired as evaluation labels (RETIRED.md); do not report. |
+| C43 | Value per container by commodity (`avg_value_per_container_usd`, e.g. electronics 85,000) and the commodity sensitivity tags | dataset/reference/commodities.json | open | No source found; the cost-model proposal replaces them with PortWatch tonnes × a cited value per tonne. |
 
 ## D. Limitations (to state in the paper)
 
