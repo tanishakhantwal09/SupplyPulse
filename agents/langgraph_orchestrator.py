@@ -16,7 +16,7 @@ from rich import box
 from rich.panel import Panel
 from rich.table import Table
 
-from agents import llm_utils
+from agents import demand, llm_utils
 from agents.confidence import PROCEED, gate_event, outcome_reason
 from agents.financial_auditor_agent import financial_auditor_agent
 from agents.inventory_agent import inventory_agent
@@ -135,6 +135,8 @@ def _base_result(state, status):
         "llm_model": llm_utils.MODEL_NAME,
         "llm_enabled": not llm_utils.no_llm(),
         "timing_condition": timing_condition(state.get("route_output")),
+        "demand": event.get("demand"),
+        "dataset_vessels_affected": event.get("dataset_vessels_affected"),
     }
 
 
@@ -325,6 +327,9 @@ def run_supplypulse(event, enforce_gate=None):
     Errors (unknown port, no alternates, LLM failure) are raised, never hidden.
     """
     llm_utils.reset_usage()
+    # Diverted ships = PortWatch mean daily calls x closure share (agents/demand.py); the dataset's own
+    # count is kept as dataset_vessels_affected. Canals/straits fall back to the dataset count.
+    event = demand.apply_to_event(event)
     state = SupplyPulseState(event=event, enforce_gate=enforce_gate, gate=None,
                              supervisor_assessment=None, route_output=None, inventory_output=None,
                              financial_output=None, final_decision=None, start_time=time.time(),

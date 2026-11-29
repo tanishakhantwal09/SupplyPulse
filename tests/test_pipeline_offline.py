@@ -18,8 +18,11 @@ def test_shanghai_completes_with_a_code_selected_port():
     assert r["decision"] == "REROUTE"
     assert "confidence" not in r                       # no fixed 91/82/71%
     assert r["signal_gate"]["action"] == "PROCEED"
-    assert sum(a["vessels"] + a["vessels_waiting"] for a in r["ship_allocation"]) == 350
-    assert r["excess_ships"] == 0 and r["waiting_ships"] == 0 and r["rho_max"] == 0.95
+    d = r["demand"]                                     # PortWatch mean calls x closure share 1.0 x 6 days
+    assert d["source"] == "portwatch_mean_calls" and d["closure_share"] == 1.0
+    assert d["vessels"] == round(d["mean_daily_calls"] * 6) and r["dataset_vessels_affected"] == 350
+    assert sum(a["vessels"] + a["vessels_waiting"] for a in r["ship_allocation"]) == d["vessels"]
+    assert r["excess_ships"] == r["waiting_ships"] and r["rho_max"] == 0.95
 
 
 def test_total_is_the_sum_of_the_six_parts():
@@ -35,7 +38,7 @@ def test_shanghai_travel_time_is_plausible_and_under_the_ceiling():
 
 
 def test_small_event_fits_and_ports_below_the_ceiling_share_one_time():
-    small = {**SHANGHAI_CRITICAL, "severity": "low", "vessels_affected": 25, "duration_hours": 12}
+    small = {**SHANGHAI_CRITICAL, "severity": "low", "duration_hours": 12, "closure_share": 0.25}
     r = run_supplypulse(small)
     assert r["excess_ships"] == 0
     below = [a for a in r["ship_allocation"] if a["vessels"] > 0 and a["utilisation"] < 0.95 - 1e-3]
@@ -190,3 +193,8 @@ def test_financial_prompt_gives_shares_and_forbids_new_numbers():
     prompt = fa.build_user_prompt(SHANGHAI_CRITICAL, fin, True, 1e8, opts)
     assert "% of total" in prompt and "Use only numbers given above" in prompt
     assert "exceeds safe capacity" in prompt                    # all-to-one-port options overload the port
+
+
+def test_canal_events_keep_the_severity_rule_count():
+    r = run_supplypulse(SUEZ_CRITICAL)
+    assert r["demand"]["source"] == "severity_rule_fallback" and r["demand"]["vessels"] == 500

@@ -10,6 +10,7 @@ Units and meaning (BUILD_PLAN 5):
   - C_i = the CAPACITY_PERCENTILE-th percentile of daily port calls over the window. The 95th percentile
     is the highest level the port regularly handled, NOT a true physical maximum.
   - Static utilisation = 12-month mean daily calls / C_i.
+  - Zero-call days are missing data: left out of the mean and the percentile, and counted per port.
   - Canals, straits and open-ocean bypass routes are not PortWatch ports; they keep their hand-set
     values in build_reference_databases.py.
 
@@ -126,19 +127,30 @@ def daily_calls(snapshot, name, share=1.0):
     return {d: c * share for d, c in by_date.items()}
 
 
+def observed_calls(snapshot, name, share=1.0):
+    """(daily calls on days with at least one call, number of zero-call days) for one SupplyPulse port.
+
+    Zero-call days are treated as MISSING data, not as days without traffic (decision 29 Nov 2026), so they
+    are left out of the mean and the percentile and counted separately. A day is zero when the port's
+    total over all its PortWatch ids is 0."""
+    calls = list(daily_calls(snapshot, name, share).values())
+    observed = [c for c in calls if c > 0]
+    return observed, len(calls) - len(observed)
+
+
 def capacity_table(snapshot, port_records, q=CAPACITY_PERCENTILE):
     """{port name: capacity, utilisation and the inputs behind them} for every PortWatch-mapped port."""
     sh = shares(port_records)
     table = {}
     for name in PORTWATCH_IDS:
-        calls = list(daily_calls(snapshot, name, sh[name]).values())
+        calls, zero_days = observed_calls(snapshot, name, sh[name])
         cap = percentile(calls, q)
         if cap <= 0:
             raise ValueError(f"{name}: percentile {q} of daily port calls is 0; check the PortWatch mapping")
         mean = sum(calls) / len(calls)
         table[name] = {"vessel_capacity": round(cap, 2), "current_utilization": round(mean / cap, 3),
-                       "mean_daily_calls": round(mean, 2), "days": len(calls), "percentile": q,
-                       "portwatch_ids": PORTWATCH_IDS[name], "share_of_ids": round(sh[name], 4)}
+                       "mean_daily_calls": round(mean, 2), "days_used": len(calls), "zero_call_days": zero_days,
+                       "percentile": q, "portwatch_ids": PORTWATCH_IDS[name], "share_of_ids": round(sh[name], 4)}
     return table
 
 

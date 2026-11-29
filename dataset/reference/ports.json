@@ -22,8 +22,8 @@
       "P004",
       "P006"
     ],
-    "vessel_capacity": 131.8,
-    "current_utilization": 0.743
+    "vessel_capacity": 131.95,
+    "current_utilization": 0.748
   },
   {
     "port_id": "P002",
@@ -75,7 +75,7 @@
       "P006"
     ],
     "vessel_capacity": 90.0,
-    "current_utilization": 0.757
+    "current_utilization": 0.759
   },
   {
     "port_id": "P004",
@@ -100,7 +100,7 @@
       "P002"
     ],
     "vessel_capacity": 26.0,
-    "current_utilization": 0.775
+    "current_utilization": 0.777
   },
   {
     "port_id": "P005",
@@ -356,7 +356,7 @@
       "P002"
     ],
     "vessel_capacity": 30.0,
-    "current_utilization": 0.581
+    "current_utilization": 0.583
   },
   {
     "port_id": "P015",
@@ -382,7 +382,7 @@
       "P017"
     ],
     "vessel_capacity": 14.0,
-    "current_utilization": 0.632
+    "current_utilization": 0.634
   },
   {
     "port_id": "P016",
@@ -407,8 +407,8 @@
       "P017",
       "P002"
     ],
-    "vessel_capacity": 15.8,
-    "current_utilization": 0.711
+    "vessel_capacity": 15.95,
+    "current_utilization": 0.71
   },
   {
     "port_id": "P017",
@@ -434,7 +434,7 @@
       "P016"
     ],
     "vessel_capacity": 28.0,
-    "current_utilization": 0.345
+    "current_utilization": 0.376
   },
   {
     "port_id": "P018",
@@ -459,7 +459,7 @@
       "P016"
     ],
     "vessel_capacity": 8.0,
-    "current_utilization": 0.605
+    "current_utilization": 0.618
   },
   {
     "port_id": "P019",
@@ -485,7 +485,7 @@
       "P018"
     ],
     "vessel_capacity": 13.0,
-    "current_utilization": 0.526
+    "current_utilization": 0.554
   },
   {
     "port_id": "P020",
@@ -510,7 +510,7 @@
       "P033"
     ],
     "vessel_capacity": 4.0,
-    "current_utilization": 0.521
+    "current_utilization": 0.584
   },
   {
     "port_id": "P021",
@@ -614,8 +614,8 @@
       "P021",
       "P022"
     ],
-    "vessel_capacity": 6.0,
-    "current_utilization": 0.576
+    "vessel_capacity": 6.15,
+    "current_utilization": 0.573
   },
   {
     "port_id": "P025",
@@ -639,7 +639,7 @@
       "P022"
     ],
     "vessel_capacity": 9.0,
-    "current_utilization": 0.614
+    "current_utilization": 0.621
   },
   {
     "port_id": "P026",
@@ -665,7 +665,7 @@
       "P021"
     ],
     "vessel_capacity": 16.0,
-    "current_utilization": 0.704
+    "current_utilization": 0.708
   },
   {
     "port_id": "P027",
@@ -791,7 +791,7 @@
       "P032"
     ],
     "vessel_capacity": 7.0,
-    "current_utilization": 0.535
+    "current_utilization": 0.551
   },
   {
     "port_id": "P032",
@@ -817,7 +817,7 @@
       "P029"
     ],
     "vessel_capacity": 15.0,
-    "current_utilization": 0.661
+    "current_utilization": 0.665
   },
   {
     "port_id": "P033",
@@ -842,7 +842,7 @@
       "P035"
     ],
     "vessel_capacity": 9.0,
-    "current_utilization": 0.657
+    "current_utilization": 0.66
   },
   {
     "port_id": "P034",
@@ -868,7 +868,7 @@
       "P032"
     ],
     "vessel_capacity": 29.0,
-    "current_utilization": 0.718
+    "current_utilization": 0.72
   },
   {
     "port_id": "P035",
@@ -968,7 +968,7 @@
       "P029"
     ],
     "vessel_capacity": 6.0,
-    "current_utilization": 0.541
+    "current_utilization": 0.554
   },
   {
     "port_id": "P039",
@@ -992,8 +992,8 @@
       "P040",
       "P041"
     ],
-    "vessel_capacity": 10.8,
-    "current_utilization": 0.611
+    "vessel_capacity": 11.0,
+    "current_utilization": 0.609
   },
   {
     "port_id": "P040",
@@ -1016,7 +1016,7 @@
       "P041"
     ],
     "vessel_capacity": 6.0,
-    "current_utilization": 0.495
+    "current_utilization": 0.53
   },
   {
     "port_id": "P041",
@@ -1040,7 +1040,7 @@
       "P040"
     ],
     "vessel_capacity": 9.0,
-    "current_utilization": 0.589
+    "current_utilization": 0.59
   },
   {
     "port_id": "P042",
@@ -1065,7 +1065,7 @@
       "P044"
     ],
     "vessel_capacity": 8.0,
-    "current_utilization": 0.697
+    "current_utilization": 0.699
   },
   {
     "port_id": "P043",
@@ -1089,7 +1089,7 @@
       "P044"
     ],
     "vessel_capacity": 6.0,
-    "current_utilization": 0.694
+    "current_utilization": 0.697
   },
   {
     "port_id": "P044",

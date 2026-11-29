@@ -32,7 +32,7 @@ def test_shanghai_case_strategies():
     out = ga.evaluate_case("P001", "critical", 350, 144, 2026)
     assert set(out) == set(ga.STRATEGIES)
     assert out["nearest"]["ports"] == {"Port of Ningbo-Zhoushan": 350}   # nearest by distance (82 nm)
-    assert out["nearest"]["over_capacity_share"] == 1.0
+    assert out["nearest"]["planned_overload_share"] == 1.0                # Ningbo above C_i at allocation
     for s in ga.STRATEGIES:
         assert sum(out[s]["ports_all_ships"].values()) == 350               # every ship placed or waiting
         assert out[s]["ets_cost_usd"] == 0                                   # no EU port involved
@@ -85,7 +85,8 @@ def test_waiting_ships_of_a_capped_plan_are_judged_at_the_ports_that_serve_them(
 def test_overloading_one_port_shows_up_as_queue_wait():
     out = ga.evaluate_case("P045", "critical", 500, 144, 2026)
     near = out["nearest"]                                                # all 500 ships to Durban
-    assert near["waiting_ships"] > 0 and near["over_capacity_share"] == 1.0
+    assert near["waiting_ships"] > 0 and near["planned_overload_share"] == 1.0
+    assert near["queued_share"] == pytest.approx(near["waiting_ships"] / 500, rel=1e-6)
     assert near["port_time_days"] <= 1.15 + 1e-9                         # BPR v capped at 1: p_i * 1.15
     assert out["capped_user_equilibrium"]["waiting_ships"] == 0          # the Cape bypass has no queue
 
@@ -94,7 +95,7 @@ def test_service_time_spread_changes_only_queue_waits():
     a = ga.evaluate_case("P001", "critical", 350, 144, 2026, scv=1.0)
     b = ga.evaluate_case("P001", "critical", 350, 144, 2026, scv=0.04)     # Rauca et al. Cs = 0.2
     for s in ga.STRATEGIES:
-        for k in ("over_capacity_share", "unstable_queue_share", "travel_time_days", "waiting_ships", "co2_tonnes"):
+        for k in ("planned_overload_share", "queued_share", "unstable_queue_share", "travel_time_days", "waiting_ships", "co2_tonnes"):
             assert a[s][k] == b[s][k]
         if a[s]["mg1_wait_days_stable_ports"]:
             assert b[s]["mg1_wait_days_stable_ports"] < a[s]["mg1_wait_days_stable_ports"]
@@ -156,3 +157,11 @@ def test_floating_point_noise_is_not_counted_as_waiting():
         assert out[s]["waiting_ships"] == 0 and out[s]["avg_wait_of_waiting_days"] == 0
     for s in set(ga.STRATEGIES) - set(within):
         assert out[s]["waiting_ships"] > 0
+
+
+def test_capped_plans_never_overload_at_allocation_but_can_queue():
+    out = ga.evaluate_case("P001", "critical", 350, 144, 2026, radius_nm=500)
+    for s in ("capped_user_equilibrium", "capped_system_optimal"):
+        assert out[s]["planned_overload_share"] == 0                  # placed flow stays under 0.95 C_i
+    m = out["capped_user_equilibrium"]
+    assert 0 <= m["queued_share"] <= 1

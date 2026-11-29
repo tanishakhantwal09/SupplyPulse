@@ -1,5 +1,9 @@
 """Gap 1 ablation (no LLM, development set only).
 
+Diverted ships (since 29 Nov 2026, agents/demand.py): mean daily PortWatch calls of the disrupted port x closure
+share (main 1.0; --closure-share 0.5 / 0.25), spread over max(duration_days, 1); canals and straits keep the
+dataset's severity-rule count (no PortWatch port mapping). --demand severity_rule uses the dataset count everywhere.
+
 Strategies compared for every event (ships per day = vessels / max(duration_days, 1)):
   nearest             : all ships to the nearest usable alternate (Haversine distance)
   score_no_bpr        : all ships to the best port by the 0.40/0.35/0.25 score, using sailing time only
@@ -15,7 +19,9 @@ judged at its real capacity C_i on the ships it serves over the event (placed + 
   - travel time         : sailing + BPR port time (v capped at 1) + Newell queue wait, over ALL ships
   - port time           : p_i * (1 + 0.15 * v^4), v = (L_i + min(x_i, C_i - L_i)) / C_i <= 1; 0 on bypasses
   - waiting ships       : Newell (1982) fluid queue at room C_i - L_i: E_i = (x_i - mu_i) D, W_i = x_i D / (2 mu_i)
-  - over-capacity share : share of ships at a link offered more than its capacity, (L_i + x_i) / C_i > 1
+  - planned overload share : share of ships the plan itself sends to a port above C_i at the moment of
+                          allocation (placed flow x_i with (L_i + x_i) / C_i > 1)
+  - queued share        : share of ships that wait (the Newell queue above)
   - max utilisation     : highest offered V/C of any congested link that serves ships
   - system total time   : ship-days per day of ALL ships at the receiving links (diverted + existing), BPR
                           on the placed flow (the system-optimum objective)
@@ -35,7 +41,7 @@ import argparse
 import math
 import os
 
-from agents import carbon, confidence, port_capacity, wardrop
+from agents import carbon, confidence, demand, port_capacity, wardrop
 from agents.queueing import fluid_queue
 from agents import route_optimization_agent as route
 from agents.reference_data import port_by_id
@@ -65,7 +71,7 @@ COLUMNS = ["event_id", "event_date", "severity", "nearest_port_id", "vessels_aff
 STRATEGIES = ["nearest", "score_no_bpr", "free_capacity_split", "user_equilibrium", "capped_user_equilibrium",
               "system_optimal", "capped_system_optimal", "bpr_no_split"]
 SUPPLYPULSE_STRATEGY = "capped_user_equilibrium"
-METRICS = ["over_capacity_share", "travel_time_days", "port_time_days", "travel_time_no_queue_days",
+METRICS = ["planned_overload_share", "queued_share", "travel_time_days", "port_time_days", "travel_time_no_queue_days",
            "waiting_ships", "avg_wait_of_waiting_days", "unplaceable_ships", "system_total_time",
            "unstable_queue_share", "mg1_wait_days_stable_ports", "excess_demand_share", "max_utilisation",
            "co2_tonnes", "ets_cost_usd", "ports_used"]
@@ -166,10 +172,10 @@ def evaluate_allocation(alts, flows, vessels, origin_cc, year, demand_per_day=No
     scale = demand / placed_flow if placed_flow > 0 else 0.0
     served = [x * scale for x in flows]                                             # per day, placed + waiting
     n_all = sail_port = port = E = EW = unplaceable = 0.0
-    over = unstable = wait_w = finite = 0.0
+    planned_over = unstable = wait_w = finite = 0.0
     max_util = None
     co2 = ets = 0.0
-    for a, x, n in zip(alts, served, all_ships):
+    for a, x, x_plan, n in zip(alts, served, flows, all_ships):
         if x <= 0:
             continue
         f = fair_port(a, x, days)
@@ -183,7 +189,9 @@ def evaluate_allocation(alts, flows, vessels, origin_cc, year, demand_per_day=No
             EW += f["EW"]
         if a["congested"]:
             max_util = f["offered_vc"] if max_util is None else max(max_util, f["offered_vc"])
-            over += x if f["offered_vc"] > 1 else 0
+            load = a["port_capacity"] * a["port_utilization"]
+            if (load + x_plan) / a["port_capacity"] > 1:
+                planned_over += x_plan        # the plan itself sends these ships into a port above C_i
             wq = mg1_wait_days(a["port_capacity"] * a["port_utilization"] + x, a["port_capacity"], scv)
         else:
             wq = 0.0  # open-ocean bypass: no queue
@@ -196,8 +204,12 @@ def evaluate_allocation(alts, flows, vessels, origin_cc, year, demand_per_day=No
         co2 += c["total_co2_tonnes"]
         ets += c["carbon_cost_usd"]
     served_total = sum(served) or 1.0
+    all_ships_total = demand * days
     return {
-        "over_capacity_share": over / served_total,     # ships at links offered more than C_i (L + x > C)
+        # (a) ships the plan sends to a port above C_i at the moment of allocation (placed flow, L + x > C)
+        "planned_overload_share": planned_over / demand if demand > 0 else 0.0,
+        # (b) ships that wait (fair evaluator, Newell queue at C_i)
+        "queued_share": E / all_ships_total if all_ships_total > 0 else 0.0,
         "travel_time_days": (sail_port + EW) / n_all if n_all else None,   # ALL placeable ships, queue wait included
         "port_time_days": port / n_all if n_all else None,
         "travel_time_no_queue_days": sail_port / n_all if n_all else None,  # sailing + BPR port time only
@@ -252,9 +264,32 @@ def summarise(rows, strategies=None):
     return summary
 
 
-def run(df, enforce_gate, radius_nm=None, scv=None, strategies=None):
+DEMAND_SOURCES = ("portwatch", "severity_rule")
+
+
+def apply_demand(df, demand_source="portwatch", closure_share=None):
+    """Replace vessels_affected by the PortWatch demand (agents/demand.py); 'severity_rule' keeps the
+    dataset's count. Returns (df, {demand source: events})."""
+    if demand_source not in DEMAND_SOURCES:
+        raise ValueError(f"demand_source must be one of {DEMAND_SOURCES}")
+    if demand_source == "severity_rule":
+        return df.assign(demand_source="severity_rule"), {"severity_rule": int(len(df))}
+    keys = ["nearest_port_id", "duration_hours", "vessels_affected"]
+    table = {}
+    for pid, dur, ves in df[keys].drop_duplicates().itertuples(index=False):
+        name = (port_by_id(pid) or {}).get("name")
+        d = demand.diverted_demand(name, dur, closure_share, fallback_vessels=ves) if name else \
+            {"vessels": int(ves), "source": demand.FALLBACK}
+        table[(pid, dur, ves)] = (d["vessels"], d["source"])
+    looked_up = [table[k] for k in df[keys].itertuples(index=False, name=None)]
+    out = df.assign(vessels_affected=[v for v, _ in looked_up], demand_source=[src for _, src in looked_up])
+    return out, {k: int(v) for k, v in out["demand_source"].value_counts().items()}
+
+
+def run(df, enforce_gate, radius_nm=None, scv=None, strategies=None, demand_source="portwatch", closure_share=None):
     """Run the ablation on a dataframe of development events."""
     common.require_gate_setting(enforce_gate)
+    df, demand_counts = apply_demand(df, demand_source, closure_share)
     gated = common.apply_gate(df, enforce_gate=False)  # scores for every event (for the gate split)
     gate_split = (gated.groupby(["severity", "gate_action"]).size().unstack(fill_value=0)
                   .to_dict(orient="index"))
@@ -280,6 +315,9 @@ def run(df, enforce_gate, radius_nm=None, scv=None, strategies=None):
         "distinct_cases": len(rows),
         "summary_event_weighted": summarise(rows, strategies),
         "gate_split_by_severity": gate_split,
+        "demand_source_events_all": demand_counts,
+        "demand_source_events_used": {k: int(v) for k, v in used["demand_source"].value_counts().items()},
+        "zero_call_days_per_port": demand.zero_call_days(),
         "skipped": skipped,
         "cases": rows,
     }
@@ -302,10 +340,16 @@ def main(argv=None):
                    help=f"sailing speed (default {route.SAILING_SPEED_KNOTS} kn; sensitivity {route.SAILING_SPEED_KNOTS_SENSITIVITY})")
     p.add_argument("--co2-kg-per-nm", type=float, default=None,
                    help=f"CO2 per nm (default {carbon.CO2_KG_PER_NM}; sensitivity {carbon.CO2_KG_PER_NM_SENSITIVITY})")
+    p.add_argument("--demand", choices=DEMAND_SOURCES, default="portwatch",
+                   help="portwatch: mean daily calls x closure share (main); severity_rule: the dataset's vessel count")
+    p.add_argument("--closure-share", type=float, default=None,
+                   help=f"share of the port's calls diverted (default {demand.CLOSURE_SHARE}; sensitivity "
+                        f"{', '.join(map(str, demand.SENSITIVITY_CLOSURE_SHARES))})")
     p.add_argument("--capacity-percentile", type=float, default=None,
                    help=f"percentile of PortWatch daily port calls used as C_i (default {port_capacity.CAPACITY_PERCENTILE}; "
                         f"sensitivity {', '.join(map(str, port_capacity.SENSITIVITY_PERCENTILES))})")
     args = p.parse_args(argv)
+    common.capture_git_state()   # git state at the START of the run
 
     os.environ["SUPPLYPULSE_STATIC_UTIL"] = "1"  # reproducible: no live PortWatch values
     os.environ["SUPPLYPULSE_QUIET"] = "1"
@@ -321,7 +365,9 @@ def main(argv=None):
     strategies = [x.strip() for x in args.strategies.split(",")] if args.strategies else None
     scv = SERVICE_TIME_SCV if args.scv is None else args.scv
     radius = route.CANDIDATE_RADIUS_NM if args.radius_nm is None else args.radius_nm
-    results = run(df, enforce_gate=enforce, radius_nm=radius, scv=scv, strategies=strategies)
+    share = demand.CLOSURE_SHARE if args.closure_share is None else args.closure_share
+    results = run(df, enforce_gate=enforce, radius_nm=radius, scv=scv, strategies=strategies,
+                  demand_source=args.demand, closure_share=share)
     path = common.write_result(args.name, results, {
         "enforce_gate": enforce, "dataset_split": "development", "seed": args.seed,
         "sample_size": args.sample, "utilisation": "static (ports.json)",
@@ -338,18 +384,24 @@ def main(argv=None):
         "rho_max": route.RHO_MAX, "rho_max_status": "ASSUMPTION (keeps M/G/1 stable; no source yet)",
         "port_free_flow_days": route.PORT_FREE_FLOW_DAYS, "canal_free_flow_days": route.CANAL_FREE_FLOW_DAYS,
         "free_flow_status": "ASSUMPTION (no source yet)",
+        "demand_source": args.demand,
+        "closure_share": share if args.demand == "portwatch" else None,
+        "demand_rule": ("diverted ships per day = mean daily PortWatch calls (zero-call days missing) x closure share; "
+                        "canals/straits: dataset severity-rule count (no PortWatch port mapping); "
+                        "duration from the severity rule (ASSUMPTION)") if args.demand == "portwatch" else
+                       "dataset vessels_affected (enrich_gdelt.py severity rule)",
         "capacity_source": port_capacity.SOURCE,
         "capacity_percentile": q, "capacity_window": list(port_capacity.WINDOW),
         "capacity_status": ("cargo ports: percentile of observed daily port calls (vessel calls per day, all vessel "
                             "types, not TEU; the highest regularly observed level, not a true maximum); static "
                             "utilisation = 12-month mean / C_i; LA/Long Beach split by TEU (ASSUMPTION); canals, "
                             "straits and bypass routes: hand-set values (ASSUMPTION)"),
-    }, out_dir=args.out_dir)
+    }, out_dir=args.out_dir, compress=True)
     print(f"events in {results['events_in']:,}, evaluated {results['events_evaluated']:,}, "
           f"skipped {results['events_skipped']:,}, distinct cases {results['distinct_cases']}")
     for s, m in results["summary_event_weighted"].items():
         wait = m["mg1_wait_days_stable_ports"]
-        print(f"  {s:<24} over-cap {m['over_capacity_share']:.3f}  travel(all) {m['travel_time_days']:.3f} d  "
+        print(f"  {s:<24} planned overload {m['planned_overload_share']:.3f}  queued {m['queued_share']:.3f}  travel(all) {m['travel_time_days']:.3f} d  "
               f"port {m['port_time_days']:.3f} d  waiting share {m['waiting_ship_share']:.3f}  "
               f"wait of waiting {m['avg_wait_of_waiting_days']:.3f} d  unstable {m['unstable_queue_share']:.3f}  "
               f"M/G/1 {('%.3f d' % wait) if wait is not None else 'n/a'}  excess {m['excess_demand_share']:.3f}  "
