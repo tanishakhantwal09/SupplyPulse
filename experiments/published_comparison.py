@@ -62,6 +62,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--out-dir", default=None)
     args = p.parse_args(argv)
+    common.capture_git_state()   # git state at the START of the run
     result = build(load_values())
     print(f"Published comparison: {result['status']} ({len(result['missing'])} fields still to copy from PDFs)")
     for item in result["missing"]:

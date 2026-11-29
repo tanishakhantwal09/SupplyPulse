@@ -62,3 +62,31 @@ def test_response_times_are_split_cold_and_warm():
     assert s["portwatch=cold, llm_client=new"]["runs"] == 1
     warm = s["portwatch=warm, llm_client=reused"]
     assert warm["runs"] == 3 and warm["median_seconds"] == 2.5 and warm["max_seconds"] == 3.0
+
+
+def test_runs_write_only_to_a_git_ignored_folder(tmp_path, monkeypatch):
+    import subprocess
+    from experiments import common
+    rel = common.RUNS_DIR.relative_to(common.ROOT) / "x.json"
+    ignored = subprocess.run(["git", "check-ignore", "-q", str(rel)], cwd=common.ROOT).returncode == 0
+    assert ignored                                                       # a run never changes a tracked file
+    monkeypatch.setattr(common, "RUNS_DIR", tmp_path)
+    path = common.write_result("t", {"a": 1}, {"enforce_gate": False, "dataset_split": "none"}, compress=True)
+    assert path.parent == tmp_path and path.name == "t.json.gz"
+    assert common.read_result_file(path)["results"] == {"a": 1}
+
+
+def test_promote_refuses_dirty_or_foreign_results(tmp_path):
+    import json
+    from experiments import common, promote_results
+    runs, results = tmp_path / "runs", tmp_path / "results"
+    runs.mkdir()
+    head = common._git("rev-parse", "HEAD")
+    (runs / "dirty.json").write_text(json.dumps({"config": {"git_dirty": True, "git_commit": head}}))
+    (runs / "old.json").write_text(json.dumps({"config": {"git_dirty": False, "git_commit": "abc"}}))
+    (runs / "ok.json").write_text(json.dumps({"config": {"git_dirty": False, "git_commit": head}}))
+    for bad in ("dirty.json", "old.json"):
+        with pytest.raises(SystemExit):
+            promote_results.promote([bad], runs, results)
+    promote_results.promote(["ok.json"], runs, results)
+    assert (results / "ok.json").exists()

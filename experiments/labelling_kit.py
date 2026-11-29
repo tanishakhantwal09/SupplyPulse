@@ -126,6 +126,7 @@ def main(argv=None):
     p.add_argument("--allow-partial", action="store_true")
     p.add_argument("--out-dir", default=None)
     args = p.parse_args(argv)
+    common.capture_git_state()   # git state at the START of the run
     sheet = pd.read_csv(LABEL_SHEET, dtype={"event_id": str})
     status = label_status(sheet)
     print("Label status:", status)

@@ -6,6 +6,7 @@ Rules enforced here (BUILD_PLAN sections 2 and 6):
 - Every result file records its configuration: git commit, seed, dataset split,
   the gate setting (which must be given explicitly), model and key constants.
 """
+import gzip
 import json
 import platform
 import subprocess
@@ -21,7 +22,9 @@ from agents.reference_data import DATA_DIR, ROOT
 SEED = 42  # Fixed seed for every sample (BUILD_PLAN 6, item 7). Same seed as the 70/30 split.
 DEV_FILE = DATA_DIR / "training_set.parquet"
 HELD_OUT_FILE = DATA_DIR / "validation_set_REAL_ONLY.parquet"
-RESULTS_DIR = ROOT / "experiments" / "results"
+RESULTS_DIR = ROOT / "experiments" / "results"   # tracked: only experiments/promote_results.py writes here
+RUNS_DIR = ROOT / "experiments" / "runs"         # git-ignored: every run writes here, so a run never
+                                                 # changes a tracked file (that made git_dirty true before)
 FINAL_EVALUATION = "final_evaluation"
 
 
@@ -99,16 +102,36 @@ def _git(*args):
         return None
 
 
+_GIT_STATE = {}
+
+
+def capture_git_state():
+    """Record the commit and whether the working tree is clean, once, at the START of a run.
+
+    git_dirty counts modified tracked files AND untracked files that are not git-ignored, so a new,
+    uncommitted script also marks a run as dirty. Runs write only to the ignored RUNS_DIR, so a run
+    (or another run in parallel) cannot make itself dirty.
+    """
+    if not _GIT_STATE:
+        status = _git("status", "--porcelain")
+        _GIT_STATE.update(commit=_git("rev-parse", "HEAD"),
+                          dirty=None if status is None else bool(status),
+                          dirty_files=(status or "").splitlines()[:20])
+    return dict(_GIT_STATE)
+
+
 def run_metadata(config):
     """Configuration block saved in every result file."""
     require_gate_setting(config.get("enforce_gate"))
     if config.get("dataset_split") not in ("development", "held_out_final_evaluation", "none"):
         raise ValueError("config['dataset_split'] must be 'development', 'held_out_final_evaluation' or 'none'")
+    git = capture_git_state()
     return {
         **config,
         "seed": config.get("seed", SEED),
-        "git_commit": _git("rev-parse", "HEAD"),
-        "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
+        "git_commit": git["commit"],
+        "git_dirty": git["dirty"],
+        "git_dirty_files": git["dirty_files"],
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "python": platform.python_version(),
         "llm_model": llm_utils.MODEL_NAME,
@@ -124,12 +147,28 @@ def run_metadata(config):
     }
 
 
-def write_result(name, results, config, out_dir=None):
-    """Write experiments/results/<name>.json with results and full configuration."""
-    out_dir = Path(out_dir) if out_dir else RESULTS_DIR
+def write_result(name, results, config, out_dir=None, compress=False):
+    """Write <out_dir>/<name>.json (or .json.gz) with results and full configuration.
+
+    Default out_dir is the git-ignored RUNS_DIR; experiments/promote_results.py copies clean
+    results into the tracked RESULTS_DIR.
+    """
+    out_dir = Path(out_dir) if out_dir else RUNS_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{name}.json"
     payload = {"experiment": name, "config": run_metadata(config), "results": results}
-    with open(path, "w") as f:
-        json.dump(payload, f, indent=2, default=str)
+    if compress:
+        path = out_dir / f"{name}.json.gz"
+        with gzip.open(path, "wt", encoding="utf-8") as f:
+            json.dump(payload, f, default=str)
+    else:
+        path = out_dir / f"{name}.json"
+        with open(path, "w") as f:
+            json.dump(payload, f, indent=2, default=str)
     return path
+
+
+def read_result_file(path):
+    path = Path(path)
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
