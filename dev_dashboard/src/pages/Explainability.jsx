@@ -14,6 +14,9 @@ export default function Explainability() {
   const cb = r?.cost_breakdown_usd || {};
   const v = (x) => (plan ? x : NA);
   const alloc = r?.ship_allocation || [];
+  const ceilingPct = Math.round((r?.rho_max ?? 0) * 100);
+  const ev = r?.evaluator_full_capacity;
+  const pct = (x) => (x == null ? NA : `${Math.round(x * 100)}%`);
   const recAlloc = alloc.find(a => a.port === r?.recommended_alternate_port);
   // Whole ships are rounded; the per-day flow is not. Show both so "0 ships, 0.08/day" is not a puzzle.
   const shipText = (a) => `${a.port}: ${a.vessels} whole (${a.vessels_exact ?? NA} exact, ${a.vessels_per_day}/day)`;
@@ -32,7 +35,11 @@ export default function Explainability() {
         { label: 'Great-circle Distance', value: v(`${r?.distance_nm} nm`) },
         { label: 'Equilibrium Travel Time T', value: v(`${r?.equilibrium_time_days} days`) },
         { label: 'Ports Receiving Ships', value: v(alloc.filter(a => a.vessels_per_day > 0).map(shipText).join('; ')), wrap: true },
-        { label: 'Most-ships Port vs T', value: v(capNote), wrap: true }
+        { label: 'Most-ships Port vs T', value: v(capNote), wrap: true },
+        // B6: the plan's own figure is the main one.
+        { label: 'Held at Anchorage (plan)', value: v(`${r?.excess_ships ?? NA} ships held so that no port exceeds ${ceilingPct}% of capacity; served later by the same ports`), wrap: true },
+        // The same plan scored by the one evaluator used for every comparison (clearly labelled).
+        { label: 'At Full Capacity (evaluator)', value: v(ev ? `If every port could run at 100% of capacity: ${ev.waiting_ships} ships would wait (${pct(ev.queued_share)}), average wait ${ev.avg_wait_of_waiting_days} d; average travel time of all ships ${ev.travel_time_days} d. Same evaluator as the single-port options.` : NA), wrap: true }
       ],
       formula: 't_i = s_i + p_i·(1 + 0.15·((L_i + x_i)/C_i)^4) = T at every port below the ceiling, L_i + x_i ≤ 0.95·C_i;  s_i = d_i / 388.8 nm/day (16.20 kn, Sun et al. 2026, Table 10),  d = 2R·arcsin(√(sin²(Δφ/2) + cos φ1·cos φ2·sin²(Δλ/2))), R = 3440.065 nm',
       note: 'Ships are allocated by a capacity-constrained Wardrop (1952) user equilibrium: no port is filled above 95% of capacity (ASSUMPTION, keeps the queue stable); ports below that share the same travel time T, a full port may be faster, and no unused port is faster. Ships that do not fit wait (excess demand). Port time uses the BPR function, U.S. Bureau of Public Roads (1964). s_i = sailing time, p_i = free-flow port time (1.0 day, ASSUMPTION), L_i = ships already at the port per day, C_i = daily capacity in vessel calls per day (95th percentile of IMF PortWatch daily port calls, 12 months; canals and straits: ASSUMPTION), x_i = diverted ships per day. Whole ships per port are x_i spread over the event and rounded so the total is exact (largest remainder); the per-day flow is not rounded, so a port can get 0 whole ships but a small flow per day. Open-ocean bypass routes have no port time. The 0.40 risk + 0.35 time + 0.25 cost score is shown for comparison only and is not used for allocation.'
@@ -61,7 +68,7 @@ export default function Explainability() {
         { label: 'Operating Cost', value: v(fmtUsd(cb.operational_cost)) },
         { label: 'EU ETS Carbon', value: v(fmtUsd(cb.carbon_penalty)) },
         { label: 'Total', value: v(fmtUsd(r?.total_financial_impact_usd)) },
-        { label: 'Single-port options', value: v((r?.single_port_options || []).map(o => `${o.port}: ${o.option} (${o.safety_label})`).join('; ') || 'none') },
+        { label: 'Single-port options', value: v((r?.single_port_options || []).map(o => `${o.port}: ${o.option} (${o.safety_label}); travel time ${o.delay_days} d, ${pct(o.queued_share)} of ships wait`).join('; ') + (ev ? `. Split plan on the same evaluator: ${ev.travel_time_days} d, ${pct(ev.queued_share)} wait.` : '') || 'none'), wrap: true },
         { label: 'Alert', value: v(`${r?.financial_alert ? 'TRIGGERED' : 'not triggered'} (threshold ${fmtUsd(r?.alert_threshold_usd)})`) }
       ],
       formula: 'Total = C_reroute + C_delay + C_freight + C_inventory + C_operational + C_carbon(EU ETS)',

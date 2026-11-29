@@ -19,6 +19,7 @@ from rich.table import Table
 
 from agents import wardrop
 from agents.queueing import fluid_queue
+from agents import evaluation
 from agents.llm_utils import console, invoke_with_retry
 from agents.portwatch_client import get_port_utilization
 from agents.reference_data import port_by_id, ports
@@ -323,6 +324,16 @@ def plan_routes(disrupted_port_id, severity, vessels_affected=0, duration_hours=
     apply_allocation(alternates, flows, ships, info["excess_ships"], info["rho_max"])
     for a in alternates:
         a["sailing_time_days"] = round(a["sailing_time_days"], 3)
+    # After the rounding above, so the inputs are exactly those the gap ablation scores.
+    # The ONE evaluator at full capacity C_i (agents/evaluation.py), for the split plan and for every
+    # single-port option, so the numbers compared side by side all come from the same model.
+    demand_per_day = ships_per_day(vessels_affected, duration_hours)
+    days = evaluation.event_days(duration_hours)
+    info["evaluator_full_capacity"] = evaluation.summary(evaluation.evaluate(alternates, flows, demand_per_day, days))
+    info["single_port_evaluator"] = {
+        a["name"]: evaluation.summary(evaluation.evaluate(
+            alternates, [demand_per_day if j == i else 0.0 for j in range(len(alternates))], demand_per_day, days))
+        for i, a in enumerate(alternates)}
 
     # Score: shown for comparison only, NOT used for allocation (BUILD_PLAN 5).
     max_time = max(a["travel_time_days"] for a in alternates) or 1
@@ -352,7 +363,7 @@ SYSTEM_PROMPT = """You are the Route Optimization Agent in SupplyPulse.
 The ships have ALREADY been allocated by deterministic code (a capacity-constrained Wardrop
 user equilibrium): no port is filled above its utilisation ceiling; ports below the ceiling
 share the same travel time (sailing + port time); a port at its ceiling may be faster; and no
-unused port would be faster. Ships that do not fit are reported as waiting (excess demand).
+unused port would be faster. Ships that do not fit are held at anchorage and served later by the same ports.
 Do not change the allocation or choose another port.
 Explain it in plain language. Use only the numbers given. Do not invent numbers.
 Do not give a confidence percentage. The risk/delay/cost score is for comparison only;
@@ -370,6 +381,7 @@ def build_user_prompt(disrupted_port_name, severity, affected_routes, alternates
     } for a in alternates]
     level = plan.get("level")
     ceiling = plan.get("rho_max")
+    ceiling_pct = round(ceiling * 100) if ceiling else 100
     if plan.get("saturated"):
         # Every capped port is full: there is no common travel time (bug found in the 28 Nov 2026 Groq run).
         time_line = ("Every receiving port is filled to the utilisation ceiling, so there is NO common travel "
@@ -382,14 +394,15 @@ Affected routes (routes that call at this port): {', '.join(affected_routes) or 
 Allocation method: capacity-constrained Wardrop user equilibrium, utilisation ceiling {ceiling if ceiling else 'none'}.
 {time_line}
 Port receiving the most ships: {alternates[0]['name']}
-Ships that do not fit under the ceiling (waiting, not assigned): {plan.get('excess_ships', 0)}
+Ships held at anchorage so that no port exceeds {ceiling_pct}% of capacity (served later by the same ports): {plan.get('excess_ships', 0)}
 
 Alternates (computed by code):
 {json.dumps(table, indent=2)}
 
 Write:
-1. WHY THIS ALLOCATION: 2 sentences on why ships go to the ports they go to, using the travel times above,
-   and say how many ships wait because they do not fit.
+1. WHY THIS ALLOCATION: 2 sentences on why ships go to the ports they go to, using the travel times above.
+   Say that ports are filled up to {ceiling_pct}% of capacity, and how many ships are held at anchorage so that
+   no port exceeds {ceiling_pct}% of capacity.
 2. ROUTE ADJUSTMENT: 1 sentence naming the receiving ports (distance is from the disrupted port, not added distance).
 3. RISK FACTORS: 2 bullet points, based only on the figures above.
 Use only numbers given above. Do not calculate new numbers (no sums, differences or percentages)."""
@@ -453,6 +466,8 @@ def route_optimization_agent(state):
         "avg_wait_of_waiting_days": plan["avg_wait_of_waiting_days"],
         "total_waiting_ship_days": plan["total_waiting_ship_days"],
         "all_ships_avg_travel_time_days": plan["all_ships_avg_travel_time_days"],
+        "evaluator_full_capacity": plan["evaluator_full_capacity"],
+        "single_port_evaluator": plan["single_port_evaluator"],
         "port_free_flow_days": PORT_FREE_FLOW_DAYS,
         "canal_free_flow_days": CANAL_FREE_FLOW_DAYS,
         "vessels_affected": vessels_affected,

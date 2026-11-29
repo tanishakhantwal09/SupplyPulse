@@ -189,10 +189,30 @@ def test_financial_prompt_gives_shares_and_forbids_new_numbers():
     route = route_optimization_agent(SHANGHAI_CRITICAL)
     fin = fa.calculate_financial_impact(SHANGHAI_CRITICAL, route, {"total_exposure_value_usd": 1e9})
     assert sum(fin["cost_shares_pct"].values()) == pytest.approx(100, abs=0.5)
-    opts = fa.calculate_pareto_options(SHANGHAI_CRITICAL, route["alternate_ports_analyzed"], 2026)
+    opts = fa.calculate_pareto_options(SHANGHAI_CRITICAL, route["alternate_ports_analyzed"], 2026,
+                                       route["single_port_evaluator"])
     prompt = fa.build_user_prompt(SHANGHAI_CRITICAL, fin, True, 1e8, opts)
     assert "% of total" in prompt and "Use only numbers given above" in prompt
     assert "exceeds safe capacity" in prompt                    # all-to-one-port options overload the port
+    ev = route["evaluator_full_capacity"]
+    assert f"the split plan {ev['travel_time_days']} d at full capacity" in prompt   # compared on the same basis
+    assert "held at anchorage so that no port exceeds 95% of capacity" in prompt
+
+
+def test_single_port_options_and_split_plan_come_from_the_same_evaluator():
+    """Every number compared side by side comes from the ONE evaluator the gap ablation uses."""
+    from experiments import gap_ablation as ga
+    r = run_supplypulse(SHANGHAI_CRITICAL)
+    vessels = r["demand"]["vessels"]
+    ab = ga.evaluate_case("P001", "critical", vessels, 144, 2026)
+    ev = r["evaluator_full_capacity"]
+    assert ev["travel_time_days"] == round(ab["capped_user_equilibrium"]["travel_time_days"], 3)
+    assert ev["queued_share"] == round(ab["capped_user_equilibrium"]["queued_share"], 3)
+    ningbo = next(o for o in r["single_port_options"] if o["port"] == "Port of Ningbo-Zhoushan")
+    assert ningbo["delay_days"] == round(ab["nearest"]["travel_time_days"], 3)           # all ships to Ningbo
+    assert ningbo["queued_share"] == round(ab["nearest"]["queued_share"], 3)
+    assert ningbo["delay_days"] > ev["travel_time_days"]          # overloading one port is NOT faster
+    assert "evaluator" in ningbo["delay_basis"]
 
 
 def test_suez_demand_comes_from_portwatch_transits():

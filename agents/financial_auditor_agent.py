@@ -130,6 +130,9 @@ def calculate_financial_impact(state, route_output, inventory_output):
         # Waiting ships are priced through the all-ship delay (their wait is included) and their
         # eventual rerouting and CO2 at the ports that serve them later.
         "excess_ships_priced": True,
+        # The split plan scored by the ONE evaluator at full capacity: used ONLY to compare with the
+        # single-port options (same model); the trade delay above is priced on the plan's own travel time.
+        "split_plan_evaluator": route_output["evaluator_full_capacity"],
         "carbon_details": {
             "total_co2_tonnes": round(total_co2, 2),
             "carbon_cost_usd": round(carbon_cost, 2),
@@ -142,18 +145,22 @@ def calculate_financial_impact(state, route_output, inventory_output):
     }
 
 
-def calculate_pareto_options(state, alternates, year):
+def calculate_pareto_options(state, alternates, year, single_port_evaluator):
     """Single-port options (all ships to one port), for the cost / carbon / time trade-off.
 
-    The BPR delay is recomputed with ALL ships going to that one port.
+    Delay and waiting come from the ONE evaluator at full capacity C_i (agents/evaluation.py), the same
+    one that scores the split plan in the comparison (route_output['evaluator_full_capacity']), so the
+    numbers compared side by side come from the same model.
     """
     vessels = int(state["vessels_affected"])
     per_day = ships_per_day(vessels, state["duration_hours"])
     origin_cc = _origin_country(state)
     options = []
     for a in alternates:
-        t = link_times(a, per_day)
-        delay, vc = round(t["travel_time_days"], 3), t["volume_ratio"]
+        ev = single_port_evaluator[a["name"]]
+        if ev["travel_time_days"] is None:      # no room at all at this port: not a usable option
+            continue
+        vc = link_times(a, per_day)["volume_ratio"]
         carbon = calculate_carbon(a["distance_nm"], vessels, origin_cc, a.get("country_code"), year)
         cost = a["estimated_cost_usd"] * vessels
         over = vc is not None and vc > RHO_MAX + 1e-9
@@ -161,7 +168,10 @@ def calculate_pareto_options(state, alternates, year):
             "port": a["name"], "country": a["country"], "cost_usd": cost,
             "exceeds_safe_capacity": over,
             "safety_label": SAFETY_LABEL_OVER if over else SAFETY_LABEL_OK,
-            "delay_days": delay, "volume_ratio": vc, "sailing_time_days": a["sailing_time_days"],
+            "delay_days": ev["travel_time_days"], "delay_basis": ev["basis"],
+            "queued_share": ev["queued_share"], "waiting_ships": ev["waiting_ships"],
+            "avg_wait_of_waiting_days": ev["avg_wait_of_waiting_days"],
+            "volume_ratio": vc, "sailing_time_days": a["sailing_time_days"],
             "distance_nm": a["distance_nm"], "carbon_usd": carbon["carbon_cost_usd"],
             "co2_tonnes": carbon["total_co2_tonnes"], "risk": a["risk_level"],
             "total_cost_usd": cost + carbon["carbon_cost_usd"],
@@ -211,19 +221,23 @@ def build_user_prompt(state, fin, alert, threshold, pareto):
     def cmp(a, b):
         return "lower than" if a < b else "higher than" if a > b else "equal to"
     split_co2 = fin["carbon_details"]["total_co2_tonnes"]
+    ev = fin["split_plan_evaluator"]
+    pct = lambda share: round(100 * share)
     opts = "\n".join(
         f"- {o['option']}: {o['port']} [{o['safety_label']}; port at {round(o['volume_ratio'] * 100) if o['volume_ratio'] is not None else 'n/a'}% "
         f"of capacity, safe limit {round(RHO_MAX * 100)}%]: rerouting cost ${o['cost_usd']:,.0f} "
         f"({cmp(o['cost_usd'], fin['rerouting_cost'])} the split plan rerouting cost ${fin['rerouting_cost']:,.0f}); "
-        f"delay {o['delay_days']} d ({cmp(o['delay_days'], fin['delay_days'])} the split plan {fin['delay_days']} d); "
+        f"average travel time {o['delay_days']} d ({cmp(o['delay_days'], ev['travel_time_days'])} the split plan "
+        f"{ev['travel_time_days']} d at full capacity), {pct(o['queued_share'])}% of ships wait "
+        f"(split plan at full capacity {pct(ev['queued_share'])}%); "
         f"CO2 {o['co2_tonnes']:,.0f} t ({cmp(o['co2_tonnes'], split_co2)} the split plan {split_co2:,.0f} t)"
         for o in pareto)
     return f"""Port disruption: {state['nearest_port_name']} (severity {state['severity'].upper()}), {vessels} ships affected
 
 {SPLIT_HEADING} (this is the recommendation: ships shared across ports by a capacity-constrained Wardrop user equilibrium):
 {split}
-- Average travel time of ALL ships (sailing + port + any waiting) of the split plan: {fin['delay_days']} days
-- Ships that wait at anchorage because no port has room under the utilisation ceiling: {fin['excess_ships_waiting']}; average wait of a waiting ship {round(fin['avg_wait_of_waiting_days'], 3)} days (included in the travel time above)
+- Average travel time of ALL ships (sailing + port + any waiting) of the split plan: {fin['delay_days']} days (used to price the trade delay)
+- Ships held at anchorage so that no port exceeds {round(RHO_MAX * 100)}% of capacity: {fin['excess_ships_waiting']}; average wait of a held ship {round(fin['avg_wait_of_waiting_days'], 3)} days (included in the travel time above)
 
 {SPLIT_HEADING} COST, six parts (USD, share of the total computed by code):
 - Rerouting: {fin['rerouting_cost']:,.0f} ({sh['rerouting_cost']}% of total)
@@ -236,7 +250,10 @@ def build_user_prompt(state, fin, alert, threshold, pareto):
 - The two largest parts ({' and '.join(PART_NAMES[k] for k in fin['largest_two_parts'])}) together: {fin['largest_two_parts_share_pct']}% of total
 Alert: {'TRIGGERED' if alert else 'not triggered'} (threshold {threshold:,.0f})
 
-{SINGLE_HEADING} (what-if only, NOT the plan: ALL {vessels} ships sent to ONE port):
+{SPLIT_HEADING} AT FULL CAPACITY (the same evaluator scores every option below: each port at 100% of its capacity, ships queue when it is full):
+- Average travel time of all ships {ev['travel_time_days']} d; {pct(ev['queued_share'])}% of ships wait
+
+{SINGLE_HEADING} (what-if only, NOT the plan: ALL {vessels} ships sent to ONE port; travel time and waiting from the same evaluator at full capacity):
 {opts}
 
 Rules: every time you give a number, say whether it belongs to the "split plan" or to a
@@ -245,9 +262,9 @@ marked "exceeds safe capacity", say so. Use only numbers given above. Do not cal
 
 Write:
 1. COST ASSESSMENT: which parts of the split plan cost dominate the total (2 sentences).
-2. TRADE-OFF: what the single-port options show about rerouting cost, delay and CO2 compared with the split plan,
-   using the "lower than / higher than" words given above (2 sentences). Compare rerouting cost with rerouting cost,
-   never with the split plan TOTAL.
+2. TRADE-OFF: what the single-port options show about rerouting cost, travel time, waiting and CO2 compared with
+   the split plan, using the "lower than / higher than" words given above (2 sentences). Compare rerouting cost with
+   rerouting cost, never with the split plan TOTAL; compare travel time with the split plan AT FULL CAPACITY.
 3. CAVEAT: one sentence noting that several cost constants are assumptions."""
 
 
@@ -265,10 +282,11 @@ def _print(fin, alert, threshold, pareto):
     if pareto:
         p = Table(title="Single-port options (what-if: ALL ships to one port; not the plan)",
                   box=box.ROUNDED, border_style="cyan")
-        for c in ["Option", "Port", "Cost", "Delay", "CO2 (t)", "Carbon cost"]:
+        for c in ["Option", "Port", "Cost", "Travel time (evaluator)", "Ships waiting", "CO2 (t)", "Carbon cost"]:
             p.add_column(c)
         for o in pareto:
             p.add_row(o["option"], o["port"], f"${o['cost_usd']:,.0f}", f"{o['delay_days']} d",
+                      f"{round(100 * o['queued_share'])}%",
                       f"{o['co2_tonnes']:,.0f}", f"${o['carbon_usd']:,.0f}")
         console.print(p)
 
@@ -279,7 +297,7 @@ def financial_auditor_agent(state, route_output, inventory_output=None):
     severity = state["severity"]
     fin = calculate_financial_impact(state, route_output, inventory_output)
     pareto = calculate_pareto_options(state, route_output["alternate_ports_analyzed"],
-                                      fin["carbon_details"]["ets_year"])
+                                      fin["carbon_details"]["ets_year"], route_output["single_port_evaluator"])
     threshold = ALERT_THRESHOLD_USD[severity]
     alert = fin["total_impact"] > threshold
     _print(fin, alert, threshold, pareto)

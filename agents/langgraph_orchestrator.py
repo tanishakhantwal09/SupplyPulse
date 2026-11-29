@@ -180,6 +180,9 @@ def final_decision_node(state):
         "avg_wait_of_waiting_days": route["avg_wait_of_waiting_days"],
         "total_waiting_ship_days": route["total_waiting_ship_days"],
         "all_ships_avg_travel_time_days": route["all_ships_avg_travel_time_days"],
+        # B6: the plan's own figures above are the main ones; this is the same split plan scored by the ONE
+        # evaluator at full capacity C_i (agents/evaluation.py), the model the single-port options are scored by.
+        "evaluator_full_capacity": route["evaluator_full_capacity"],
         "candidate_radius_nm": route["candidate_radius_nm"],
         "plan_weighted_delay_days": fin["delay_days"],
         "recommended_port_at_cap": bool(rec.get("at_cap")),
