@@ -386,11 +386,11 @@ ports = [
 # Since 28 Nov 2026 the routing code treats the three 'alternate_route' entries
 # (P046, P048, P050) as uncongested open-ocean bypasses and ignores their capacity.
 CHOKEPOINT_CAPACITY = {
-    "P045": 55,   # ASSUMPTION: Suez Canal; comment said "~50-80 vessel transits/day", no source
+    "P045": 55,   # replaced 29 Nov 2026 by PortWatch Daily_Chokepoints_Data (below); was ASSUMPTION, no source
     "P046": 300,  # ASSUMPTION: Cape of Good Hope; open-ocean bypass, number only meant "very large"
-    "P047": 220,  # ASSUMPTION: Strait of Malacca; "highest-traffic strait", no source for 220
+    "P047": 220,  # replaced 29 Nov 2026 by PortWatch Daily_Chokepoints_Data (below); was ASSUMPTION, no source
     "P048": 150,  # ASSUMPTION: Lombok Strait; Malacca bypass, number only meant "ample spare capacity"
-    "P049": 38,   # ASSUMPTION: Panama Canal; "lock-limited throughput", no source for 38
+    "P049": 38,   # replaced 29 Nov 2026 by PortWatch Daily_Chokepoints_Data (below); was ASSUMPTION, no source
     "P050": 250,  # ASSUMPTION: Cape Horn Route; open-ocean bypass, number only meant "very large"
 }
 # ASSUMPTION: baseline utilisation of each chokepoint, set by hand, no source.
@@ -404,11 +404,18 @@ CHOKEPOINT_UTILIZATION = {
 # (all vessel types, not TEU; the highest regularly observed level, not a true maximum).
 # current_utilization = 12-month mean daily calls / vessel_capacity.
 # This replaces the old rule max(20, round(annual_teu_millions * 2.5)) and its floor of 20.
-from agents.port_capacity import capacity_table, load_snapshot  # noqa: E402
+# Suez, Panama and Malacca (since 29 Nov 2026): the same rule on daily transits, IMF PortWatch,
+# Daily_Chokepoints_Data, accessed 29 Nov 2026 (field n_total, same window, zero days missing).
+# The 3 open-ocean bypass routes keep their hand-set values, which the routing code does not use.
+from agents.port_capacity import (capacity_table, chokepoint_table, load_chokepoint_snapshot,  # noqa: E402
+                                  load_snapshot)
 
-_capacity = capacity_table(load_snapshot(), ports)
+_capacity = {**capacity_table(load_snapshot(), ports), **chokepoint_table(load_chokepoint_snapshot())}
 for p in ports:
-    if p["port_type"] in ("chokepoint", "alternate_route"):
+    if p["name"] in _capacity and p["port_type"] == "chokepoint":
+        p["vessel_capacity"] = _capacity[p["name"]]["vessel_capacity"]
+        p["current_utilization"] = _capacity[p["name"]]["current_utilization"]
+    elif p["port_type"] in ("chokepoint", "alternate_route"):
         p["vessel_capacity"] = CHOKEPOINT_CAPACITY[p["port_id"]]
         p["current_utilization"] = CHOKEPOINT_UTILIZATION[p["port_id"]]
     else:

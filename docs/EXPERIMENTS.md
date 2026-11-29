@@ -79,7 +79,18 @@ writes the values into `ports.json`.
   Huangpu (not the Nansha LNG terminal); Ningbo-Zhoushan = Ningbo + Zhoushan; Tokyo-Yokohama; Osaka-Kobe;
   Antwerp-Bruges = Antwerp + Zeebrugge; Seattle-Tacoma; Ho Chi Minh = Saigon + Cai Mep. Sydney uses Port Botany.
 - **Los Angeles and Long Beach** share one PortWatch entry; its calls are split by annual TEU (**ASSUMPTION**).
-- **Canals, straits and bypass routes** are not PortWatch ports and keep their hand-set values (ASSUMPTION).
+- **Suez Canal, Panama Canal, Strait of Malacca** (since 29 Nov 2026): the same rule on daily **transits** from
+  IMF PortWatch, Daily_Chokepoints_Data, accessed 29 Nov 2026 (field `n_total`, same window, zero days missing; no
+  zero days in the year). Snapshot: `data/portwatch/daily_chokepoints_2025-11-21_2026-11-20.json.gz`.
+
+  | Canal / strait | Old C (hand-set) | Old util | New C = p95 transits | New util (mean ÷ p95) | Mean transits/day |
+  |---|---|---|---|---|---|
+  | Suez Canal | 55 | 0.88 | 51 | 0.808 | 41.18 |
+  | Strait of Malacca | 220 | 0.85 | 256 | 0.882 | 225.86 |
+  | Panama Canal | 38 | 0.90 | 37 | 0.841 | 31.10 |
+
+- **Open-ocean bypass routes** (Cape of Good Hope, Lombok, Cape Horn) stay uncongested; their hand-set values are
+  not used by the routing code.
 - **Replaced:** the old rule `max(20, round(annual_teu_millions × 2.5))` (no source; 25 of 44 ports sat on the floor of 20)
   and the TEU-based baseline utilisation formula. 41 of 44 ports changed by more than 10%.
 - **Limitation:** calls count ships, not their size, so ports served by very large ships (Shenzhen p95 26,
@@ -96,10 +107,12 @@ writes the values into `ports.json`.
   `closure_share`.
 - **Duration** still comes from the dataset's severity rule (ASSUMPTION); ships over the event = ships per day ×
   max(duration_days, 1).
-- **Canals and straits** have no PortWatch *port* entry, so they keep the dataset's severity-rule vessel count, and the
-  result says so (`demand.source = severity_rule_fallback`). PortWatch has a separate chokepoint dataset
-  (`Daily_Chokepoints_Data`, with the Suez Canal, Panama Canal, Malacca, Lombok and the Cape of Good Hope); it is
-  **not mapped yet**.
+- **Suez, Panama and Malacca** use their mean daily PortWatch **transits** × closure share (Suez 41.18/day, so a
+  6-day full closure = 247 ships instead of the dataset's 500).
+- **Open-ocean bypass routes** as disrupted locations (development set: Lombok 1,467 events, Cape of Good Hope 63,
+  Cape Horn 38) keep the dataset's severity-rule vessel count, labelled `FALLBACK` (`demand.source =
+  severity_rule_fallback`). Cape Horn has no PortWatch chokepoint entry; Lombok and the Cape are not mapped because
+  they stay bypass routes.
 - The dataset's own count is kept as `dataset_vessels_affected`. `gap_ablation --demand severity_rule` reproduces
   the old demand.
 

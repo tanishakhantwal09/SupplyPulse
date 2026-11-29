@@ -195,6 +195,7 @@ def test_financial_prompt_gives_shares_and_forbids_new_numbers():
     assert "exceeds safe capacity" in prompt                    # all-to-one-port options overload the port
 
 
-def test_canal_events_keep_the_severity_rule_count():
+def test_suez_demand_comes_from_portwatch_transits():
     r = run_supplypulse(SUEZ_CRITICAL)
-    assert r["demand"]["source"] == "severity_rule_fallback" and r["demand"]["vessels"] == 500
+    assert r["demand"]["source"] == "portwatch_mean_calls" and r["demand"]["vessels"] == round(41.18 * 6)
+    assert r["dataset_vessels_affected"] == 500

@@ -72,3 +72,24 @@ def test_apply_percentile_changes_memory_only_and_can_be_undone():
     finally:
         pc.apply_percentile(pc.CAPACITY_PERCENTILE)
     assert {p["name"]: p["vessel_capacity"] for p in ports()} == before
+
+
+def test_chokepoint_snapshot_reproduces_canal_capacities():
+    snap = pc.load_chokepoint_snapshot()
+    assert snap["window"] == list(pc.WINDOW) and snap["field"] == "n_total"
+    assert snap["fetched_at_utc"].startswith("2026-11-29")
+    for pid in pc.CHOKEPOINT_IDS.values():
+        days = [d for d, _ in snap["chokepoints"][pid]["daily"]]
+        assert len(days) == 365 and days[0] == pc.WINDOW[0] and days[-1] == pc.WINDOW[1]
+    table = pc.chokepoint_table(snap)
+    by_name = {p["name"]: p for p in ports()}
+    for name, row in table.items():
+        assert by_name[name]["port_type"] == "chokepoint"
+        assert by_name[name]["vessel_capacity"] == row["vessel_capacity"]
+        assert by_name[name]["current_utilization"] == row["current_utilization"]
+
+
+def test_bypass_routes_are_not_mapped():
+    for p in ports():
+        if p["port_type"] == "alternate_route":
+            assert p["name"] not in pc.CHOKEPOINT_IDS and p["name"] not in pc.PORTWATCH_IDS

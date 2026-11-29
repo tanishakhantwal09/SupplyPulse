@@ -11,8 +11,9 @@ Units and meaning (BUILD_PLAN 5):
     is the highest level the port regularly handled, NOT a true physical maximum.
   - Static utilisation = 12-month mean daily calls / C_i.
   - Zero-call days are missing data: left out of the mean and the percentile, and counted per port.
-  - Canals, straits and open-ocean bypass routes are not PortWatch ports; they keep their hand-set
-    values in build_reference_databases.py.
+  - Suez, Panama and Malacca (since 29 Nov 2026): the same rule on PortWatch Daily_Chokepoints_Data daily
+    transits (field n_total), same window, zero days missing (CHOKEPOINT_IDS). The open-ocean bypass routes
+    (Cape of Good Hope, Lombok, Cape Horn) stay uncongested and keep their unused hand-set values.
 
 This replaces the old rule vessel_capacity = max(20, round(annual_teu_millions * 2.5)).
 """
@@ -24,6 +25,9 @@ from agents.reference_data import ROOT
 
 SNAPSHOT_FILE = ROOT / "data" / "portwatch" / "daily_ports_2025-11-21_2026-11-20.json.gz"
 SOURCE = "IMF PortWatch, Daily_Ports_Data, accessed 29 Nov 2026"
+CHOKEPOINT_SNAPSHOT_FILE = ROOT / "data" / "portwatch" / "daily_chokepoints_2025-11-21_2026-11-20.json.gz"
+CHOKEPOINT_SOURCE = "IMF PortWatch, Daily_Chokepoints_Data, accessed 29 Nov 2026"
+CHOKEPOINT_FIELD = "n_total"   # daily transits, all vessel types
 WINDOW = ("2025-11-21", "2026-11-20")   # the last 12 months available on 29 Nov 2026 (365 days)
 # User decision, 29 Nov 2026: p95 main, p90 and p99 as sensitivity runs.
 CAPACITY_PERCENTILE = 95
@@ -82,6 +86,17 @@ PORTWATCH_IDS = {
     "Port of Melbourne":               ["port729"],                           # Melbourne
     "Port of Sydney (Botany)":         ["port161"],                           # Port Botany (port1243 "Sydney" has no calls)
     "Port of Brisbane":                ["port174"],                           # Brisbane
+}
+
+
+# SupplyPulse canal/strait -> IMF PortWatch chokepoint id (Daily_Chokepoints_Data; names checked 29 Nov 2026).
+# Capacity C_i = p95 of daily transits, static utilisation = mean / p95, demand = mean x closure share
+# (decision 29 Nov 2026). Lombok and the Cape of Good Hope stay uncongested open-ocean bypass routes and are not
+# mapped; Cape Horn has no PortWatch chokepoint entry (the Magellan Strait is a different passage).
+CHOKEPOINT_IDS = {
+    "Suez Canal (Northern Entry)": "chokepoint1",   # Suez Canal
+    "Panama Canal":                "chokepoint2",   # Panama Canal
+    "Strait of Malacca":           "chokepoint5",   # Malacca Strait
 }
 
 
@@ -154,12 +169,37 @@ def capacity_table(snapshot, port_records, q=CAPACITY_PERCENTILE):
     return table
 
 
+def load_chokepoint_snapshot(path=CHOKEPOINT_SNAPSHOT_FILE):
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def observed_transits(snapshot, name):
+    """(daily transits on days with at least one transit, number of zero days) for one canal/strait."""
+    calls = [c or 0 for _, c in snapshot["chokepoints"][CHOKEPOINT_IDS[name]]["daily"]]
+    observed = [c for c in calls if c > 0]
+    return observed, len(calls) - len(observed)
+
+
+def chokepoint_table(snapshot, q=CAPACITY_PERCENTILE):
+    """{canal/strait: capacity, utilisation and inputs} from PortWatch daily transits (zero days missing)."""
+    table = {}
+    for name, pid in CHOKEPOINT_IDS.items():
+        calls, zero_days = observed_transits(snapshot, name)
+        cap = percentile(calls, q)
+        mean = sum(calls) / len(calls)
+        table[name] = {"vessel_capacity": round(cap, 2), "current_utilization": round(mean / cap, 3),
+                       "mean_daily_calls": round(mean, 2), "days_used": len(calls), "zero_call_days": zero_days,
+                       "percentile": q, "portwatch_ids": [pid], "share_of_ids": 1.0}
+    return table
+
+
 def apply_percentile(q):
     """Sensitivity runs only: recompute capacity and static utilisation of the cargo ports at
     percentile q, in the loaded reference data (ports.json in memory; the file is not changed)."""
     from agents.reference_data import ports
     records = ports()
-    table = capacity_table(load_snapshot(), records, q)
+    table = {**capacity_table(load_snapshot(), records, q), **chokepoint_table(load_chokepoint_snapshot(), q)}
     for p in records:
         if p["name"] in table:
             p["vessel_capacity"] = table[p["name"]]["vessel_capacity"]

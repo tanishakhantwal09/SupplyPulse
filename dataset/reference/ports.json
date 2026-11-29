@@ -1133,8 +1133,8 @@
       "P039",
       "P040"
     ],
-    "vessel_capacity": 55,
-    "current_utilization": 0.88
+    "vessel_capacity": 51.0,
+    "current_utilization": 0.808
   },
   {
     "port_id": "P046",
@@ -1174,8 +1174,8 @@
     "alternate_ports": [
       "P048"
     ],
-    "vessel_capacity": 220,
-    "current_utilization": 0.85
+    "vessel_capacity": 256.0,
+    "current_utilization": 0.882
   },
   {
     "port_id": "P048",
@@ -1215,8 +1215,8 @@
     "alternate_ports": [
       "P050"
     ],
-    "vessel_capacity": 38,
-    "current_utilization": 0.9
+    "vessel_capacity": 37.0,
+    "current_utilization": 0.841
   },
   {
     "port_id": "P050",

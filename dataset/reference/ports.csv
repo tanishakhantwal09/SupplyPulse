@@ -43,9 +43,9 @@ P041,Port of Lagos (Apapa),Nigeria,NGA,6.453,3.3958,West Africa,1.5,regional_hub
 P042,Port of Melbourne,Australia,AUS,-37.8136,144.9631,Oceania,3.0,major_hub,"['agricultural', 'minerals', 'consumer_goods', 'chemicals', 'machinery']",high,"['P043', 'P044']",8.0,0.699
 P043,Port of Sydney (Botany),Australia,AUS,-33.95,151.19,Oceania,2.7,major_hub,"['consumer_goods', 'agricultural', 'machinery', 'chemicals']",high,"['P042', 'P044']",6.0,0.697
 P044,Port of Brisbane,Australia,AUS,-27.3818,153.1175,Oceania,1.4,regional_hub,"['agricultural', 'minerals', 'consumer_goods']",medium,"['P042', 'P043']",9.0,0.697
-P045,Suez Canal (Northern Entry),Egypt,EGY,31.2565,32.3211,Middle East,0.0,chokepoint,['all — Asia-Europe corridor'],critical,"['P046', 'P039', 'P040']",55.0,0.88
+P045,Suez Canal (Northern Entry),Egypt,EGY,31.2565,32.3211,Middle East,0.0,chokepoint,['all — Asia-Europe corridor'],critical,"['P046', 'P039', 'P040']",51.0,0.808
 P046,Cape of Good Hope Route,South Africa,ZAF,-34.3568,18.4741,Southern Africa,0.0,alternate_route,['all — Suez bypass'],critical,"['P039', 'P040']",300.0,0.15
-P047,Strait of Malacca,International,INT,2.5,101.5,Southeast Asia,0.0,chokepoint,['all — Asia traffic'],critical,['P048'],220.0,0.85
+P047,Strait of Malacca,International,INT,2.5,101.5,Southeast Asia,0.0,chokepoint,['all — Asia traffic'],critical,['P048'],256.0,0.882
 P048,Lombok Strait (Malacca bypass),Indonesia,IDN,-8.75,115.87,Southeast Asia,0.0,alternate_route,['all — Malacca bypass'],high,"['P002', 'P013']",150.0,0.2
-P049,Panama Canal,Panama,PAN,9.08,-79.68,Central America,0.0,chokepoint,['all — Americas traffic'],critical,['P050'],38.0,0.9
+P049,Panama Canal,Panama,PAN,9.08,-79.68,Central America,0.0,chokepoint,['all — Americas traffic'],critical,['P050'],37.0,0.841
 P050,Cape Horn Route,International,INT,-55.9833,-67.2667,South America,0.0,alternate_route,['all — Panama bypass'],high,"['P036', 'P039']",250.0,0.1

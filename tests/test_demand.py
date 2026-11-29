@@ -28,11 +28,20 @@ def test_bad_closure_share_is_an_error():
             demand.diverted_demand("Port of Shanghai", 24, closure_share=bad)
 
 
-def test_unmapped_canal_uses_fallback_and_says_so():
+def test_canals_use_portwatch_transits():
     d = demand.diverted_demand("Suez Canal (Northern Entry)", 144, fallback_vessels=500)
-    assert d["vessels"] == 500 and d["source"] == demand.FALLBACK
+    assert d["source"] == demand.PORTWATCH and d["mean_daily_calls"] == pytest.approx(41.18, abs=0.005)
+    assert d["vessels"] == round(41.18 * 6) and "Daily_Chokepoints_Data" in d["note"]
+    for name in ("Panama Canal", "Strait of Malacca"):
+        assert demand.diverted_demand(name, 24)["source"] == demand.PORTWATCH
+
+
+def test_bypass_routes_use_the_labelled_fallback():
+    for name in ("Cape Horn Route", "Lombok Strait (Malacca bypass)", "Cape of Good Hope Route"):
+        d = demand.diverted_demand(name, 144, fallback_vessels=120)
+        assert d["vessels"] == 120 and d["source"] == demand.FALLBACK and d["note"].startswith("FALLBACK")
     with pytest.raises(ValueError):
-        demand.diverted_demand("Suez Canal (Northern Entry)", 144)
+        demand.diverted_demand("Cape Horn Route", 144)
 
 
 def test_every_cargo_port_has_a_demand():

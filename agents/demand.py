@@ -9,8 +9,10 @@
 - Closure share is a SCENARIO PARAMETER, not tied to severity: main run 1.0 (full closure), sensitivity 0.5
   and 0.25. ASSUMPTION: no source for how much of a port's traffic a given event diverts.
 - Duration still comes from the dataset's severity rule (enrich_gdelt.py DURATION_MAP; ASSUMPTION).
-- Canals, straits and open-ocean routes have no PortWatch PORT mapping (Daily_Ports_Data has ports only), so
-  their demand falls back to the dataset's severity-rule vessel count, and the result says so.
+- Suez, Panama and Malacca (since 29 Nov 2026): mean daily TRANSITS from IMF PortWatch Daily_Chokepoints_Data
+  (same window, zero days missing) x closure share.
+- The open-ocean bypass routes (Cape of Good Hope, Lombok, Cape Horn) have no PortWatch mapping used here, so
+  their demand falls back to the dataset's severity-rule vessel count, labelled FALLBACK in the result.
 """
 from functools import lru_cache
 
@@ -31,7 +33,13 @@ def _calls_table():
     out = {}
     for name in port_capacity.PORTWATCH_IDS:
         calls, zero_days = port_capacity.observed_calls(snap, name, sh[name])
-        out[name] = {"mean_daily_calls": sum(calls) / len(calls), "days_used": len(calls), "zero_call_days": zero_days}
+        out[name] = {"mean_daily_calls": sum(calls) / len(calls), "days_used": len(calls), "zero_call_days": zero_days,
+                     "source_dataset": port_capacity.SOURCE}
+    choke = port_capacity.load_chokepoint_snapshot()
+    for name in port_capacity.CHOKEPOINT_IDS:
+        calls, zero_days = port_capacity.observed_transits(choke, name)
+        out[name] = {"mean_daily_calls": sum(calls) / len(calls), "days_used": len(calls), "zero_call_days": zero_days,
+                     "source_dataset": port_capacity.CHOKEPOINT_SOURCE}
     return out
 
 
@@ -52,12 +60,13 @@ def diverted_demand(port_name, duration_hours, closure_share=None, fallback_vess
             raise ValueError(f"{port_name}: no PortWatch port mapping and no fallback vessel count")
         return {"vessels": int(fallback_vessels), "ships_per_day": int(fallback_vessels) / days, "source": FALLBACK,
                 "closure_share": None, "mean_daily_calls": None, "zero_call_days": None,
-                "note": "no PortWatch port mapping for this canal/strait/route; dataset severity-rule vessel count used"}
+                "note": ("FALLBACK: no PortWatch mapping (open-ocean bypass route: Cape of Good Hope, Lombok, Cape Horn); "
+                         "dataset severity-rule vessel count used")}
     per_day = row["mean_daily_calls"] * share
     return {"vessels": int(round(per_day * days)), "ships_per_day": per_day, "source": PORTWATCH,
             "closure_share": share, "mean_daily_calls": round(row["mean_daily_calls"], 2),
             "days_used": row["days_used"], "zero_call_days": row["zero_call_days"],
-            "note": f"{port_capacity.SOURCE}; zero-call days left out as missing data"}
+            "note": f"{row['source_dataset']}; zero-call days left out as missing data"}
 
 
 def apply_to_event(event, closure_share=None):
