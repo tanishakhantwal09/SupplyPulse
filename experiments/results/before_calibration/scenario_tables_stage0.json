@@ -1,0 +1,327 @@
+{
+  "experiment": "scenario_tables",
+  "config": {
+    "enforce_gate": false,
+    "gate_role": "not used: two manual scenarios",
+    "dataset_split": "none",
+    "utilisation": "static (ports.json)",
+    "seed": 42,
+    "git_commit": "8c3410238320ec96213c10d3744c8981220aa761",
+    "git_dirty": false,
+    "created_utc": "2026-11-29T10:19:12+00:00",
+    "python": "3.14.7",
+    "llm_model": "openai/gpt-oss-20b",
+    "llm_enabled": true,
+    "constants": {
+      "bpr_alpha": 0.15,
+      "bpr_beta": 4.0,
+      "gate_weights": {
+        "mention_volume": 0.4,
+        "signal_strength": 0.35,
+        "tone": 0.25
+      },
+      "gate_thresholds": [
+        0.35,
+        0.6
+      ],
+      "eua_price_eur": 65.0
+    }
+  },
+  "results": {
+    "shanghai": {
+      "scenario": {
+        "port_id": "P001",
+        "severity": "critical",
+        "vessels": 350,
+        "duration_hours": 144,
+        "year": 2026
+      },
+      "strategies": {
+        "nearest": {
+          "ports_all_ships": {
+            "Port of Ningbo-Zhoushan": 350
+          },
+          "max_utilisation": 1.4444444444444446,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 1.85797210791038,
+          "port_time_days": 1.65297210791038,
+          "over_capacity_share": 1.0,
+          "unstable_queue_share": 1.0,
+          "mg1_wait_days_stable_ports": null,
+          "co2_tonnes": 1704.92,
+          "ets_cost_usd": 0.0
+        },
+        "score_no_bpr": {
+          "ports_all_ships": {
+            "Port of Ningbo-Zhoushan": 350
+          },
+          "max_utilisation": 1.4444444444444446,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 1.85797210791038,
+          "port_time_days": 1.65297210791038,
+          "over_capacity_share": 1.0,
+          "unstable_queue_share": 1.0,
+          "mg1_wait_days_stable_ports": null,
+          "co2_tonnes": 1704.92,
+          "ets_cost_usd": 0.0
+        },
+        "free_capacity_split": {
+          "ports_all_ships": {
+            "Port of Ningbo-Zhoushan": 61,
+            "Port of Busan": 55,
+            "Port of Guangzhou": 58,
+            "Port of Shenzhen": 61,
+            "Port of Osaka-Kobe": 41,
+            "Port of Tokyo-Yokohama": 48,
+            "Port of Ho Chi Minh": 26
+          },
+          "max_utilisation": 0.8715987103588203,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 2.6526036529544528,
+          "port_time_days": 1.0724259659703783,
+          "over_capacity_share": 0.0,
+          "unstable_queue_share": 0.0,
+          "mg1_wait_days_stable_ports": 0.09379760359244502,
+          "co2_tonnes": 13175.44,
+          "ets_cost_usd": 0.0
+        },
+        "user_equilibrium": {
+          "ports_all_ships": {
+            "Port of Ningbo-Zhoushan": 350
+          },
+          "max_utilisation": 1.4444444444444446,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 1.85797210791038,
+          "port_time_days": 1.65297210791038,
+          "over_capacity_share": 1.0,
+          "unstable_queue_share": 1.0,
+          "mg1_wait_days_stable_ports": null,
+          "co2_tonnes": 1704.92,
+          "ets_cost_usd": 0.0
+        },
+        "capped_user_equilibrium": {
+          "ports_all_ships": {
+            "Port of Ningbo-Zhoushan": 101,
+            "Port of Busan": 96,
+            "Port of Guangzhou": 78,
+            "Port of Shenzhen": 75
+          },
+          "max_utilisation": 0.95,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 2.1933014887727,
+          "port_time_days": 1.1093548904909627,
+          "over_capacity_share": 0.0,
+          "unstable_queue_share": 0.0,
+          "mg1_wait_days_stable_ports": 0.20826587555474546,
+          "co2_tonnes": 9015.61,
+          "ets_cost_usd": 0.0
+        },
+        "system_optimal": {
+          "ports_all_ships": {
+            "Port of Ningbo-Zhoushan": 233,
+            "Port of Busan": 107,
+            "Port of Guangzhou": 10
+          },
+          "max_utilisation": 1.2120226713400248,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 1.7862989923841595,
+          "port_time_days": 1.2592923643741185,
+          "over_capacity_share": 0.6653126467296359,
+          "unstable_queue_share": 0.6653126467296359,
+          "mg1_wait_days_stable_ports": 0.9341346809819451,
+          "co2_tonnes": 4383.59,
+          "ets_cost_usd": 0.0
+        },
+        "capped_system_optimal": {
+          "ports_all_ships": {
+            "Port of Ningbo-Zhoushan": 101,
+            "Port of Busan": 96,
+            "Port of Guangzhou": 66,
+            "Port of Shenzhen": 63,
+            "Port of Osaka-Kobe": 24
+          },
+          "max_utilisation": 0.95,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 2.1991624812011734,
+          "port_time_days": 1.1013695217001307,
+          "over_capacity_share": 0.0,
+          "unstable_queue_share": 0.0,
+          "mg1_wait_days_stable_ports": 0.1946775271619084,
+          "co2_tonnes": 9131.45,
+          "ets_cost_usd": 0.0
+        },
+        "bpr_no_split": {
+          "ports_all_ships": {
+            "Port of Ningbo-Zhoushan": 350
+          },
+          "max_utilisation": 1.4444444444444446,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 1.85797210791038,
+          "port_time_days": 1.65297210791038,
+          "over_capacity_share": 1.0,
+          "unstable_queue_share": 1.0,
+          "mg1_wait_days_stable_ports": null,
+          "co2_tonnes": 1704.92,
+          "ets_cost_usd": 0.0
+        }
+      }
+    },
+    "suez": {
+      "scenario": {
+        "port_id": "P045",
+        "severity": "critical",
+        "vessels": 500,
+        "duration_hours": 144,
+        "year": 2026
+      },
+      "strategies": {
+        "nearest": {
+          "ports_all_ships": {
+            "Port of Durban": 500
+          },
+          "max_utilisation": 4.6866666666666665,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 82.54315872029628,
+          "port_time_days": 73.36815872029626,
+          "over_capacity_share": 1.0,
+          "unstable_queue_share": 1.0,
+          "mg1_wait_days_stable_ports": null,
+          "co2_tonnes": 109144.0,
+          "ets_cost_usd": 0.0
+        },
+        "score_no_bpr": {
+          "ports_all_ships": {
+            "Cape of Good Hope Route": 500
+          },
+          "max_utilisation": null,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 10.041,
+          "port_time_days": 0.0,
+          "over_capacity_share": 0.0,
+          "unstable_queue_share": 0.0,
+          "mg1_wait_days_stable_ports": 0.0,
+          "co2_tonnes": 119445.49,
+          "ets_cost_usd": 0.0
+        },
+        "free_capacity_split": {
+          "ports_all_ships": {
+            "Cape of Good Hope Route": 465,
+            "Port of Durban": 17,
+            "Port of Cape Town": 18
+          },
+          "max_utilisation": 0.6657725947521866,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 10.081228291596876,
+          "port_time_days": 0.07273995340445431,
+          "over_capacity_share": 0.0,
+          "unstable_queue_share": 0.0,
+          "mg1_wait_days_stable_ports": 0.0069325651704206775,
+          "co2_tonnes": 119068.79,
+          "ets_cost_usd": 0.0
+        },
+        "user_equilibrium": {
+          "ports_all_ships": {
+            "Cape of Good Hope Route": 500
+          },
+          "max_utilisation": null,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 10.041,
+          "port_time_days": 0.0,
+          "over_capacity_share": 0.0,
+          "unstable_queue_share": 0.0,
+          "mg1_wait_days_stable_ports": 0.0,
+          "co2_tonnes": 119445.49,
+          "ets_cost_usd": 0.0
+        },
+        "capped_user_equilibrium": {
+          "ports_all_ships": {
+            "Cape of Good Hope Route": 500
+          },
+          "max_utilisation": null,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 10.041,
+          "port_time_days": 0.0,
+          "over_capacity_share": 0.0,
+          "unstable_queue_share": 0.0,
+          "mg1_wait_days_stable_ports": 0.0,
+          "co2_tonnes": 119445.49,
+          "ets_cost_usd": 0.0
+        },
+        "system_optimal": {
+          "ports_all_ships": {
+            "Cape of Good Hope Route": 500
+          },
+          "max_utilisation": null,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 10.041,
+          "port_time_days": 0.0,
+          "over_capacity_share": 0.0,
+          "unstable_queue_share": 0.0,
+          "mg1_wait_days_stable_ports": 0.0,
+          "co2_tonnes": 119445.49,
+          "ets_cost_usd": 0.0
+        },
+        "capped_system_optimal": {
+          "ports_all_ships": {
+            "Cape of Good Hope Route": 500
+          },
+          "max_utilisation": null,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 10.041,
+          "port_time_days": 0.0,
+          "over_capacity_share": 0.0,
+          "unstable_queue_share": 0.0,
+          "mg1_wait_days_stable_ports": 0.0,
+          "co2_tonnes": 119445.49,
+          "ets_cost_usd": 0.0
+        },
+        "bpr_no_split": {
+          "ports_all_ships": {
+            "Cape of Good Hope Route": 500
+          },
+          "max_utilisation": null,
+          "waiting_ships": 0.0,
+          "avg_wait_of_waiting_days": 0.0,
+          "unplaceable_ships": 0.0,
+          "travel_time_days": 10.041,
+          "port_time_days": 0.0,
+          "over_capacity_share": 0.0,
+          "unstable_queue_share": 0.0,
+          "mg1_wait_days_stable_ports": 0.0,
+          "co2_tonnes": 119445.49,
+          "ets_cost_usd": 0.0
+        }
+      }
+    }
+  }
+}
