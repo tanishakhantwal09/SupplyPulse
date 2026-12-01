@@ -84,8 +84,15 @@ def fetch_chokepoints(start, end):
     return out
 
 
+class MissingData(Exception):
+    """The service answered, but with no rows (or a 400 error) for this id: treated as missing data."""
+
+
 def fetch_rows(pid, start, end, url, fields):
-    """[[date, field1, field2, ...]] for one id (fields in the given order)."""
+    """[[date, field1, field2, ...]] for one id (fields in the given order).
+
+    Network failures and 5xx errors are retried and then raised (nothing is saved). A valid answer with no
+    rows, or an ArcGIS 400 error for this id, raises MissingData (recorded as missing, decided 1 Dec 2026)."""
     params = {"where": f"portid='{pid}' AND date >= DATE '{start}' AND date <= DATE '{end}'",
               "outFields": ",".join(("date", "portname") + tuple(fields)), "orderByFields": "date ASC",
               "resultRecordCount": PAGE, "f": "json"}
@@ -93,18 +100,26 @@ def fetch_rows(pid, start, end, url, fields):
         try:
             r = requests.get(url, params=params, timeout=60)
             r.raise_for_status()
+            body = r.json()
+            if body.get("error", {}).get("code", 0) >= 500:
+                raise requests.RequestException(f"service error {body['error']}")
             break
-        except requests.RequestException:
+        except (requests.RequestException, ValueError):
             if attempt == RETRIES - 1:
                 raise
             time.sleep(RETRY_WAIT_SECONDS)
-    feats = r.json().get("features", [])
+    if "error" in body:
+        raise MissingData(f"ArcGIS error {body['error'].get('code')}: {body['error'].get('message')}")
+    feats = body.get("features", [])
     if not feats:
-        raise RuntimeError(f"{pid}: no rows returned")
+        raise MissingData("no rows returned")
     rows = [[_iso_date(f["attributes"]["date"])] + [f["attributes"][k] for k in fields] for f in feats]
     if len({row[0] for row in rows}) != len(rows):
         raise RuntimeError(f"{pid}: duplicate dates")
     return {"portname": feats[0]["attributes"]["portname"], "fields": ["date", *fields], "daily": rows}
+
+
+MAX_MISSING_IDS = 3  # ASSUMPTION: more missing ids than this means the service is failing, not the data
 
 
 def fetch_trade(start, end):
@@ -117,13 +132,19 @@ def fetch_trade(start, end):
            "method": "Arslanalp, Koepke & Verschuur (2021), Tracking Trade from Space, IMF Working Paper 2021/225",
            "query_url": {"ports": PORTWATCH_BASE_URL, "chokepoints": CHOKEPOINT_URL}, "window": [start, end],
            "fetched_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "ports": {}, "chokepoints": {}}
-    for pid in all_ids():
-        out["ports"][pid] = fetch_rows(pid, start, end, PORTWATCH_BASE_URL, ("portcalls", "import", "export"))
-        print(f"{pid:12s} {out['ports'][pid]['portname']:<40s} {len(out['ports'][pid]['daily'])} days")
-        time.sleep(0.2)
-    for pid in CHOKEPOINT_IDS.values():
-        out["chokepoints"][pid] = fetch_rows(pid, start, end, CHOKEPOINT_URL, ("n_total", "capacity"))
-        print(f"{pid:12s} {out['chokepoints'][pid]['portname']:<40s} {len(out['chokepoints'][pid]['daily'])} days")
+    out["missing"] = {}
+    jobs = [("ports", pid, PORTWATCH_BASE_URL, ("portcalls", "import", "export")) for pid in all_ids()] + \
+           [("chokepoints", pid, CHOKEPOINT_URL, ("n_total", "capacity")) for pid in CHOKEPOINT_IDS.values()]
+    for kind, pid, url, fields in jobs:
+        try:
+            out[kind][pid] = fetch_rows(pid, start, end, url, fields)
+            print(f"{pid:12s} {out[kind][pid]['portname']:<40s} {len(out[kind][pid]['daily'])} days")
+        except MissingData as e:
+            out[kind][pid] = {"portname": None, "fields": ["date", *fields], "daily": [], "missing": str(e)}
+            out["missing"][pid] = str(e)
+            print(f"{pid:12s} MISSING: {e}")
+            if len(out["missing"]) > MAX_MISSING_IDS:
+                raise RuntimeError(f"more than {MAX_MISSING_IDS} ids missing: the service is failing; nothing saved")
         time.sleep(0.2)
     return out
 

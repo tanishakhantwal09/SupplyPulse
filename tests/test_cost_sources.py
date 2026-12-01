@@ -35,11 +35,26 @@ def test_suez_and_panama_use_the_canal_flows():
 def test_trade_snapshot_window_and_unit():
     snap = tv._trade_snapshot()
     assert snap["window"] == ["2025-11-21", "2026-11-20"] and snap["unit"] == "metric tons"
-    for rows in list(snap["ports"].values()) + list(snap["chokepoints"].values()):
-        assert len(rows["daily"]) == 365
+    for pid, rows in list(snap["ports"].items()) + list(snap["chokepoints"].items()):
+        if rows.get("missing"):
+            assert rows["daily"] == [] and pid in snap["missing"]          # labelled, not silently empty
+        else:
+            assert len(rows["daily"]) == 365
 
 
 def test_cargo_value_is_tonnes_times_value_times_share_times_days():
     c = tv.cargo_value("Port of Shanghai", 144, 0.5)
     assert c["cargo_value_usd"] == pytest.approx(c["tonnes_per_day"] * 0.5 * 6 * c["usd_per_tonne"], rel=1e-3)
     assert not tv.cargo_value("Cape Horn Route", 144, None)["available"]
+
+
+def test_a_port_with_no_trade_rows_is_missing_data_not_an_error(monkeypatch):
+    fake = {"ports": {"port1035": {"daily": [], "missing": "no rows returned"}}, "chokepoints": {},
+            "missing": {"port1035": "no rows returned"}}
+    monkeypatch.setattr(tv, "_trade_snapshot", lambda: fake)
+    tv.tonnes_per_day.cache_clear()
+    try:
+        c = tv.cargo_value("Port of Colon", 144, 1.0)
+        assert not c["available"] and c["note"].startswith("MISSING DATA") and "port1035" in c["missing_ids"]
+    finally:
+        tv.tonnes_per_day.cache_clear()

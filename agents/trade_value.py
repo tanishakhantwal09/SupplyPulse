@@ -76,15 +76,20 @@ def tonnes_per_day(port_name):
     """(mean daily trade volume in metric tons, days used, zero-call days) or None if the port is not mapped."""
     snap = _trade_snapshot()
     if port_name in port_capacity.CHOKEPOINT_IDS:
-        rows = snap["chokepoints"][port_capacity.CHOKEPOINT_IDS[port_name]]["daily"]   # [date, n_total, capacity]
-        used = [r for r in rows if (r[1] or 0) > 0]
+        rows = snap["chokepoints"].get(port_capacity.CHOKEPOINT_IDS[port_name], {}).get("daily") or []
+        used = [r for r in rows if (r[1] or 0) > 0]           # [date, n_total, capacity]
+        if not used:
+            return None
         return sum(r[2] or 0 for r in used) / len(used), len(used), len(rows) - len(used)
     ids = port_capacity.PORTWATCH_IDS.get(port_name)
     if not ids:
         return None
     share = port_capacity.shares(ports())[port_name]            # LA / Long Beach split by TEU (ASSUMPTION)
+    present = [pid for pid in ids if snap["ports"].get(pid, {}).get("daily")]
+    if not present:                                             # no PortWatch trade rows (e.g. Colon): missing data
+        return None
     calls, tonnes = {}, {}
-    for pid in ids:
+    for pid in present:
         for date, n, imp, exp in snap["ports"][pid]["daily"]:
             calls[date] = calls.get(date, 0) + (n or 0)
             tonnes[date] = tonnes.get(date, 0) + (imp or 0) + (exp or 0)
@@ -92,17 +97,29 @@ def tonnes_per_day(port_name):
     return share * sum(tonnes[d] for d in used) / len(used), len(used), len(calls) - len(used)
 
 
+def missing_trade_ids(port_name=None):
+    """PortWatch ids with no trade rows in the snapshot (all, or those of one port)."""
+    missing = _trade_snapshot().get("missing", {})
+    if port_name is None:
+        return dict(missing)
+    ids = port_capacity.PORTWATCH_IDS.get(port_name, []) + [port_capacity.CHOKEPOINT_IDS.get(port_name)]
+    return {pid: missing[pid] for pid in ids if pid in missing}
+
+
 def cargo_value(port_name, duration_hours, closure_share):
     """Value of the cargo on the diverted ships over the event, with its sources. None if not available."""
     t = tonnes_per_day(port_name)
-    if t is None or closure_share is None:
+    if closure_share is None:
         return {"available": False, "cargo_value_usd": None,
                 "note": "no PortWatch trade volume for this location (open-ocean bypass route, FALLBACK demand)"}
+    if t is None:
+        return {"available": False, "cargo_value_usd": None, "missing_ids": missing_trade_ids(port_name),
+                "note": "MISSING DATA: PortWatch returned no trade-volume rows for this port"}
     per_day, days_used, zero_days = t
     usd_t, source, ids_found = value_per_tonne(port_name)
     days = max(float(duration_hours or 0) / 24.0, 1.0)
     tonnes = per_day * closure_share * days
-    return {"available": True, "tonnes_per_day": round(per_day), "days_used": days_used, "zero_call_days": zero_days,
+    return {"available": True, "missing_ids": missing_trade_ids(port_name), "tonnes_per_day": round(per_day), "days_used": days_used, "zero_call_days": zero_days,
             "usd_per_tonne": round(usd_t, 2), "usd_per_tonne_source": source, "verschuur_ids": ids_found,
             "closure_share": closure_share, "event_days": days, "cargo_tonnes": round(tonnes),
             "cargo_value_usd": tonnes * usd_t, "tonnes_source": TRADE_SOURCE}

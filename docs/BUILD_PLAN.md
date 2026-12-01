@@ -14,7 +14,7 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
 - **Done:** Stage 1 (honesty fixes), the audit (docs/AUDIT.md) and Stage 2a (no-LLM experiments, calibrated, run in
   full on the development set). See Section 4a and docs/EXPERIMENTS.md.
 - **Next (in this order, each after Tanisha's "yes"):**
-  1. Cost model calibration (Section 5, item 1; proposal in progress).
+  1. Add Hummels & Schaur (2013) and take r from it (cost model otherwise done, 1 Dec 2026).
   2. Enrichment-noise experiment and the live-feed distance limit (docs/OPEN_ITEMS.md B2, B3).
   3. The 100-event labelling by Tanisha and Mirza (held-out), then the labelling-kit score.
   4. Stage 2b (LLM experiments), then `make_figures.py`.
@@ -82,6 +82,16 @@ Each gap is tied to a cited paper and a measurable before/after.
 - **Gap 7:** EU ETS carbon cost with Directive (EU) 2023/959 coverage and phase-in, following Vaca-Cabrero et al. 2024:
   CO2 1,027 kg/nm (597 sensitivity), EUA EUR 69.38/t (Trading Economics, July 2024, as used by Vaca-Cabrero pp. 10–11).
   Speed 16.20 kn = 388.8 nm/day (Sun et al. 2026, Table 10; 15.28 kn sensitivity).
+- **Cost model (decided 1 Dec 2026; agents/costs.py, agents/trade_value.py):** fuel for rerouting = ships × nm ×
+  USD 164.9/nm (1,027 / 3.114 t fuel per nm × USD 500/t; Sun L. et al. 2024 p. 9, Sun R. et al. 2026 p. 11; no severity
+  multiplier); vessel time = ships × USD 37,997/day × delay days (Sun R. et al. 2026 Eqs. 5–6 at 18,875 TEU; sensitivity
+  Wen et al. 2024 USD 35,000 and Sun L. et al. 2024 USD 75,210; container-ship rates while demand counts all vessel
+  types); EU ETS carbon. **Trade delay = cargo value × delay days × r**, where cargo value = PortWatch trade tonnes ×
+  port value per tonne (Verschuur, Koks & Hall 2022, Mendeley doi:10.17632/vzzy3b9gg4.1, CC BY 4.0, 2015 USD; world
+  average USD 808.5/t from p. 3 only as a labelled fallback). r has no source until Hummels & Schaur (2013, AER 103(7))
+  is added, so the delay cost is a table over r and there is **no single total**. Inventory at risk and the freight %
+  increase are dropped; commodity exposure (each tonne counted once) is information for ranking only. Ports with no
+  PortWatch trade rows (Colón) are missing data, labelled in the result.
 - **Queued:** Arrhenius decay for perishables; geopolitical escalation tracking.
 
 ### Evaluation rules
@@ -173,9 +183,8 @@ Each gap is tied to a cited paper and a measurable before/after.
 The complete list (open items, every ASSUMPTION constant, limitations, planned stages, with status) is in
 **docs/OPEN_ITEMS.md**. The main ones:
 
-1. **Cost model (B1):** inventory at risk and trade delay make up 99% of the Shanghai total and rest on unsourced
-   constants (containers per ship, exposed share, inventory risk share, daily trade value, vessel day rate). A
-   source-by-source proposal is being prepared; nothing is changed until Tanisha says yes.
+1. **Cost model (B1):** replaced on 1 Dec 2026 with sourced parts (Section 2). Still open: the daily time cost r
+   (Hummels & Schaur 2013, PDF to be added); until then no single total.
 2. **Enrichment noise (B2):** irrelevant news tagged critical (e.g. a Multan crime story); experiment planned.
 3. **Live-feed distance limit (B3):** the live demo maps an event to the nearest port with no limit (Kuwait → Genoa).
 4. **Gate passes few events (B4):** 3% of development events reach PROCEED (11% of critical); score against the labels.
@@ -195,11 +204,11 @@ The complete list (open items, every ASSUMPTION constant, limitations, planned s
 6. **Robustness:** Groq 429 and timeouts, PortWatch down (fallback), unknown port or commodity, zero-capacity
    alternatives, empty news feed, malformed LLM output.
 7. **Reproducibility:** fixed seeds; runs write to `experiments/runs/` and are promoted only when clean.
-8. **The cost model gives plausible outputs** on known disruptions (Shanghai 2022, Suez 2021) — still open (B1).
+8. **The cost model gives plausible outputs** on known disruptions (Shanghai 2022, Suez 2021) — sourced parts done 1 Dec 2026; r still open (B1).
 
 ## 7. Remaining build work
 
-1. Calibrate the cost model; document every constant's source (B1).
+1. Take r from Hummels & Schaur (2013) once the PDF is added; then report one total (B1, E12).
 2. Enrichment-noise experiment; live-feed distance limit (B2, B3).
 3. Tanisha and Mirza label 100 events; run the labelling-kit score.
 4. Stage 2b with the Groq key, on separate days if the daily limit is hit.
