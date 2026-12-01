@@ -168,8 +168,27 @@ Each gap is tied to a cited paper and a measurable before/after.
     value copied from the PDFs with page and table (`experiments/published_values.json`).
   - `experiments/labelling_kit.py`: ready; waits for the two reviewers' labels.
   - `experiments/llm_number_check.py`: number-and-wording check of the LLM texts.
-- **Stage 2b — planned, not started:** `agents/architectures.py` (sequential, parallel, hierarchical),
-  `experiments/architecture_benchmark.py`, `experiments/llm_vs_code_decision.py` (Jannelli-style evidence).
+- **Stage 2b — planned and approved 1 Dec 2026, starts after the cost model is merged into `major-project`:**
+  - `agents/architectures.py`: sequential (Supervisor → Route → Inventory → Financial), parallel (Route and Inventory
+    side by side; Inventory then uses the nearest-port rule) and supervisor-routed (an **LLM routing call** picks the
+    agents; invalid routing JSON → fall back to the severity code rule and count it as a failure; report routing
+    agreement with the severity rule). All three must give identical numbers (test).
+  - `experiments/architecture_benchmark.py`: 3 architectures × (30 events, 10 each critical/high/medium, + 5 cold runs
+    in fresh processes). Metrics: response time (cold and warm separately), tokens, number-check pass rate, identical
+    numbers across architectures. About 424K tokens.
+  - `experiments/llm_vs_code_decision.py` (Jannelli et al. 2025, journal version, printed p. 29, Appendix 4 Table 1):
+    three arms, code decides / LLM alone / LLM with the solver as a tool; 50 events stratified by severity × 2 repeats.
+    Metrics: decision agreement with the code (port with most ships, share of ships at the same ports), number errors,
+    invalid plans (ship total, port above 95% or capacity, unknown port, broken JSON), token cost. About 330K tokens.
+  - **Cost per analysis** from `llm_usage`: input × USD 0.17/M + cached input × USD 0.09/M + output × USD 0.36/M
+    (console.groq.com/docs/model/openai/gpt-oss-20b, accessed 1 Dec 2026), reported as the list-price equivalent
+    (free tier = USD 0), after confirming that reasoning tokens are billed as output.
+  - **Every metric** gets a 95% bootstrap confidence interval (fixed seed). **Every result file** records temperature,
+    reasoning_effort and model id, the same for all arms. Development set only, seed 42, gate setting explicit, static
+    utilisation.
+  - **Token budget:** Groq free plan for gpt-oss-20b (console.groq.com/docs/rate-limits, checked 1 Dec 2026): 30
+    requests/min, 1,000 requests/day, 8K tokens/min, 200K tokens/day. **Never above 180K tokens a day**; the token
+    estimate for each day is shown to Tanisha before that day's run. About 750K tokens in all, about 5 days.
 
 **Stage 4: application — planned, not started**
 - `api/main.py` (FastAPI): POST /simulate (event for any of the 50 ports, same rules as the enrichment,

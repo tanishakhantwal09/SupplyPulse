@@ -148,9 +148,9 @@ Most important before results are reported: **B1 cost model** (inventory at risk
 | # | Item | Status | Where logged | What is needed to close it |
 |---|---|---|---|---|
 | E1 | Final Groq check after the build is finished (all four agents, number-and-wording check, tokens, time); then refresh `docs/sample_run/` | planned | BUILD_PLAN 4a Part B; this file | Run when B1 and B12 are done. |
-| E2 | Stage 2b: `agents/architectures.py` (sequential, parallel, hierarchical) | planned | BUILD_PLAN 4a; EXPERIMENTS "Stage 2b" | Build; Groq budget about 3K tokens per run (200K per day). |
-| E3 | Stage 2b: `experiments/architecture_benchmark.py` | planned | BUILD_PLAN 4a | Build and run (cold and warm times reported separately). |
-| E4 | Stage 2b: `experiments/llm_vs_code_decision.py` (Jannelli-style evidence) | planned | BUILD_PLAN 4a | Build and run. |
+| E2 | Stage 2b: `agents/architectures.py` (sequential, parallel, hierarchical) | planned | BUILD_PLAN 4a; EXPERIMENTS "Stage 2b" | Approved 1 Dec 2026: sequential, parallel, supervisor-routed with an LLM routing call (invalid JSON → code rule, counted as a failure; routing agreement with the severity rule reported). Starts after the cost model is merged. |
+| E3 | Stage 2b: `experiments/architecture_benchmark.py` | planned | BUILD_PLAN 4a | Approved 1 Dec 2026: 3 architectures × (30 events by severity + 5 cold runs); time (cold/warm separately), tokens, number-check pass rate; 95% bootstrap CIs; about 424K tokens. |
+| E4 | Stage 2b: `experiments/llm_vs_code_decision.py` (Jannelli-style evidence) | planned | BUILD_PLAN 4a | Approved 1 Dec 2026: code / LLM alone / LLM + solver tool, 50 events stratified by severity × 2 repeats; agreement, number errors, invalid plans, token cost; 95% bootstrap CIs; about 330K tokens. Max 180K tokens a day, estimate shown before each day. |
 | E5 | `make_figures.py`: paper figures from the new result files only | planned | BUILD_PLAN 7.3 | Build after the results are final; old figures stay LEGACY. |
 | E6 | 100-event labelling by Tanisha and Mirza (held-out); kappa, then gate P/R/F1 (`labelling_kit.py`) | planned | BUILD_PLAN 2, 7.2; RETIRED.md | The two reviewers fill `experiments/labeling/label_sheet.csv`. |
 | E7 | Stage 4: FastAPI `api/main.py` (POST /simulate, POST /runs, WS /runs/{id}/stream, GET /runs/{id}, GET /results) and `agents/simulation.py` | planned | BUILD_PLAN 4a Stage 4 | Build; includes the live-feed distance limit (B3). |
