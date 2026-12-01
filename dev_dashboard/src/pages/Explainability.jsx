@@ -12,6 +12,7 @@ export default function Explainability() {
   const r = pipelineResult;
   const plan = hasPlan(r);
   const cb = r?.cost_breakdown_usd || {};
+  const dc = r?.delay_cost;
   const v = (x) => (plan ? x : NA);
   const alloc = r?.ship_allocation || [];
   const ceilingPct = Math.round((r?.rho_max ?? 0) * 100);
@@ -50,29 +51,27 @@ export default function Explainability() {
       title: 'Inventory Exposure',
       rows: [
         { label: 'Priority Cargo', value: v(r?.top_priority_commodity) },
-        { label: 'Exposure Value', value: v(fmtUsd(r?.inventory_exposure_usd)) },
+        { label: 'Cargo on Diverted Ships (information)', value: v(fmtUsd(r?.inventory_exposure_usd)), wrap: true },
         { label: 'Unmatched Commodity Terms', value: v((r?.unmatched_commodities || []).join(', ') || 'none') }
       ],
-      formula: 'Exposure = vessels × containers_per_vessel(severity) × sensitivity_share × value_per_container',
-      note: 'containers_per_vessel and sensitivity_share are assumptions without a source yet; value_per_container comes from commodities.json.'
+      formula: 'Cargo value = PortWatch trade tonnes/day × value per tonne × closure share × days;  commodity share = weight_c / Σ weights',
+      note: 'Trade volume: IMF PortWatch (metric tons). Value per tonne: Verschuur, Koks & Hall (2022), Mendeley dataset doi:10.17632/vzzy3b9gg4.1 (2015 values). The split across commodities uses assumed weights, normalised so each tonne is counted once. This is information for ranking, not a cost.'
     },
     {
       icon: DollarSign,
       tag: 'COST AUDIT',
       title: 'Financial Impact',
       rows: [
-        { label: 'Rerouting', value: v(fmtUsd(cb.rerouting_cost)) },
-        { label: 'Trade Delay', value: v(fmtUsd(cb.delay_cost)) },
-        { label: 'Freight Increase', value: v(fmtUsd(cb.freight_rate_increase)) },
-        { label: 'Inventory at Risk', value: v(fmtUsd(cb.inventory_at_risk)) },
-        { label: 'Operating Cost', value: v(fmtUsd(cb.operational_cost)) },
+        { label: 'Fuel for Rerouting', value: v(fmtUsd(cb.rerouting_cost)) },
+        { label: 'Vessel Time', value: v(fmtUsd(cb.operational_cost)) },
         { label: 'EU ETS Carbon', value: v(fmtUsd(cb.carbon_penalty)) },
-        { label: 'Total', value: v(fmtUsd(r?.total_financial_impact_usd)) },
+        { label: 'Without Trade Delay', value: v(fmtUsd(r?.costs_excluding_delay_usd)) },
+        { label: 'Trade Delay (r not sourced)', value: v(dc?.usd_per_unit_r != null ? `${fmtUsd(dc.cargo_value_usd)} cargo × ${dc.delay_days} d × r; ` + (dc.table || []).map(t => `r ${+(t.r_per_day * 100).toFixed(2)}%/day: ${fmtUsd(t.delay_cost_usd)}`).join(', ') : 'not available for this location'), wrap: true },
         { label: 'Single-port options', value: v((r?.single_port_options || []).map(o => `${o.port}: ${o.option} (${o.safety_label}); travel time ${o.delay_days} d, ${pct(o.queued_share)} of ships wait`).join('; ') + (ev ? `. Split plan on the same evaluator: ${ev.travel_time_days} d, ${pct(ev.queued_share)} wait.` : '') || 'none'), wrap: true },
         { label: 'Alert', value: v(`${r?.financial_alert ? 'TRIGGERED' : 'not triggered'} (threshold ${fmtUsd(r?.alert_threshold_usd)})`) }
       ],
-      formula: 'Total = C_reroute + C_delay + C_freight + C_inventory + C_operational + C_carbon(EU ETS)',
-      note: 'EU ETS coverage and phase-in follow Directive (EU) 2023/959. CO2 1,027 kg/nm and EUA EUR 69.38/t (Trading Economics, July 2024) as used by Vaca-Cabrero et al. (2024). Daily trade value, inventory share, operating cost and alert thresholds are assumptions.'
+      formula: 'C_fuel = ships × nm × 164.9 USD/nm;  C_time = ships × 37,997 USD/day × delay days;  C_carbon = EU ETS;  C_delay = cargo value × delay days × r (no single total)',
+      note: 'EU ETS coverage and phase-in follow Directive (EU) 2023/959. CO2 1,027 kg/nm and EUA EUR 69.38/t (Trading Economics, July 2024) as used by Vaca-Cabrero et al. (2024). Fuel: 1,027/3.114 t fuel per nm × USD 500/t (Sun L. et al. 2024; Sun R. et al. 2026). Vessel time: Sun R. et al. (2026) Eqs. 5–6 at 18,875 TEU (a container-ship rate; the ships counted include all types). r has no source yet (Hummels & Schaur 2013 to be added). Alert thresholds are assumptions and use the costs without trade delay.'
     }
   ];
 

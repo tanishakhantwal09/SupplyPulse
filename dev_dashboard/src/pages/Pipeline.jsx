@@ -103,11 +103,11 @@ export default function PipelinePage() {
       type: 'Cost Audit',
       agentName: 'agents/financial_auditor_agent.py',
       icon: DollarSign,
-      summary: plan ? `Total: ${fmtUsd(r.total_financial_impact_usd)} (alert ${r.financial_alert ? 'TRIGGERED' : 'not triggered'}, threshold ${fmtUsd(r.alert_threshold_usd)})` : 'No plan',
-      systemPrompt: 'Code prices each receiving port: rerouting + ship-weighted travel time + freight + inventory at risk + operating cost + EU ETS carbon (Directive (EU) 2023/959). Several constants are assumptions. The LLM only explains.',
+      summary: plan ? `Without trade delay: ${fmtUsd(r.costs_excluding_delay_usd)}; trade delay = cargo × delay × r (alert ${r.financial_alert ? 'TRIGGERED' : 'not triggered'}, threshold ${fmtUsd(r.alert_threshold_usd)})` : 'No plan',
+      systemPrompt: 'Code prices each receiving port: fuel (USD 164.9/nm), vessel time (USD 37,997/day × delay days) and EU ETS carbon (Directive (EU) 2023/959). The trade delay is cargo value × delay × r, shown over a grid of r because r has no source yet; there is no single total. The LLM only explains',
       userPayload: plan ? { ship_allocation: r.ship_allocation } : {},
       llmParams: llmParams('financial_auditor', 400),
-      output: plan ? { cost_breakdown_usd: r.cost_breakdown_usd, cost_per_port: r.cost_per_port, carbon: r.carbon_details, single_port_options: r.single_port_options, explanation: r.agent_assessments?.financial } : {}
+      output: plan ? { cost_breakdown_usd: r.cost_breakdown_usd, costs_excluding_delay_usd: r.costs_excluding_delay_usd, delay_cost: r.delay_cost, cost_per_port: r.cost_per_port, carbon: r.carbon_details, single_port_options: r.single_port_options, explanation: r.agent_assessments?.financial } : {}
     },
     {
       id: 'final_decision',

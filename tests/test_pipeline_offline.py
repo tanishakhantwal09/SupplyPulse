@@ -7,8 +7,7 @@ from agents.route_optimization_agent import UnknownPortError
 from tests.sample_events import (LIVE_STRONG, LIVE_WEAK, ROTTERDAM_HIGH, SHANGHAI_CRITICAL, SUEZ_CRITICAL,
                                  UNKNOWN_PORT, USER_SIMULATED, WEAK_SIGNAL)
 
-COMPONENTS = ("rerouting_cost", "delay_cost", "freight_rate_increase",
-              "inventory_at_risk", "operational_cost", "carbon_penalty")
+COMPONENTS = ("rerouting_cost", "operational_cost", "carbon_penalty")   # cost model of 1 Dec 2026
 
 
 def test_shanghai_completes_with_a_code_selected_port():
@@ -25,9 +24,35 @@ def test_shanghai_completes_with_a_code_selected_port():
     assert r["excess_ships"] == r["waiting_ships"] and r["rho_max"] == 0.95
 
 
-def test_total_is_the_sum_of_the_six_parts():
+def test_no_single_total_while_r_has_no_source():
+    from agents import costs
     r = run_supplypulse(SHANGHAI_CRITICAL)
-    assert r["total_financial_impact_usd"] == pytest.approx(sum(r["cost_breakdown_usd"][k] for k in COMPONENTS))
+    assert r["total_financial_impact_usd"] is None
+    assert r["costs_excluding_delay_usd"] == pytest.approx(sum(r["cost_breakdown_usd"][k] for k in COMPONENTS))
+    assert set(r["cost_breakdown_usd"]) == set(COMPONENTS)        # no inventory at risk, no freight increase
+    dc = r["delay_cost"]
+    assert dc["formula"] == "cargo value x delay days x r" and "Hummels" in dc["r_source"]
+    assert [row["r_per_day"] for row in dc["table"]] == list(costs.TIME_COST_RATE_GRID)
+    for row in dc["table"]:
+        assert row["delay_cost_usd"] == pytest.approx(dc["cargo_value_usd"] * dc["delay_days"] * row["r_per_day"], rel=1e-2)
+
+
+def test_cost_parts_use_the_sourced_constants():
+    from agents import costs
+    r = run_supplypulse(SHANGHAI_CRITICAL)
+    assert costs.fuel_cost_usd_per_nm() == pytest.approx(1027 / 3.114 * 0.5)                  # about 164.9 USD/nm
+    assert costs.day_rate_usd() == pytest.approx((0.5977 + 1.093) * 18875 + 4835.7 + 1249.3)   # about 37,997 USD/day
+    ships = r["demand"]["vessels"]
+    assert r["cost_breakdown_usd"]["operational_cost"] == pytest.approx(ships * costs.day_rate_usd() * r["plan_weighted_delay_days"], rel=1e-2)
+    assert len(r["cost_notes"]["operational_cost_sensitivity"]) == 2 and "container-ship" in r["cost_notes"]["day_rate_limitation"]
+
+
+def test_exposure_counts_each_tonne_once():
+    r = run_supplypulse(SHANGHAI_CRITICAL)
+    inv = r["inventory_analysis"]
+    assert sum(a["cargo_share"] for a in inv) == pytest.approx(1.0, abs=1e-3)
+    assert sum(a["exposure_value"] for a in inv) == pytest.approx(r["inventory_exposure_usd"])
+    assert r["inventory_exposure_usd"] == pytest.approx(r["delay_cost"]["cargo_value_usd"])     # the same cargo, once
 
 
 def test_shanghai_travel_time_is_plausible_and_under_the_ceiling():
@@ -90,7 +115,8 @@ def test_rotterdam_pays_ets_with_2025_phase_in():
 
 def test_runs_are_deterministic():
     a, b = run_supplypulse(SUEZ_CRITICAL), run_supplypulse(SUEZ_CRITICAL)
-    assert a["total_financial_impact_usd"] == b["total_financial_impact_usd"]
+    assert a["costs_excluding_delay_usd"] == b["costs_excluding_delay_usd"]
+    assert a["delay_cost"]["table"] == b["delay_cost"]["table"]
     assert a["ship_allocation"] == b["ship_allocation"]
 
 
@@ -186,13 +212,15 @@ def test_single_port_options_carry_a_safety_label():
 def test_financial_prompt_gives_shares_and_forbids_new_numbers():
     from agents import financial_auditor_agent as fa
     from agents.route_optimization_agent import route_optimization_agent
-    route = route_optimization_agent(SHANGHAI_CRITICAL)
-    fin = fa.calculate_financial_impact(SHANGHAI_CRITICAL, route, {"total_exposure_value_usd": 1e9})
-    assert sum(fin["cost_shares_pct"].values()) == pytest.approx(100, abs=0.5)
-    opts = fa.calculate_pareto_options(SHANGHAI_CRITICAL, route["alternate_ports_analyzed"], 2026,
-                                       route["single_port_evaluator"])
-    prompt = fa.build_user_prompt(SHANGHAI_CRITICAL, fin, True, 1e8, opts)
-    assert "% of total" in prompt and "Use only numbers given above" in prompt
+    from agents import demand
+    event = demand.apply_to_event(SHANGHAI_CRITICAL)
+    route = route_optimization_agent(event)
+    fin = fa.calculate_financial_impact(event, route)
+    assert sum(fin["cost_shares_excluding_delay_pct"].values()) == pytest.approx(100, abs=0.5)
+    opts = fa.calculate_pareto_options(event, route["alternate_ports_analyzed"], 2026, route["single_port_evaluator"])
+    prompt = fa.build_user_prompt(event, fin, True, 1e8, opts)
+    assert "Use only numbers given above" in prompt and "no single value: r has no source yet" in prompt
+    assert "Never add the trade-delay cost" in prompt and "inventory at risk" not in prompt.lower()
     assert "exceeds safe capacity" in prompt                    # all-to-one-port options overload the port
     ev = route["evaluator_full_capacity"]
     assert f"the split plan {ev['travel_time_days']} d at full capacity" in prompt   # compared on the same basis

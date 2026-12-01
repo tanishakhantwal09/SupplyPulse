@@ -19,7 +19,7 @@ from rich.table import Table
 
 from agents import wardrop
 from agents.queueing import fluid_queue
-from agents import evaluation
+from agents import costs, evaluation
 from agents.llm_utils import console, invoke_with_retry
 from agents.portwatch_client import get_port_utilization
 from agents.reference_data import port_by_id, ports
@@ -35,10 +35,7 @@ EARTH_RADIUS_NM = 3440.065  # mean Earth radius 6,371.0 km / 1.852 km per nm.
 SAILING_SPEED_KNOTS = 16.20
 SAILING_SPEED_KNOTS_SENSITIVITY = 15.28
 SAILING_SPEED_NM_PER_DAY = SAILING_SPEED_KNOTS * 24   # 1 knot = 1 nm per hour -> 388.8 nm/day
-COST_PER_NM_USD = 45            # ASSUMPTION: rerouting cost per vessel per nm; no source yet (BUILD_PLAN 5.2).
-SEVERITY_COST_MULTIPLIER = {    # ASSUMPTION: urgency premium by severity; no source yet.
-    "critical": 1.8, "high": 1.4, "medium": 1.2, "low": 1.0,
-}
+# Rerouting (fuel) cost per ship per nm: agents/costs.py (Sun L. et al. 2024; Sun R. et al. 2026); no severity multiplier.
 
 # Risk of the receiving port, normalised to 0 / 0.5 / 1 (BUILD_PLAN 4a, Stage 1).
 # ASSUMPTION: ports of higher strategic importance are better equipped, so lower risk.
@@ -308,7 +305,7 @@ def plan_routes(disrupted_port_id, severity, vessels_affected=0, duration_hours=
             "sailing_time_days": distance / SAILING_SPEED_NM_PER_DAY,
             "free_flow_days": (CANAL_FREE_FLOW_DAYS if kind == "canal_or_strait" else PORT_FREE_FLOW_DAYS)
             if congested else 0.0,
-            "estimated_cost_usd": round(distance * COST_PER_NM_USD * SEVERITY_COST_MULTIPLIER.get(severity, 1.2)),
+            "estimated_cost_usd": round(distance * costs.fuel_cost_usd_per_nm()),   # fuel cost per ship
             "risk_score": risk_score,
             "risk_level": RISK_LABEL[risk_score],
             "strategic_importance": alt["strategic_importance"],

@@ -10,10 +10,10 @@ the held-out set (186,810 events) has not been used.
 | Type | Done | Open | Planned |
 |---|---|---|---|
 | A. Build and correctness items | 31 | 0 | – |
-| B. Open items and decisions | 4 done | 12 | – |
-| C. Constants still labelled ASSUMPTION | – | 43 | – |
-| D. Limitations (to state in the paper) | – | 12 | – |
-| E. Planned stages | – | – | 11 |
+| B. Open items and decisions | 6 done | 10 | – |
+| C. Constants still labelled ASSUMPTION | 7 done | 38 | – |
+| D. Limitations (to state in the paper) | – | 13 | – |
+| E. Planned stages | – | – | 12 |
 
 Most important before results are reported: **B1 cost model** (inventory at risk is 77% of the Shanghai total),
 **B2 enrichment noise**, **B3 live-feed distance limit**, and the **ASSUMPTIONS in C1–C12** that drive the cost figures.
@@ -58,7 +58,7 @@ Most important before results are reported: **B1 cost model** (inventory at risk
 
 | # | Item | Status | Where logged | What is needed to close it |
 |---|---|---|---|---|
-| B1 | **Cost model.** Inventory at risk and trade delay dominate: in the 29 Nov Groq check (Shanghai, 592 ships) they are USD 10.90 B and 3.15 B of USD 14.19 B (99%). They come from C1–C5, none sourced. | open | BUILD_PLAN 5.1 and 5.2 | Dated sources for containers per ship, exposed share, inventory risk share, daily trade value and vessel day rate (or report costs only as ASSUMPTION-based); recheck on Shanghai 2022 and Suez 2021 (BUILD_PLAN 6.8). |
+| B1 | **Cost model.** Inventory at risk and trade delay dominate: in the 29 Nov Groq check (Shanghai, 592 ships) they are USD 10.90 B and 3.15 B of USD 14.19 B (99%). They come from C1–C5, none sourced. | open (r only) | BUILD_PLAN 5.1 and 5.2 | Cost model replaced 1 Dec 2026 (agents/costs.py, agents/trade_value.py): fuel 164.9 USD/nm, vessel time 37,997 USD/day × delay days, EU ETS; trade delay = cargo value × delay × r, reported over a grid of r with no single total. Still open: r from Hummels & Schaur (2013), AER 103(7), with page and table, once the PDF is in the folder (E12). |
 | B2 | **Enrichment noise.** Irrelevant news tagged critical in the development set (e.g. a Multan crime story → USD 3.98 B). | open | BUILD_PLAN 5.4 | Experiment: measure the off-topic share on a seeded development sample, then test a relevance filter in `enrich_gdelt.py`; never tuned on the held-out set. |
 | B3 | **Live-feed distance limit.** The live demo maps an event to the nearest port with no distance limit (a Kuwait story was mapped to Genoa); `enrich_gdelt.py` uses 800 nm. | open | first found 26 Nov 2026 (Stage 1 report); this file | Apply the same 800 nm limit (C26) in `experiments/live_demo.py` / `dev_dashboard/server.py` and report "no port nearby" instead; planned for Stage 4. |
 | B4 | Gate passes few events: 3% of development events reach PROCEED (11% of critical). | open | BUILD_PLAN 5.1 | Decide with Tanisha whether the gate design changes; thresholds must not be tuned on the held-out set; score against the 100 labels (E6). |
@@ -72,22 +72,22 @@ Most important before results are reported: **B1 cost model** (inventory at risk
 | B12 | Number-and-wording check flagged 3 numbers in the Financial Auditor text (49,794 t, 186%, 95%) as "single-port option" not named. They are correct: the paragraph starts "In the single-port option…", but the checker only carries a label into sentences starting with a pronoun ("It", "This", "However, this…"), not "The delay…". Also the Supervisor wrote "48.0% of freight rates" (it means a 48.0% freight-rate increase). | done (29 Nov 2026) | this file | A label in a paragraph's first sentence now carries through the paragraph (tests); Supervisor prompt fixed (no "nearest", "an X% freight-rate increase"); commit b4727ad. Groq check 29 Nov: all four texts pass. |
 | B13 | BUILD_PLAN is out of date in places: §0 and §4 ("code lost", "last updated 26 Nov"), §3 lists FastAPI as current, §4a still describes the old over-capacity metric, §6.7 says results are written to `experiments/results/`; `docs/sample_run/` is from older code. | done (29 Nov 2026) | BUILD_PLAN; docs/sample_run | BUILD_PLAN refreshed (c122cce); docs/sample_run regenerated from the current code (98661c9). |
 | B14 | **Single-port options scored by the same evaluator as the split plan** (they used to show "all to Ningbo" as faster, 2.988 d vs 3.7 d). | done (29 Nov 2026) | agents/evaluation.py; commit 556fbe9 | Now 12.008 d with 78% of ships waiting vs the split plan 2.898 d on the same evaluator; test checks the pipeline and the ablation agree. |
-| B15 | **Inventory exposure counts cargo more than once:** each matched commodity takes its share of ALL containers (Shanghai: 0.9 + 0.7 + 0.7 = 2.3 × the 473,600 containers on the ships). | open | agents/inventory_agent.py; found 29 Nov 2026 | Part of the cost-model proposal (B1): value the cargo of the diverted ships once (PortWatch tonnes × value per tonne). |
-| B16 | **Cost formulas:** trade delay = one day's trade value per day of delay (not a time cost of the delayed cargo); operating cost uses the event duration, not the extra days; freight increase = freight % × rerouting cost. | open | agents/financial_auditor_agent.py; found 29 Nov 2026 | Part of the cost-model proposal (B1); waiting for Tanisha's yes. |
+| B15 | **Inventory exposure counts cargo more than once:** each matched commodity takes its share of ALL containers (Shanghai: 0.9 + 0.7 + 0.7 = 2.3 × the 473,600 containers on the ships). | done (1 Dec 2026) | agents/inventory_agent.py; found 29 Nov 2026 | Cargo valued once (PortWatch tonnes × value per tonne) and split across commodities with weights normalised to 1; exposure is information, not a cost; test checks the shares sum to 1. |
+| B16 | **Cost formulas:** trade delay = one day's trade value per day of delay (not a time cost of the delayed cargo); operating cost uses the event duration, not the extra days; freight increase = freight % × rerouting cost. | done except r (1 Dec 2026) | agents/financial_auditor_agent.py; found 29 Nov 2026 | Trade delay = cargo value × delay days × r (Option B); vessel time uses the delay days; freight % increase dropped. |
 
 ## C. Constants still labelled ASSUMPTION (no source yet)
 
 | # | Constant (value) | File | Status | What is needed to close it |
 |---|---|---|---|---|
-| C1 | Containers per affected ship, by severity: `CONTAINERS_PER_VESSEL` 800 / 400 / 200 / 100 (containers per ship and containers_per_vessel are the same constant) | agents/inventory_agent.py | open | Dated source per ship size (ship size should not depend on severity). |
-| C2 | Exposed share by commodity sensitivity: `SENSITIVITY_SHARE` 0.9 / 0.7 / 0.4 / 0.2 | agents/inventory_agent.py | open | Source or ASSUMPTION in the paper. |
-| C3 | Inventory risk share: `INVENTORY_RISK_SHARE` 0.15 | agents/financial_auditor_agent.py | open | Source. |
-| C4 | Daily trade value delayed: `DAILY_TRADE_VALUE_USD` 850 M / 350 M / 120 M / 40 M by severity | agents/financial_auditor_agent.py | open | Source (e.g. port trade statistics) instead of severity. |
-| C5 | Vessel day rate: `OPERATING_COST_PER_VESSEL_DAY_USD` 25,000 | agents/financial_auditor_agent.py | open | Dated charter/operating-cost source. |
-| C6 | Rerouting cost: `COST_PER_NM_USD` 45 per ship per nm, × `SEVERITY_COST_MULTIPLIER` 1.8 / 1.4 / 1.2 / 1.0 | agents/route_optimization_agent.py | open | Source (could follow from fuel use per nm and a dated bunker price). |
+| C1 | Containers per affected ship, by severity: `CONTAINERS_PER_VESSEL` 800 / 400 / 200 / 100 (containers per ship and containers_per_vessel are the same constant) | agents/inventory_agent.py | done (removed 1 Dec 2026) | No longer used: the cargo is valued from PortWatch trade tonnes. |
+| C2 | Exposed share by commodity sensitivity: `SENSITIVITY_SHARE` 0.9 / 0.7 / 0.4 / 0.2 | agents/inventory_agent.py | open (narrowed) | Now only relative weights for splitting the cargo across commodities (normalised to 1; ranking information). No source. |
+| C3 | Inventory risk share: `INVENTORY_RISK_SHARE` 0.15 | agents/financial_auditor_agent.py | done (removed 1 Dec 2026) | Inventory at risk dropped from the cost (no source). |
+| C4 | Daily trade value delayed: `DAILY_TRADE_VALUE_USD` 850 M / 350 M / 120 M / 40 M by severity | agents/financial_auditor_agent.py | done (1 Dec 2026) | Replaced by PortWatch mean daily import + export tonnes (metric tons) × port value per tonne from Verschuur, Koks & Hall (2022) dataset doi:10.17632/vzzy3b9gg4.1 (CC BY 4.0, 2015 USD); fallback world average USD 808.5/t (p. 3), labelled (only Malacca uses it). |
+| C5 | Vessel day rate: `OPERATING_COST_PER_VESSEL_DAY_USD` 25,000 | agents/financial_auditor_agent.py | done (1 Dec 2026) | Sun R. et al. (2026) p. 11 Eqs. 5–6 at 18,875 TEU (Table 9) = USD 37,997/day × delay days; sensitivity Wen et al. 2024 Table 3 (35,000) and Sun L. et al. 2024 p. 9 (75,210). Limitation D13. |
+| C6 | Rerouting cost: `COST_PER_NM_USD` 45 per ship per nm, × `SEVERITY_COST_MULTIPLIER` 1.8 / 1.4 / 1.2 / 1.0 | agents/route_optimization_agent.py | done (1 Dec 2026) | Fuel cost 1,027 / 3.114 × USD 500/t = USD 164.9/nm (Sun L. et al. 2024 p. 9; Sun R. et al. 2026 p. 11); no severity multiplier. |
 | C7 | `EUR_TO_USD` 1.08 | agents/carbon.py | open | Dated exchange rate (e.g. ECB reference rate for July 2024, to match the EUA date). |
-| C8 | Financial alert thresholds by severity: 100 M / 50 M / 10 M / 1 M USD | agents/financial_auditor_agent.py | open | Source or ASSUMPTION. |
-| C9 | Freight-rate impact by severity (`FREIGHT_IMPACT`, used as `freight_impact_pct`) | enrich_gdelt.py | open | Source (e.g. freight index changes in past disruptions). |
+| C8 | Financial alert thresholds by severity: 100 M / 50 M / 10 M / 1 M USD | agents/financial_auditor_agent.py | open | Source or ASSUMPTION; since 1 Dec 2026 the alert compares the costs WITHOUT the trade-delay part. |
+| C9 | Freight-rate impact by severity (`FREIGHT_IMPACT`, used as `freight_impact_pct`) | enrich_gdelt.py | done (dropped 1 Dec 2026) | The freight % increase is no longer a cost part. The dataset column freight_impact_pct is still shown to the Supervisor as a rule-based estimate. |
 | C10 | Free-flow port time p_i = 1.0 d; canal transit 1.0 d | agents/route_optimization_agent.py | open | Dated time-in-port statistic (e.g. UNCTAD); results are sensitive to it. |
 | C11 | `RHO_MAX` 0.95 (utilisation ceiling) | agents/route_optimization_agent.py | open | Source; Shanghai sensitive (0.90 → more waiting). |
 | C12 | Candidate radius 1,500 nm; minimum 3 candidates | agents/route_optimization_agent.py | open | Source; sensitivity 1,000 / 2,000 nm done. |
@@ -121,7 +121,9 @@ Most important before results are reported: **B1 cost model** (inventory at risk
 | C40 | Default utilisation 0.70 if a port record has none | agents/route_optimization_agent.py | open | Never hit with the current ports.json; keep or remove. |
 | C41 | `MIN_EVENT_DAYS` 1 (events shorter than a day use one day of capacity) | agents/route_optimization_agent.py; agents/demand.py | open | Setting. |
 | C42 | Severity multipliers and decision rules inside the dataset columns (`decision_*`, `decision_confidence`) | enrich_gdelt.py | open | Retired as evaluation labels (RETIRED.md); do not report. |
-| C43 | Value per container by commodity (`avg_value_per_container_usd`, e.g. electronics 85,000) and the commodity sensitivity tags | dataset/reference/commodities.json | open | No source found; the cost-model proposal replaces them with PortWatch tonnes × a cited value per tonne. |
+| C43 | Value per container by commodity (`avg_value_per_container_usd`, e.g. electronics 85,000) and the commodity sensitivity tags | dataset/reference/commodities.json | done (1 Dec 2026) | Value per container no longer used (replaced by value per tonne); the sensitivity tags remain only for priority and the C2 weights. |
+| C44 | Daily time cost r of delayed cargo: grid 0.1%, 0.25%, 0.5%, 1%, 2% per day (a sensitivity grid, not a value) | agents/costs.py | open | r from Hummels & Schaur (2013) once the PDF is added (E12); until then no single total. |
+| C45 | Value per tonne in 2015 USD, not adjusted for inflation; import + export tonnes include transhipment (same basis as the Verschuur throughput) | agents/trade_value.py | open | A dated deflator, or state in the paper. Guangzhou uses Nansha only (Huangpu is not in the 2015 data). |
 
 ## D. Limitations (to state in the paper)
 
@@ -139,6 +141,7 @@ Most important before results are reported: **B1 cost model** (inventory at risk
 | D10 | One constructed Singapore → Rotterdam voyage vs Sun's 542 measured voyages | open | EXPERIMENTS "Validation" | More origin–destination pairs. |
 | D11 | "Real-time" only where the live GDELT / PortWatch feed is used; experiments are on historical events | open | BUILD_PLAN 2 | Wording rule in the paper. |
 | D12 | Detection accuracy not yet measured (labels not done); old F1 is circular | open | BUILD_PLAN 2; RETIRED.md | E6. |
+| D13 | Vessel day rate is a container-ship rate (Sun R. et al. 2026), while the PortWatch demand counts all vessel types | open | agents/costs.py | Day rates for bulk carriers and tankers from a source, weighted by the port's call mix. |
 
 ## E. Planned stages
 
@@ -155,3 +158,4 @@ Most important before results are reported: **B1 cost model** (inventory at risk
 | E9 | Stage 4: cached replay mode for when Groq rate-limits | planned | BUILD_PLAN 2 (deployment) | Build. |
 | E10 | PostgreSQL (SQLAlchemy, Alembic, JSONB), Run History page, Docker Compose, deploy (Vercel, Render, Neon/Supabase; reference data and a small held-out sample only) | planned | BUILD_PLAN 2, 7.4 | After the research-critical work. |
 | E11 | Final held-out evaluation; then the research paper (on hold until the project is complete); queued gaps: Arrhenius decay for perishables, geopolitical escalation tracking | planned | BUILD_PLAN 0, 2, 8 | After E1–E6. Other open deliverable: SPM plan cover needs the Amity logo and the SPM teacher's name (BUILD_PLAN 9). |
+| E12 | Add Hummels & Schaur (2013), "Time as a trade barrier", AER 103(7), to "30 RESEARCH PAPERS/"; take r with page and table; then report one total | planned | agents/costs.py; this file | Tanisha adds the PDF. |

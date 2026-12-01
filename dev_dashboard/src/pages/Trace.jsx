@@ -33,7 +33,7 @@ export default function Trace() {
     ['inventory', 'Inventory Agent', 'COMMODITY EXPOSURE',
       plan ? { top_priority_commodity: r.top_priority_commodity, inventory_exposure_usd: r.inventory_exposure_usd } : {}],
     ['financial_auditor', 'Financial Auditor Agent', 'COST AUDIT',
-      plan ? { total_financial_impact_usd: r.total_financial_impact_usd, cost_breakdown_usd: r.cost_breakdown_usd } : {}],
+      plan ? { costs_excluding_delay_usd: r.costs_excluding_delay_usd, cost_breakdown_usd: r.cost_breakdown_usd, delay_cost: r.delay_cost } : {}],
     ['final_decision', 'Final Decision', 'RESULT', r || {}],
   ];
   let elapsed = 0;

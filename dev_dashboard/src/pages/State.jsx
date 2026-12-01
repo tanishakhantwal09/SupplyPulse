@@ -50,7 +50,8 @@ export default function StatePage() {
       mutated: true
     },
     financial_state: {
-      total_financial_impact_usd: plan ? r.total_financial_impact_usd : NA,
+      costs_excluding_delay_usd: plan ? r.costs_excluding_delay_usd : NA,
+      delay_cost: plan ? r.delay_cost : NA,
       rerouting_cost_usd: plan ? r.rerouting_cost_usd : NA,
       plan_weighted_delay_days: plan ? r.plan_weighted_delay_days : NA,
       financial_alert: plan ? r.financial_alert : NA,

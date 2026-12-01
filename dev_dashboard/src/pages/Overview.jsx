@@ -98,13 +98,13 @@ export default function Overview() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-6 flex flex-col justify-center">
-              <span className="cred-label mb-2 text-neutral-500">Total Estimated Financial Impact</span>
+              <span className="cred-label mb-2 text-neutral-500">Costs Without Trade Delay</span>
               <div className="cred-hero text-4xl sm:text-5xl md:text-6xl text-white mono mb-4">
-                {plan ? <CountUp value={r.total_financial_impact_usd} prefix="$" decimals={0} /> : NA}
+                {plan && r.costs_excluding_delay_usd != null ? <CountUp value={r.costs_excluding_delay_usd} prefix="$" decimals={0} /> : NA}
               </div>
               <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed max-w-lg">
-                Sum of rerouting, trade delay, freight increase, inventory at risk, operating cost and EU ETS carbon.
-                Several of these constants are assumptions without a source yet.
+                Fuel for rerouting, vessel time and EU ETS carbon. The trade-delay cost is cargo value × delay × r and is
+                not included: r has no source yet, so there is no single total.
               </p>
             </div>
 

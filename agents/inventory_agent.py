@@ -7,15 +7,18 @@ from rich import box
 from rich.panel import Panel
 from rich.table import Table
 
+from agents import trade_value
 from agents.llm_utils import console, invoke_with_retry
 from agents.reference_data import commodities, port_by_id, ports
 from agents.route_optimization_agent import haversine_nm
 
-# ASSUMPTION: containers carried per affected vessel, by event severity. No source yet,
-# and a ship's size should not depend on severity; to be calibrated (BUILD_PLAN 7.1).
-CONTAINERS_PER_VESSEL = {"critical": 800, "high": 400, "medium": 200, "low": 100}
-# ASSUMPTION: share of containers exposed, by commodity supply-chain sensitivity. No source yet.
-SENSITIVITY_SHARE = {"critical": 0.9, "high": 0.7, "medium": 0.4, "low": 0.2}
+# Exposure (decided 1 Dec 2026): the cargo on the diverted ships is valued ONCE, from PortWatch trade volume x a
+# port-level value per tonne (agents/trade_value.py), and split across the matched commodities. It is information
+# for ranking only; it is not a cost and is not added to any total. (Replaces containers per vessel by severity and
+# value per container, which had no source and counted the same containers once per commodity.)
+# ASSUMPTION: relative weights of the commodities in the cargo, by supply-chain sensitivity (no source); they are
+# normalised over the matched commodities, so the shares sum to 1 and each tonne is counted once.
+SENSITIVITY_WEIGHT = {"critical": 0.9, "high": 0.7, "medium": 0.4, "low": 0.2}
 PRIORITY_BY_SENSITIVITY = {"critical": "P1", "high": "P2", "medium": "P3", "low": "P4"}
 INVENTORY_MAX_TOKENS = 700  # BUILD_PLAN section 2.
 REALLOCATION_PORTS_PER_COMMODITY = 2  # ASSUMPTION: show two candidate ports per commodity.
@@ -98,11 +101,16 @@ def reallocation_ports(commodity, disrupted_port_id, route_output=None, n=REALLO
     return chosen[:n]
 
 
-def calculate_exposure(commodity, severity, vessels_affected):
-    containers = vessels_affected * CONTAINERS_PER_VESSEL[severity]
-    share = SENSITIVITY_SHARE[commodity["supply_chain_sensitivity"]]
-    exposed = round(containers * share)
-    return exposed, exposed * commodity["avg_value_per_container_usd"]
+def split_exposure(matched, cargo_value_usd, cargo_tonnes):
+    """[(commodity, share, tonnes, value)]: the cargo split across the matched commodities, each tonne counted once."""
+    weights = [SENSITIVITY_WEIGHT[c["supply_chain_sensitivity"]] for c in matched]
+    total = sum(weights)
+    out = []
+    for c, w in zip(matched, weights):
+        share = w / total if total else 0.0
+        out.append((c, share, None if cargo_tonnes is None else round(cargo_tonnes * share),
+                    None if cargo_value_usd is None else cargo_value_usd * share))
+    return out
 
 
 SYSTEM_PROMPT = """You are the Inventory Agent in SupplyPulse.
@@ -120,15 +128,16 @@ def inventory_agent(state, route_agent_output=None):
     recommended = (route_agent_output or {}).get("recommended_port", {}).get("name")
 
     matched, unmatched = match_commodities(terms)
-    analysis, total = [], 0
-    for c in matched:
-        exposed, value = calculate_exposure(c, severity, vessels)
+    demand = state.get("demand") or {}
+    cargo = trade_value.cargo_value(state["nearest_port_name"], state.get("duration_hours"), demand.get("closure_share"))
+    analysis = []
+    for c, share, tonnes, value in split_exposure(matched, cargo["cargo_value_usd"], cargo.get("cargo_tonnes")):
         realloc = reallocation_ports(c, state.get("nearest_port_id"), route_agent_output)
-        total += value
         analysis.append({
             "commodity": c["name"],
             "sensitivity": c["supply_chain_sensitivity"],
-            "exposed_containers": exposed,
+            "cargo_share": round(share, 3),
+            "exposed_tonnes": tonnes,
             "exposure_value": value,
             "priority": PRIORITY_BY_SENSITIVITY[c["supply_chain_sensitivity"]],
             "typical_disruption_days": c.get("typical_disruption_impact_days"),  # from commodities.json
@@ -136,14 +145,16 @@ def inventory_agent(state, route_agent_output=None):
             "reallocation_ports": [r["port"] for r in realloc],
             "reallocation_basis": realloc,
         })
-    analysis.sort(key=lambda a: (a["priority"], -a["exposure_value"]))
+    total = cargo["cargo_value_usd"] if matched else 0
+    analysis.sort(key=lambda a: (a["priority"], -(a["exposure_value"] or 0)))
 
     t = Table(title="Commodity Exposure", box=box.ROUNDED, border_style="magenta")
-    for col in ["Commodity", "Sensitivity", "Containers", "Value (USD)", "Priority"]:
+    for col in ["Commodity", "Sensitivity", "Share of cargo", "Tonnes", "Value (USD)", "Priority"]:
         t.add_column(col)
     for a in analysis:
-        t.add_row(a["commodity"], a["sensitivity"], f"{a['exposed_containers']:,}",
-                  f"${a['exposure_value']:,.0f}", a["priority"])
+        t.add_row(a["commodity"], a["sensitivity"], f"{a['cargo_share']:.0%}",
+                  f"{a['exposed_tonnes']:,}" if a["exposed_tonnes"] is not None else "n/a",
+                  f"${a['exposure_value']:,.0f}" if a["exposure_value"] is not None else "n/a", a["priority"])
     console.print(t)
     if unmatched:
         console.print(f"  [yellow]No commodity record for: {', '.join(unmatched)} (not priced)[/yellow]")
@@ -151,14 +162,16 @@ def inventory_agent(state, route_agent_output=None):
     user_prompt = f"""Port disruption: {state['nearest_port_name']} (severity {severity.upper()})
 Vessels affected: {vessels}. Code-selected alternate port: {recommended or 'none'}
 Exposure by commodity (calculated by code):
-{json.dumps([{k: a[k] for k in ('commodity', 'sensitivity', 'exposed_containers', 'exposure_value', 'priority', 'typical_disruption_days', 'reallocation_ports')} for a in analysis], indent=2)}
-Total exposure: ${total:,.0f}
+{json.dumps([{k: (round(a[k]) if k == 'exposure_value' and a[k] is not None else a[k]) for k in ('commodity', 'sensitivity', 'exposed_tonnes', 'exposure_value', 'priority', 'typical_disruption_days', 'reallocation_ports')} for a in analysis], indent=2)}
+Total cargo on the diverted ships (each tonne counted once): {f"${total:,.0f}" if total is not None else "not available"}
+(The exposure is information for ranking; it is not a cost.)
 Terms with no commodity record (not priced): {', '.join(unmatched) or 'none'}
 
 Write:
 1. TOP PRIORITY: which commodity comes first and why, using the priority and exposure above (2 sentences).
 2. REALLOCATION: which listed reallocation ports could take the top 2 commodities (1-2 sentences).
-3. CAVEAT: one sentence noting that containers per vessel is an assumption.
+3. CAVEAT: one sentence: the cargo value comes from PortWatch trade volume and a value per tonne from
+   Verschuur et al. (2022), but its split across commodities uses assumed weights.
 Use only numbers given above. Do not calculate new numbers (no sums, differences or percentages)."""
     explanation = invoke_with_retry([SystemMessage(content=SYSTEM_PROMPT), HumanMessage(content=user_prompt)],
                                     INVENTORY_MAX_TOKENS, agent="inventory")
@@ -167,6 +180,8 @@ Use only numbers given above. Do not calculate new numbers (no sums, differences
     return {
         "inventory_analysis": analysis,
         "total_exposure_value_usd": total,
+        "exposure_note": "cargo of the diverted ships, valued once (PortWatch tonnes x value per tonne); information, not a cost",
+        "cargo": cargo,
         "unmatched_commodities": unmatched,
         "llm_reasoning": explanation,
         "agent": "inventory",
