@@ -23,46 +23,13 @@ sys.path.insert(0, PARENT_DIR)
 
 from agents import llm_utils  # noqa: E402
 from agents.reference_data import DATA_DIR, REFERENCE_DIR  # noqa: E402
+from agents.strict_json import strict_dumps, to_strict_json  # noqa: E402,F401  (shared with api/main.py)
 
 PORT = 5001
 DEV_SET = DATA_DIR / "training_set.parquet"  # development set (BUILD_PLAN section 2)
 EVENTS_SHOWN = 30
 LIVE_HOURS_BACK = 2  # ASSUMPTION: scan the last 2 hours (8 GDELT files) so a request stays short.
 RESULTS_DIR = os.path.join(PARENT_DIR, "experiments", "results")
-
-
-def to_strict_json(obj):
-    """Make obj valid strict JSON: NaN / Infinity / pandas NA / NaT become None (null).
-
-    Browsers reject NaN and Infinity (they are not JSON), e.g. the dataset's empty
-    decision_alternate_route values. numpy scalars become plain Python numbers.
-    """
-    if obj is None or isinstance(obj, (bool, str)):
-        return obj
-    if isinstance(obj, dict):
-        return {str(k): to_strict_json(v) for k, v in obj.items()}
-    if isinstance(obj, (list, tuple, set)):
-        return [to_strict_json(v) for v in obj]
-    if hasattr(obj, "item") and not isinstance(obj, (int, float)):  # numpy scalar
-        try:
-            obj = obj.item()
-        except (ValueError, TypeError):
-            pass
-    if isinstance(obj, float):
-        return obj if math.isfinite(obj) else None
-    if isinstance(obj, int):
-        return obj
-    try:
-        if pd.isna(obj):
-            return None
-    except (TypeError, ValueError):
-        pass
-    return str(obj)  # timestamps, paths, ...
-
-
-def strict_dumps(obj):
-    """json.dumps that can never emit NaN/Infinity (allow_nan=False raises instead)."""
-    return json.dumps(to_strict_json(obj), allow_nan=False)
 
 
 def load_dev_events(n=EVENTS_SHOWN):

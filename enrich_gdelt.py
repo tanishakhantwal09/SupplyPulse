@@ -45,82 +45,13 @@ GDELT_COLS = [
     "ActionGeo_FeatureID", "DATEADDED", "SOURCEURL"
 ]
 
-# ── Helper: Haversine distance (nautical miles) ───────────────────────────────
-def haversine_nm(lat1, lon1, lat2, lon2):
-    R = 3440.065  # Earth radius in nautical miles
-    phi1, phi2 = math.radians(lat1), math.radians(lat2)
-    dphi = math.radians(lat2 - lat1)
-    dlambda = math.radians(lon2 - lon1)
-    a = math.sin(dphi/2)**2 + math.cos(phi1)*math.cos(phi2)*math.sin(dlambda/2)**2
-    return 2 * R * math.asin(math.sqrt(a))
-
-# ── Helper: Find nearest port ─────────────────────────────────────────────────
-# ASSUMPTION: an event is linked to a port only within 800 nm; no source (BUILD_PLAN 5, irrelevant-news item).
-def find_nearest_port(lat, lon, max_nm=800):
-    nearest = None
-    min_dist = float('inf')
-    for port in ports:
-        try:
-            dist = haversine_nm(lat, lon, port['lat'], port['lon'])
-            if dist < min_dist:
-                min_dist = dist
-                nearest = port
-        except:
-            continue
-    if nearest and min_dist <= max_nm:
-        return nearest, round(min_dist, 1)
-    return None, None
-
-# ── Helper: Find affected routes ──────────────────────────────────────────────
-def find_affected_routes(port_id):
-    affected = []
-    for route in routes:
-        if port_id in route.get('key_ports', []):
-            affected.append(route['route_id'])
-    return affected
-
-# ── Helper: Find affected commodities ────────────────────────────────────────
-def find_affected_commodities(port_id, route_ids):
-    affected_commodities = set()
-    port = next((p for p in ports if p['port_id'] == port_id), None)
-    if port:
-        affected_commodities.update(port.get('commodities', []))
-    for route_id in route_ids:
-        route = next((r for r in routes if r['route_id'] == route_id), None)
-        if route:
-            affected_commodities.update(route.get('primary_commodities', []))
-    return list(affected_commodities)[:5]
-
-# ── Helper: Estimate freight impact ──────────────────────────────────────────
-# ASSUMPTION: freight-rate impact (%) by severity, set by hand; no source. Used as freight_impact_pct.
-FREIGHT_IMPACT = {
-    'critical': {'min': 35, 'max': 65, 'mean': 48},
-    'high':     {'min': 15, 'max': 35, 'mean': 24},
-    'medium':   {'min': 5,  'max': 15, 'mean': 9},
-    'low':      {'min': 1,  'max': 5,  'mean': 3},
-}
-
-def estimate_freight_impact(severity, num_mentions):
-    base = FREIGHT_IMPACT.get(severity, FREIGHT_IMPACT['medium'])
-    mention_multiplier = min(1.5, 1 + (num_mentions / 100))
-    impact = base['mean'] * mention_multiplier
-    return round(min(impact, base['max']), 2)
-
-# ── Helper: Estimate affected vessels ────────────────────────────────────────
-def estimate_vessels(port, severity):
-    # ASSUMPTION: vessels affected by port type and severity, set by hand; no source. Since 29 Nov 2026 the
-    # pipeline uses PortWatch demand instead (agents/demand.py); these counts remain only as the labelled
-    # FALLBACK for open-ocean bypass routes.
-    capacity_map = {
-        'mega_hub':     {'critical': 350, 'high': 180, 'medium': 80,  'low': 25},
-        'major_hub':    {'critical': 180, 'high': 90,  'medium': 40,  'low': 12},
-        'regional_hub': {'critical': 80,  'high': 40,  'medium': 18,  'low': 6},
-        'chokepoint':   {'critical': 500, 'high': 250, 'medium': 100, 'low': 30},
-        'alternate_route': {'critical': 50, 'high': 25, 'medium': 10, 'low': 3},
-    }
-    port_type = port.get('port_type', 'regional_hub')
-    vessels = capacity_map.get(port_type, capacity_map['regional_hub'])
-    return vessels.get(severity, 40)
+# ── Enrichment rules (moved to agents/enrichment_rules.py on 4 Dec 2026, unchanged) ──────────────────────
+# haversine_nm, find_nearest_port (800 nm), find_affected_routes, find_affected_commodities,
+# FREIGHT_IMPACT / estimate_freight_impact, estimate_vessels, assign_severity and DURATION_MAP now live there,
+# so the simulator and the live feed use exactly the same rules. ASSUMPTION labels are kept there.
+from agents.enrichment_rules import (DURATION_MAP, FREIGHT_IMPACT, assign_severity, estimate_freight_impact,  # noqa: E402,F401
+                                     estimate_vessels, find_affected_commodities, find_affected_routes,
+                                     find_nearest_port, haversine_nm)
 
 # ── Helper: Generate agent decision ──────────────────────────────────────────
 def generate_agent_decision(port, severity, affected_routes,
@@ -180,27 +111,6 @@ def generate_agent_decision(port, severity, affected_routes,
     }
 
 # ── Helper: Assign severity ───────────────────────────────────────────────────
-def assign_severity(goldstein, tone, mentions):
-    score = 0
-    if goldstein <= -7:    score += 3
-    elif goldstein <= -4:  score += 2
-    elif goldstein <= -1:  score += 1
-    if tone <= -8:         score += 2
-    elif tone <= -4:       score += 1
-    if mentions >= 50:     score += 2
-    elif mentions >= 15:   score += 1
-    if score >= 6:   return 'critical'
-    elif score >= 4: return 'high'
-    elif score >= 2: return 'medium'
-    else:            return 'low'
-
-# ── Helper: Estimate duration ─────────────────────────────────────────────────
-# ASSUMPTION: event duration (hours) by severity, set by hand; no source. Still used for every event
-# (agents/demand.py spreads the PortWatch demand over max(duration_days, 1)).
-DURATION_MAP = {
-    'critical': 144, 'high': 72, 'medium': 36, 'low': 12
-}
-
 # ── Main enrichment function ──────────────────────────────────────────────────
 def enrich_chunk(chunk):
     results = []

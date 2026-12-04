@@ -42,6 +42,38 @@ class SupplyPulseState(TypedDict):
     start_time: float
     agents_activated: list
     timings: dict
+    progress: Optional[object]   # Stage 4: optional callback(message) when each step finishes; display only
+
+
+def _summary(name, state):
+    """Small summary of a finished step for the progress stream (the full result is in the final decision)."""
+    if name == "supervisor":
+        return {"text": state.get("supervisor_assessment")}
+    if name == "route_optimization":
+        r = state.get("route_output") or {}
+        return {"recommended_port": (r.get("recommended_port") or {}).get("name"),
+                "ports_receiving_ships": sum(1 for a in r.get("alternate_ports_analyzed", [])
+                                             if a.get("vessels_diverted_here", 0) > 0),
+                "ships_held_at_anchorage": r.get("excess_ships"), "text": r.get("llm_reasoning")}
+    if name == "inventory":
+        r = state.get("inventory_output") or {}
+        top = (r.get("inventory_analysis") or [{}])[0]
+        return {"top_priority_commodity": top.get("commodity"), "text": r.get("llm_reasoning")}
+    if name == "financial_auditor":
+        fin = (state.get("financial_output") or {}).get("financial_breakdown") or {}
+        return {"costs_excluding_delay_usd": fin.get("costs_excluding_delay"),
+                "text": (state.get("financial_output") or {}).get("llm_reasoning")}
+    return {}
+
+
+def _report(state, message):
+    callback = state.get("progress")
+    if callback is None:
+        return
+    try:
+        callback(message)
+    except Exception:  # noqa: BLE001 - a display callback must never break a run
+        pass
 
 
 def _timed(name, fn):
@@ -49,6 +81,9 @@ def _timed(name, fn):
         t0 = time.time()
         out = fn(state)
         state["timings"][name] = round(time.time() - t0, 3)
+        if name != "final_decision":
+            _report(state, {"type": "agent", "agent": name, "seconds": state["timings"][name],
+                            "summary": _summary(name, state)})
         return out
     return node
 
@@ -61,6 +96,8 @@ def gate_node(state):
         g["policy_override"] = True
         g["reason"] = outcome_reason(g)
     state["gate"] = g
+    _report(state, {"type": "gate", "action": g["action"], "score": g["score"], "enforced": g["enforced"],
+                    "label": g["label"], "reason": g["reason"]})
     console.print(f"  Signal gate: {g['action']} (score {g['score']}), "
                   f"{'enforced' if g['enforced'] else 'not enforced'}: {g['label']}")
     return state
@@ -329,11 +366,12 @@ def build_graph():
     return g.compile()
 
 
-def run_supplypulse(event, enforce_gate=None):
+def run_supplypulse(event, enforce_gate=None, progress=None):
     """Run the pipeline on one event and return the final result dict.
 
     enforce_gate=None follows the gate policy (enforced for live GDELT events only;
     manual scenarios always run). True/False overrides it (experiments only).
+    progress: optional callback, called with one message as each agent finishes (Stage 4 stream).
     Errors (unknown port, no alternates, LLM failure) are raised, never hidden.
     """
     llm_utils.reset_usage()
@@ -343,7 +381,7 @@ def run_supplypulse(event, enforce_gate=None):
     state = SupplyPulseState(event=event, enforce_gate=enforce_gate, gate=None,
                              supervisor_assessment=None, route_output=None, inventory_output=None,
                              financial_output=None, final_decision=None, start_time=time.time(),
-                             agents_activated=[], timings={})
+                             agents_activated=[], timings={}, progress=progress)
     return build_graph().invoke(state)["final_decision"]
 
 

@@ -1,0 +1,113 @@
+"""The dataset enrichment rules, in one place (moved out of enrich_gdelt.py on 4 Dec 2026, unchanged).
+
+enrich_gdelt.py runs the whole enrichment when it is imported, so its rules could not be reused. They now live here
+and enrich_gdelt.py imports them; the simulator (agents/simulation.py) and the live feed use the same rules, so a
+user-simulated event is built exactly like a dataset event. Every value keeps its ASSUMPTION label.
+"""
+import math
+
+from agents.reference_data import ports, routes
+
+EARTH_RADIUS_NM = 3440.065  # Earth radius in nautical miles (same value as agents/route_optimization_agent.py)
+
+# ASSUMPTION: an event is linked to a port only within 800 nm; no source (BUILD_PLAN 5, irrelevant-news item).
+MAX_EVENT_PORT_NM = 800
+
+# ASSUMPTION: freight-rate impact (%) by severity, set by hand; no source. Used as freight_impact_pct.
+FREIGHT_IMPACT = {
+    'critical': {'min': 35, 'max': 65, 'mean': 48},
+    'high':     {'min': 15, 'max': 35, 'mean': 24},
+    'medium':   {'min': 5,  'max': 15, 'mean': 9},
+    'low':      {'min': 1,  'max': 5,  'mean': 3},
+}
+
+# ASSUMPTION: event duration (hours) by severity, set by hand; no source. Still used for every event
+# (agents/demand.py spreads the PortWatch demand over max(duration_days, 1)).
+DURATION_MAP = {
+    'critical': 144, 'high': 72, 'medium': 36, 'low': 12
+}
+
+# ASSUMPTION: vessels affected by port type and severity, set by hand; no source. Since 29 Nov 2026 the
+# pipeline uses PortWatch demand instead (agents/demand.py); these counts remain only as the labelled
+# FALLBACK for open-ocean bypass routes.
+VESSELS_BY_PORT_TYPE = {
+    'mega_hub':     {'critical': 350, 'high': 180, 'medium': 80,  'low': 25},
+    'major_hub':    {'critical': 180, 'high': 90,  'medium': 40,  'low': 12},
+    'regional_hub': {'critical': 80,  'high': 40,  'medium': 18,  'low': 6},
+    'chokepoint':   {'critical': 500, 'high': 250, 'medium': 100, 'low': 30},
+    'alternate_route': {'critical': 50, 'high': 25, 'medium': 10, 'low': 3},
+}
+
+
+def haversine_nm(lat1, lon1, lat2, lon2):
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlambda = math.radians(lon2 - lon1)
+    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+    return 2 * EARTH_RADIUS_NM * math.asin(math.sqrt(a))
+
+
+def find_nearest_port(lat, lon, max_nm=MAX_EVENT_PORT_NM):
+    """(port, distance in nm) of the nearest of the 50 ports, or (None, None) if none is within max_nm."""
+    nearest = None
+    min_dist = float('inf')
+    for port in ports():
+        try:
+            dist = haversine_nm(lat, lon, port['lat'], port['lon'])
+            if dist < min_dist:
+                min_dist = dist
+                nearest = port
+        except (KeyError, TypeError, ValueError):
+            continue
+    if nearest and min_dist <= max_nm:
+        return nearest, round(min_dist, 1)
+    return None, None
+
+
+def find_affected_routes(port_id):
+    return [route['route_id'] for route in routes() if port_id in route.get('key_ports', [])]
+
+
+def find_affected_commodities(port_id, route_ids, ordered=False):
+    """Up to 5 commodity terms of the port and its routes.
+
+    The dataset (ordered=False) took the first 5 of a Python set, whose order changes between runs; that is kept
+    exactly for the dataset script. ordered=True sorts them first, so a user simulation is reproducible."""
+    affected = set()
+    port = next((p for p in ports() if p['port_id'] == port_id), None)
+    if port:
+        affected.update(port.get('commodities', []))
+    for route_id in route_ids:
+        route = next((r for r in routes() if r['route_id'] == route_id), None)
+        if route:
+            affected.update(route.get('primary_commodities', []))
+    return (sorted(affected) if ordered else list(affected))[:5]
+
+
+def estimate_freight_impact(severity, num_mentions):
+    base = FREIGHT_IMPACT.get(severity, FREIGHT_IMPACT['medium'])
+    mention_multiplier = min(1.5, 1 + (num_mentions / 100))
+    impact = base['mean'] * mention_multiplier
+    return round(min(impact, base['max']), 2)
+
+
+def estimate_vessels(port, severity):
+    port_type = port.get('port_type', 'regional_hub')
+    vessels = VESSELS_BY_PORT_TYPE.get(port_type, VESSELS_BY_PORT_TYPE['regional_hub'])
+    return vessels.get(severity, 40)
+
+
+def assign_severity(goldstein, tone, mentions):
+    """ASSUMPTION: rule-based severity from the GDELT signal (BUILD_PLAN 5, irrelevant-news item)."""
+    score = 0
+    if goldstein <= -7:    score += 3
+    elif goldstein <= -4:  score += 2
+    elif goldstein <= -1:  score += 1
+    if tone <= -8:         score += 2
+    elif tone <= -4:       score += 1
+    if mentions >= 50:     score += 2
+    elif mentions >= 15:   score += 1
+    if score >= 6:   return 'critical'
+    elif score >= 4: return 'high'
+    elif score >= 2: return 'medium'
+    else:            return 'low'

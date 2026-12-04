@@ -22,6 +22,9 @@ matplotlib==3.11.2
 # API (FastAPI backend is built in Stage 4)
 fastapi==0.141.1
 uvicorn==0.54.0
+websockets==17.4          # WebSocket support for uvicorn (Stage 4 run stream)
+pydantic==2.14.4          # FastAPI request models
+httpx==0.29.0             # FastAPI TestClient (tests)
 
 # Tests
 pytest==9.2.0
