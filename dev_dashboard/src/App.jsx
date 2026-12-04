@@ -18,6 +18,7 @@ import Telemetry from './pages/Telemetry';
 import Explainability from './pages/Explainability';
 import Evaluation from './pages/Evaluation';
 import Reference from './pages/Reference';
+import Simulate from './pages/Simulate';
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -35,6 +36,7 @@ function AnimatedRoutes() {
         <Route path="/explainability" element={<Explainability />} />
         <Route path="/evaluation" element={<Evaluation />} />
         <Route path="/reference" element={<Reference />} />
+        <Route path="/simulate" element={<Simulate />} />
         <Route path="*" element={<Landing />} />
       </Routes>
     </AnimatePresence>
