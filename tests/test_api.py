@@ -115,3 +115,33 @@ def test_cors_only_for_the_dashboard_origins():
     assert ok.headers.get("access-control-allow-origin") == "http://localhost:5173"
     bad = client.options("/health", headers={"Origin": "https://example.org", "Access-Control-Request-Method": "GET"})
     assert "access-control-allow-origin" not in bad.headers
+
+
+def test_replay_needs_no_pipeline_groq_or_portwatch(monkeypatch, tmp_path):
+    import json
+    saved = {"name": "demo", "label": "Demo", "recorded_utc": "2026-12-04T10:00:00+00:00", "git_commit": "abcdef1234",
+             "status": "completed", "event": {"nearest_port_name": "Port of Shanghai", "severity": "critical",
+                                              "data_source": "USER_SIMULATION"},
+             "messages": [{"type": "gate", "action": "REJECTED", "score": 0.0, "enforced": False},
+                          {"type": "agent", "agent": "supervisor", "seconds": 0.01, "summary": {}}],
+             "result": {"status": "completed", "disrupted_port": "Port of Shanghai"}}
+    (tmp_path / "demo.json").write_text(json.dumps(saved))
+    monkeypatch.setattr(api, "REPLAY_DIR", tmp_path)
+
+    def no_pipeline(event, progress):
+        raise AssertionError("a replay must not run the pipeline")
+    monkeypatch.setattr(api, "_pipeline", no_pipeline)
+    assert [r["name"] for r in client.get("/replays").json()["replays"]] == ["demo"]
+    r = client.post("/replays/demo").json()
+    assert "Replay of a run recorded on 2026-12-04" in r["replay"]["label"]
+    run = _wait(r["run_id"])
+    assert run["status"] == "completed" and run["result"]["disrupted_port"] == "Port of Shanghai"
+    assert run["messages"][-1]["type"] == "final" and run["replay"]["recorded_utc"].startswith("2026-12-04")
+    assert client.post("/replays/nope").status_code == 404
+
+
+def test_replay_only_mode_switches_live_runs_off(monkeypatch):
+    monkeypatch.setenv("SUPPLYPULSE_REPLAY_ONLY", "1")
+    assert client.post("/simulate", json={"port_id": "P001", "severity": "low"}).status_code == 503
+    assert client.post("/runs", json={"event_id": "x"}).status_code == 503
+    assert client.get("/health").json()["replay_only"] is True

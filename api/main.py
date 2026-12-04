@@ -9,6 +9,8 @@ Endpoints
   GET  /results           the result files in experiments/results/ (config, LEGACY flag)
   GET  /results/{name}    one result file (per-case rows left out unless ?cases=true)
   GET  /reference         ports, routes and the drawn sea-lane paths of the bypass routes
+  GET  /replays           saved real runs (data/replays/), replayable without internet, Groq or PortWatch
+  POST /replays/{name}    replay one: same stream and run record, labelled as a replay with its recording date
   GET  /health
 
 Rules (BUILD_PLAN 4a): every number comes from the pipeline or a result file; a failed run is reported as failed,
@@ -19,6 +21,8 @@ CORS is open only to the dashboard's local origins.
 import asyncio
 import gzip
 import json
+import os
+import time
 import threading
 import traceback
 import uuid
@@ -35,6 +39,9 @@ from agents.reference_data import ROOT, ports, routes
 from agents.strict_json import to_strict_json
 
 RESULTS_DIR = ROOT / "experiments" / "results"
+REPLAY_DIR = ROOT / "data" / "replays"
+REPLAY_MAX_STEP_SECONDS = 5.0   # a replayed step waits its recorded time, capped (display only)
+REPLAY_ONLY_ENV = "SUPPLYPULSE_REPLAY_ONLY"   # demo.sh --replay: live runs are switched off
 # Result files written by the old code (docs/RETIRED.md): listed, but flagged and never shown as results.
 LEGACY_RESULTS = {"brintrup_baseline.json", "formal_evaluation.json", "live_proof.json", "paper_comparison.json",
                   "parametric_evaluation.json"}
@@ -109,8 +116,18 @@ class DatasetRunRequest(BaseModel):
     event_id: str
 
 
+def _replay_only():
+    return os.environ.get(REPLAY_ONLY_ENV, "") == "1"
+
+
+def _require_live():
+    if _replay_only():
+        raise HTTPException(status_code=503, detail="replay-only mode: live runs are off; use GET /replays")
+
+
 @app.post("/simulate")
 def simulate(req: SimulateRequest):
+    _require_live()
     try:
         event = simulation.build_event(req.port_id, req.severity, req.closure_share)
     except simulation.SimulationError as e:
@@ -132,6 +149,7 @@ def load_dev_event(event_id):
 
 @app.post("/runs")
 def run_dataset_event(req: DatasetRunRequest):
+    _require_live()
     try:
         event = load_dev_event(req.event_id)
     except FileNotFoundError as e:
@@ -241,6 +259,52 @@ def reference():
     })
 
 
+# ── Cached replay mode ───────────────────────────────────────────────────────────────────────────────────────
+def _replays():
+    out = {}
+    for path in sorted(REPLAY_DIR.glob("*.json")):
+        with open(path, encoding="utf-8") as f:
+            out[path.stem] = json.load(f)
+    return out
+
+
+def _execute_replay(run, saved):
+    """Send the saved messages again with their recorded timing. No pipeline, Groq or PortWatch call."""
+    run["status"] = "running"
+    for msg in saved["messages"]:
+        if msg.get("type") == "final":
+            continue
+        time.sleep(min(float(msg.get("seconds") or 0), REPLAY_MAX_STEP_SECONDS))
+        run["messages"].append(msg)
+    run["result"] = saved["result"]
+    run["status"] = saved.get("status", "completed")
+    run["finished_utc"] = _now()
+    run["messages"].append({"type": "final", "status": run["status"], "run_id": run["id"], "error": None,
+                            "replay": run["replay"]})
+
+
+@app.get("/replays")
+def list_replays():
+    return strict({"replays": [{"name": n, "label": r["label"], "recorded_utc": r["recorded_utc"],
+                                "git_commit": r["git_commit"], "llm_usage": r.get("llm_usage")}
+                               for n, r in _replays().items()]})
+
+
+@app.post("/replays/{name}")
+def start_replay(name: str):
+    saved = _replays().get(name)
+    if saved is None:
+        raise HTTPException(status_code=404, detail=f"no replay {name!r}")
+    replay = {"name": name, "recorded_utc": saved["recorded_utc"], "git_commit": saved["git_commit"],
+              "label": f"Replay of a run recorded on {saved['recorded_utc'][:10]} (commit {saved['git_commit'][:7]}); "
+                       "no live Groq, PortWatch or internet call"}
+    run = _new_run("replay", saved["event"], replay=replay)
+    EXECUTOR.submit(_execute_replay, run, saved)
+    return strict({"run_id": run["id"], "status": run["status"], "stream": f"/runs/{run['id']}/stream",
+                   "run": f"/runs/{run['id']}", "event": run["event"], "gate_applicable": run["gate_applicable"],
+                   "replay": replay}, status_code=202)
+
+
 @app.get("/health")
 def health():
-    return {"status": "ok", "time_utc": _now(), "runs_in_memory": len(RUNS)}
+    return {"status": "ok", "time_utc": _now(), "runs_in_memory": len(RUNS), "replay_only": _replay_only()}
