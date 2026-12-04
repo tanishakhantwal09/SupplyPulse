@@ -255,7 +255,8 @@ def test_supervisor_prompt_wording_rules():
     prompt = build_user_prompt(demand.apply_to_event(SHANGHAI_CRITICAL))
     assert "nearest" not in prompt.lower()                        # nothing invites "divert to the nearest port"
     assert "nearest" in SYSTEM_PROMPT and "freight-rate increase" in SYSTEM_PROMPT
-    assert "Freight-rate increase estimate: 48.0%" in prompt
+    assert "Freight-rate increase estimate (event information only, not costed): 48.0%" in prompt
+    assert "does NOT cost the\n   freight-rate change" in SYSTEM_PROMPT       # it was dropped from the cost model
     assert "mean daily PortWatch calls" in prompt
 
 

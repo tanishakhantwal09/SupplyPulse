@@ -25,7 +25,9 @@ The affected routes are routes that CALL AT the disrupted port; a route's name (
 Write exactly these 3 sections, at most 3 sentences each:
 1. SITUATION ASSESSMENT: what happened and why it matters for shipping.
 2. IMMEDIATE ACTIONS: the operational steps to start now.
-3. AGENT DELEGATION: what Route Optimization, Inventory and Financial Auditor will each calculate."""
+3. AGENT DELEGATION: what Route Optimization, Inventory and Financial Auditor will each calculate. The Financial
+   Auditor costs fuel, vessel time, EU ETS carbon and the trade delay of the diverted cargo; it does NOT cost the
+   freight-rate change (that figure is event information only)."""
 
 
 def _parse_list(value):
@@ -56,7 +58,7 @@ IMPACT INPUTS (rule-based estimates from the dataset enrichment)
 - Distance from event to port: {event.get('distance_to_port_nm', 'N/A')} nm
 - Affected routes (routes that call at this port): {', '.join(route_names or route_ids) or 'none'}
 - At-risk commodities: {', '.join(_parse_list(event.get('affected_commodities'))) or 'none'}
-- Freight-rate increase estimate: {event.get('freight_impact_pct', 'N/A')}% (a freight-rate increase, not a share of freight rates)
+- Freight-rate increase estimate (event information only, not costed): {event.get('freight_impact_pct', 'N/A')}% (a freight-rate increase, not a share of freight rates)
 - Ships diverted: {event.get('vessels_affected', 'N/A')}{_demand_note(event)}
 - Duration estimate: {event.get('duration_hours', 'N/A')} hours
 
