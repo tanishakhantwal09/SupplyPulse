@@ -5,6 +5,7 @@ import PageShell from '../components/layout/PageShell';
 import { CredCard } from '../components/ui/primitives';
 import { NA, fmtUsd } from '../lib/format';
 import { getJSON, postJSON, wsUrl } from '../lib/api';
+import { Markdown } from '../lib/miniMarkdown';
 
 // Every number on this page comes from the Stage 4 API (GET /reference, POST /simulate, WS stream, GET /runs/{id}).
 const OSM_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -158,6 +159,7 @@ function SidePanel({ result }) {
               <td>{a.travel_time_days}</td><td>{a.utilisation === null ? 'bypass' : `${Math.round(a.utilisation * 100)}%`}</td>
             </tr>))}</tbody>
         </table>
+        <p className="mt-2 text-[11px] text-neutral-500">Ships = placed now + held at anchorage (assigned when room frees up).</p>
         <Row k="Demand" v={`${result.demand?.vessels} ships (${result.demand?.source})`} />
         <Row k={`Held at anchorage (no port above ${Math.round((result.rho_max || 0) * 100)}%)`} v={result.excess_ships} />
         <Row k="At full capacity (evaluator)" v={`${ev.travel_time_days} d avg; ${Math.round((ev.queued_share || 0) * 100)}% of ships wait`} />
@@ -176,9 +178,9 @@ function SidePanel({ result }) {
       <div>
         <h3 className="text-sm font-bold text-white mb-2">Agent explanations (LLM text; every number from code)</h3>
         {[['Supervisor', texts.supervisor], ['Route Optimization', texts.route], ['Inventory', texts.inventory], ['Financial Auditor', texts.financial]].map(([k, t]) => (
-          <details key={k} className="mb-2 border border-white/10 px-3 py-2">
-            <summary className="text-xs text-neutral-300 cursor-pointer">{k}</summary>
-            <pre className="whitespace-pre-wrap text-[11px] text-neutral-400 mt-2">{t || NA}</pre>
+          <details key={k} open className="mb-2 border border-white/10 px-3 py-2">
+            <summary className="text-xs font-semibold text-neutral-200 cursor-pointer">{k}</summary>
+            <div className="mt-2">{t ? <Markdown text={t} /> : <span className="text-[11px] text-neutral-500">{NA}</span>}</div>
           </details>))}
       </div>
     </div>
