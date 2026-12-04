@@ -7,6 +7,7 @@ import { useSupplyPulse } from '../../context/SupplyPulseContext';
 const NAV_ITEMS = [
   { to: '/app', label: 'Overview', end: true },
   { to: '/simulate', label: 'Simulate' },
+  { to: '/results', label: 'Results' },
   { to: '/pipeline', label: 'Pipeline' },
   { to: '/events', label: 'Signals' },
   { to: '/evaluation', label: 'Evaluation' },
