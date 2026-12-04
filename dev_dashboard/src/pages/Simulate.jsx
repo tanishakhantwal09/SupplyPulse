@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { MapContainer, TileLayer, CircleMarker, Polyline, Tooltip } from 'react-leaflet';
+import { MapContainer, TileLayer, CircleMarker, Polyline, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import PageShell from '../components/layout/PageShell';
 import { CredCard } from '../components/ui/primitives';
@@ -75,24 +76,86 @@ function useRun() {
   return { run, stream, follow, setRun };
 }
 
-function PlanMap({ reference, result, tilesFailed, onTileError }) {
+
+// Fit the map to the plan (disrupted port, receiving ports, bypass path) after every run or replay.
+function FitToPlan({ points }) {
+  const map = useMap();
+  const key = JSON.stringify(points);
+  useEffect(() => {
+    if (points.length >= 2) map.fitBounds(L.latLngBounds(points), { padding: [60, 60], maxZoom: 6 });
+    else if (points.length === 1) map.setView(points[0], 5);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
+// Zoom only with Ctrl/Cmd + scroll; a plain scroll over the map scrolls the page (Leaflet's own wheel zoom is off).
+function CtrlWheelZoom() {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    let last = 0;
+    const onWheel = (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const now = Date.now();
+      if (now - last < 180) return;            // one zoom step per gesture burst (display only)
+      last = now;
+      map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() + (e.deltaY < 0 ? 1 : -1));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [map]);
+  return null;
+}
+
+// Ship-count labels stacked so they never overlap at the current zoom (recomputed on zoom / pan).
+function ShipLabels({ items }) {
+  const map = useMap();
+  const [, setTick] = useState(0);
+  useMapEvents({ zoomend: () => setTick((t) => t + 1), moveend: () => setTick((t) => t + 1) });
+  const LABEL_W = 78, LABEL_H = 18, GAP = 2;
+  const placed = [];
+  const withOffsets = items
+    .map((it) => ({ ...it, pt: map.latLngToContainerPoint([it.lat, it.lon]) }))
+    .sort((a, b) => a.pt.y - b.pt.y)
+    .map((it) => {
+      let dy = 0;
+      const box = (d) => ({ x: it.pt.x + 12, y: it.pt.y - LABEL_H / 2 + d });
+      const hit = (b) => placed.some((q) => b.x < q.x + LABEL_W && q.x < b.x + LABEL_W && b.y < q.y + LABEL_H + GAP && q.y < b.y + LABEL_H + GAP);
+      while (hit(box(dy)) && dy < 400) dy += LABEL_H + GAP;
+      placed.push(box(dy));
+      return { ...it, dy };
+    });
+  return withOffsets.map((it) => (
+    <CircleMarker key={`rx-${it.name}-${it.dy}`} center={[it.lat, it.lon]} radius={6} pathOptions={{ color: '#fbbf24', weight: 2, fillOpacity: 0.9 }}>
+      <Tooltip permanent direction="right" offset={[10, it.dy]} className="!text-[10px]">{it.text}</Tooltip>
+    </CircleMarker>));
+}
+
+function PlanMap({ reference, result, tilesFailed, onTileError, showRoutes }) {
   const byName = useMemo(() => Object.fromEntries((reference?.ports || []).map((p) => [p.name, p])), [reference]);
-  const byId = useMemo(() => Object.fromEntries((reference?.ports || []).map((p) => [p.port_id, p])), [reference]);
   const disrupted = result ? byName[result.disrupted_port] : null;
   const alloc = result?.ship_allocation || [];
   const maxShips = Math.max(1, ...alloc.map((a) => a.vessels + (a.vessels_waiting || 0)));
   const bypassFor = (to) => (reference?.bypass_paths || []).find((b) => b.from === disrupted?.port_id && b.to === to?.port_id);
+  const receiving = alloc.filter((a) => a.vessels + (a.vessels_waiting || 0) > 0 && byName[a.port]);
+  const labelItems = receiving.map((a) => ({ name: a.port, lat: byName[a.port].lat, lon: byName[a.port].lon,
+                                            text: `${a.vessels + (a.vessels_waiting || 0)} ships` }));
+  const planPoints = !disrupted ? [] : [[disrupted.lat, disrupted.lon],
+    ...receiving.map((a) => [byName[a.port].lat, byName[a.port].lon]),
+    ...receiving.flatMap((a) => (a.link_type === 'open_ocean_bypass' ? (bypassFor(byName[a.port])?.points || []) : []))];
 
   return (
     <div className={`relative h-[520px] w-full border border-[rgba(225,29,72,0.25)] ${tilesFailed ? 'bg-[#0d1b2a]' : ''}`}>
-      <MapContainer center={[15, 40]} zoom={2} minZoom={2} worldCopyJump className="h-full w-full"
+      <MapContainer center={[15, 40]} zoom={2} minZoom={2} worldCopyJump scrollWheelZoom={false} className="h-full w-full"
                     style={{ background: '#0d1b2a' }}>
+        <CtrlWheelZoom />
+        <FitToPlan points={planPoints} />
         {!tilesFailed && <TileLayer url={OSM_URL} attribution={OSM_ATTRIBUTION} eventHandlers={{ tileerror: onTileError }} />}
-        {(reference?.routes || []).map((r) => {
-          const pts = r.key_ports.map((id) => byId[id]).filter(Boolean).map((p) => [p.lat, p.lon]);
-          return <Polyline key={r.route_id} positions={pts} pathOptions={{ color: '#64748b', weight: 1, opacity: 0.45 }}>
-            <Tooltip sticky>{r.name}</Tooltip></Polyline>;
-        })}
+        {showRoutes && (reference?.route_paths || []).map((r) => r.segments.map((seg, i) => (
+          <Polyline key={`${r.route_id}-${i}`} positions={seg} pathOptions={{ color: '#64748b', weight: 1, opacity: 0.5 }}>
+            <Tooltip sticky>{`${r.name} (sea lanes: Verschuur et al. 2022 network)`}</Tooltip></Polyline>)))}
         {(reference?.ports || []).map((p) => (
           <CircleMarker key={p.port_id} center={[p.lat, p.lon]} radius={3}
                         pathOptions={{ color: p.port_type === 'alternate_route' ? '#38bdf8' : p.port_type === 'chokepoint' ? '#f59e0b' : '#cbd5e1', weight: 1, fillOpacity: 0.8 }}>
@@ -119,16 +182,12 @@ function PlanMap({ reference, result, tilesFailed, onTileError }) {
             <Tooltip sticky>{`${a.port}: ${a.vessels} ships placed + ${a.vessels_waiting || 0} held, then served here`}</Tooltip>
           </Polyline>;
         })}
-        {disrupted && alloc.filter((a) => a.vessels + (a.vessels_waiting || 0) > 0).map((a) => {
-          const to = byName[a.port];
-          return to ? <CircleMarker key={`rx-${a.port}`} center={[to.lat, to.lon]} radius={6} pathOptions={{ color: '#fbbf24', weight: 2, fillOpacity: 0.9 }}>
-            <Tooltip permanent direction="right" className="!text-[10px]">{`${a.vessels + (a.vessels_waiting || 0)} ships`}</Tooltip>
-          </CircleMarker> : null;
-        })}
+        {disrupted && <ShipLabels items={labelItems} />}
         {disrupted && <CircleMarker center={[disrupted.lat, disrupted.lon]} radius={10} pathOptions={{ color: '#E11D48', weight: 3, fillOpacity: 0.35 }}>
           <Tooltip permanent direction="left">{`${result.disrupted_port}${result.excess_ships ? ` · ${result.excess_ships} held at anchorage` : ''}`}</Tooltip>
         </CircleMarker>}
       </MapContainer>
+      <div className="pointer-events-none absolute top-2 right-2 z-[500] text-[10px] text-neutral-200 bg-black/60 px-2 py-1">Ctrl / ⌘ + scroll to zoom</div>
       {tilesFailed && <div className="absolute bottom-2 left-2 z-[500] text-[11px] text-amber-300 bg-black/70 px-2 py-1">
         Map tiles could not be loaded; ports and the plan are shown on a plain background.</div>}
     </div>
@@ -193,6 +252,7 @@ export default function Simulate() {
   const [form, setForm] = useState({ port_id: 'P001', severity: 'critical', closure_share: 1.0 });
   const [submitError, setSubmitError] = useState(null);
   const [tilesFailed, setTilesFailed] = useState(false);
+  const [showRoutes, setShowRoutes] = useState(false);
   const { run, stream, follow } = useRun();
 
   const [replays, setReplays] = useState([]);
@@ -264,7 +324,10 @@ export default function Simulate() {
               </div>)}
           </CredCard>
           {run?.replay && <div className="border border-amber-400/40 bg-amber-400/5 px-4 py-2 text-xs text-amber-200">{run.replay.label}</div>}
-          <PlanMap reference={reference} result={run?.result} tilesFailed={tilesFailed} onTileError={() => setTilesFailed(true)} />
+          <label className="flex items-center gap-2 text-xs text-neutral-400">
+            <input type="checkbox" checked={showRoutes} onChange={(e) => setShowRoutes(e.target.checked)} />
+            Show the 10 shipping routes (drawn on the Verschuur et al. 2022 sea-lane network)</label>
+          <PlanMap reference={reference} result={run?.result} tilesFailed={tilesFailed} onTileError={() => setTilesFailed(true)} showRoutes={showRoutes} />
           <CredCard className="p-5">
             <h3 className="text-sm font-bold text-white mb-3">Agent timeline {stream.startsWith('fallback') && <span className="text-amber-300 text-[11px] font-normal">(live stream unavailable: shown from GET /runs/{'{id}'})</span>}</h3>
             {!run && <p className="text-xs text-neutral-500">No run yet.</p>}

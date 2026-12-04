@@ -260,6 +260,7 @@ def reference():
         "ports": [{k: p.get(k) for k in keep} for p in ports()],
         "routes": [{k: r.get(k) for k in ("route_id", "name", "key_ports", "chokepoints")} for r in routes()],
         "bypass_paths": sea_paths.bypass_paths(),
+        "route_paths": sea_paths.route_paths(),
         "severities": list(simulation.SEVERITIES),
         "closure_share": {"min_exclusive": 0, "max": 1, "default": 1.0},
     })

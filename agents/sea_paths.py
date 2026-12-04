@@ -108,3 +108,23 @@ def bypass_paths():
                         "gap_to_marker_deg": round(math.hypot(end[0] - alt["lon"], end[1] - alt["lat"]), 2),
                         "source": SOURCE})
     return out
+
+
+@lru_cache(maxsize=None)
+def route_paths():
+    """[{route_id, name, segments: [[[lat, lon], ...], ...]}]: each route of routes.json drawn port to port, in the
+    order of its key_ports, along the same maritime network (display only; Chrome check, 4 Dec 2026)."""
+    from agents.reference_data import routes
+    nodes, _ = _network()
+    out = []
+    for r in routes():
+        stops = [port_by_id(pid) for pid in r.get("key_ports", [])]
+        stops = [p for p in stops if p]
+        segments = []
+        for a, b in zip(stops, stops[1:]):
+            line = _dijkstra(_nearest(a["lat"], a["lon"]), _nearest(b["lat"], b["lon"])) or []
+            segments.append([[round(a["lat"], 4), round(a["lon"], 4)]]
+                            + [[round(lat, 4), round(lon, 4)] for lon, lat in line]
+                            + [[round(b["lat"], 4), round(b["lon"], 4)]])
+        out.append({"route_id": r["route_id"], "name": r["name"], "segments": segments, "source": SOURCE})
+    return out

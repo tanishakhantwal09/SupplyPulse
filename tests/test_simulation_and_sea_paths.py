@@ -33,3 +33,10 @@ def test_bypass_paths_do_not_cross_the_closed_canal():
     panama = paths[("P049", "P050")]["points"]
     assert max(lat for lat, _ in panama) < 9.0         # Pacific end (the canal runs 8.9-9.4 N)
     assert paths[("P049", "P050")]["gap_to_marker_deg"] > 3   # network goes through the Strait of Magellan (labelled)
+
+
+def test_route_paths_follow_the_network_between_listed_ports():
+    paths = sea_paths.route_paths()
+    assert len(paths) == 10
+    for r in paths:
+        assert r["segments"] and all(len(seg) >= 2 for seg in r["segments"])
