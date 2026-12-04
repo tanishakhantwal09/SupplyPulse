@@ -1,0 +1,681 @@
+{
+ "name": "shanghai_critical",
+ "label": "Port of Shanghai, critical, full closure",
+ "recorded_utc": "2026-12-04T09:08:01+00:00",
+ "git_commit": "ca0a69754018fe834c79657a9e10eb026cbb906d",
+ "git_dirty": false,
+ "status": "completed",
+ "event": {
+  "event_id": "SIM-P001-critical-20261204T090758",
+  "event_date": "2026-12-04",
+  "data_source": "USER_SIMULATION",
+  "event_location": "Port of Shanghai (user simulation)",
+  "nearest_port_id": "P001",
+  "nearest_port_name": "Port of Shanghai",
+  "nearest_port_country": "China",
+  "port_type": "mega_hub",
+  "port_strategic_importance": "critical",
+  "distance_to_port_nm": 0.0,
+  "severity": "critical",
+  "affected_routes": [
+   "R001",
+   "R002",
+   "R003",
+   "R004",
+   "R005",
+   "R006",
+   "R010"
+  ],
+  "affected_commodities": [
+   "agricultural",
+   "all",
+   "automobiles",
+   "chemicals",
+   "consumer_goods"
+  ],
+  "freight_impact_pct": 48.0,
+  "vessels_affected": 350,
+  "duration_hours": 144,
+  "closure_share": 1.0,
+  "num_mentions": null,
+  "goldstein_scale": null,
+  "avg_tone": null,
+  "source_url": null
+ },
+ "messages": [
+  {
+   "type": "gate",
+   "action": "REJECTED",
+   "score": 0.0,
+   "enforced": false,
+   "label": "manual scenario \u2013 user-confirmed disruption",
+   "reason": "Missing news-signal values (mentions, Goldstein or tone). Gate not enforced (manual scenario \u2013 user-confirmed disruption): the agents ran anyway."
+  },
+  {
+   "type": "agent",
+   "agent": "supervisor",
+   "seconds": 0.995,
+   "summary": {
+    "text": "**SITUATION ASSESSMENT**  \nThe Port of Shanghai is disrupted, causing 592 affected ships to be diverted. This critical mega\u2011hub shutdown interrupts the Asia\u2011Europe Main Line (via Suez), Asia\u2011Europe via Cape of Good Hope, Transpacific Eastbound, Asia\u2011North America East Coast (via Panama), Intra\u2011Asia Regional Route, Asia\u2011Middle East\u2011India Route, and Transpacific Westbound. The disruption triggers a 48.0% freight\u2011rate increase, impacting agricultural, automotive, chemical, and consumer goods shipments.\n\n**IMMEDIATE ACTIONS**  \n1. Notify all vessels on the affected routes to divert to the next available port of call.  \n2. Update routing plans to reflect the 48.0% freight\u2011rate increase and the 144\u2011hour duration estimate.  \n3. Coordinate with port authorities and logistics partners to secure alternative berths and schedule cargo transfers.\n\n**AGENT DELEGATION**  \n- **Route Optimization** will calculate the new optimal paths and arrival times for each diverted ship.  \n- **Inventory** will assess stock levels and reorder points for the at\u2011risk commodities.  \n- **Financial Auditor** will compute fuel, vessel time, EU ETS carbon, and trade delay costs for the diverted cargo, excluding the freight\u2011rate change."
+   }
+  },
+  {
+   "type": "agent",
+   "agent": "route_optimization",
+   "seconds": 0.844,
+   "summary": {
+    "recommended_port": "Port of Ningbo-Zhoushan",
+    "ports_receiving_ships": 7,
+    "ships_held_at_anchorage": 133,
+    "text": "**WHY THIS ALLOCATION**  \nShips are routed to ports that can accept them while keeping each port at 95\u202f% of its capacity; the travel time to each port is the sum of sailing time and port time shown in the table. A total of 133 ships are held at anchorage so that no port exceeds the 95\u202f% utilisation ceiling.  \n\n**ROUTE ADJUSTMENT**  \nShips will be sent to Port of Ningbo\u2011Zhoushan (81.9\u202fnm), Port of Tokyo\u2011Yokohama (944.0\u202fnm), Port of Osaka\u2011Kobe (735.9\u202fnm), Port of Busan (449.3\u202fnm), Port of Ho\u202fChi\u202fMinh (1477.4\u202fnm), Port of Guangzhou (654.4\u202fnm), and Port of Shenzhen (655.1\u202fnm).  \n\n**RISK FACTORS**  \n- Port of Ningbo\u2011Zhoushan has the lowest travel time (1.333\u202fdays) and is rated \u201cLow\u201d risk.  \n- Port of Ho\u202fChi\u202fMinh has the longest travel time (4.922\u202fdays) and is rated \u201cHigh\u201d risk."
+   }
+  },
+  {
+   "type": "agent",
+   "agent": "inventory",
+   "seconds": 0.783,
+   "summary": {
+    "top_priority_commodity": "Agricultural Products and Food",
+    "text": "**TOP PRIORITY**  \nThe commodity with the highest priority is \u201cAgricultural Products and Food\u201d because it is marked **P1** and has the largest exposed tonnage and exposure value of 3,046,907\u202ft and 3,763,515,756\u202fUSD.  \n\n**REALLOCATION**  \nFor \u201cAgricultural Products and Food\u201d the alternate ports that can receive the diverted cargo are the Port of Ho\u202fChi\u202fMinh and the Port of Laem\u202fChabang.  \nFor \u201cChemicals and Pharmaceuticals\u201d the suitable reallocation ports are the Port of Ningbo\u2011Zhoushan and the Port of Tokyo\u2011Yokohama.  \n\n**CAVEAT**  \nThe cargo value comes from PortWatch trade volume and a value per tonne from Verschuur et\u202fal.\u202f(2022), but its split across commodities uses assumed weights."
+   }
+  },
+  {
+   "type": "agent",
+   "agent": "financial_auditor",
+   "seconds": 0.818,
+   "summary": {
+    "costs_excluding_delay_usd": 124700711.99193962,
+    "text": "**COST ASSESSMENT**  \nThe largest costed part of the split plan is the fuel for rerouting, amounting to $65,006,754.  \nThe trade\u2011delay cost depends on the daily time cost rate \\(r\\), which has no source yet, so there is no single total.\n\n**TRADE\u2011OFF**  \nIn the single\u2011port options, the rerouting cost is lower than the split plan rerouting cost ($7,994,960 vs. $65,006,754).  \nThe travel time is higher than the split plan at full capacity (12.008\u202fdays vs. 2.898\u202fdays), and the waiting rate is higher (78\u202f% vs. 1\u202f%).  \nThe CO\u2082 emissions are lower than the split plan (49,794\u202ft vs. 404,862\u202ft).\n\n**CAVEAT**  \nThe vessel day rate of $37,997 per day is for container ships, while the ships counted include all vessel types."
+   }
+  }
+ ],
+ "result": {
+  "status": "completed",
+  "event_id": "SIM-P001-critical-20261204T090758",
+  "data_source": "USER_SIMULATION",
+  "disrupted_port": "Port of Shanghai",
+  "event_date": "2026-12-04",
+  "analysis_date": "2026-12-04 09:08 UTC",
+  "severity": "CRITICAL",
+  "signal_gate": {
+   "score": 0.0,
+   "score_unrounded": 0.0,
+   "action": "REJECTED",
+   "factors": null,
+   "reason": "Missing news-signal values (mentions, Goldstein or tone). Gate not enforced (manual scenario \u2013 user-confirmed disruption): the agents ran anyway.",
+   "mode": "manual",
+   "enforced": false,
+   "label": "manual scenario \u2013 user-confirmed disruption",
+   "signal_reason": "Missing news-signal values (mentions, Goldstein or tone)"
+  },
+  "agents_activated": [
+   "supervisor",
+   "route_optimization",
+   "inventory",
+   "financial_auditor",
+   "supervisor_final"
+  ],
+  "agent_timings_seconds": {
+   "supervisor": 0.995,
+   "route_optimization": 0.844,
+   "inventory": 0.783,
+   "financial_auditor": 0.818
+  },
+  "llm_usage": {
+   "calls": 4,
+   "input_tokens": 3812,
+   "output_tokens": 971,
+   "reasoning_tokens": 33,
+   "wasted_output_tokens": 0,
+   "truncated_agents": [],
+   "per_agent": {
+    "supervisor": {
+     "calls": 1,
+     "input_tokens": 657,
+     "output_tokens": 290,
+     "reasoning_tokens": 12,
+     "wasted_output_tokens": 0,
+     "truncated": false,
+     "seconds": 0.887
+    },
+    "route_optimization": {
+     "calls": 1,
+     "input_tokens": 1310,
+     "output_tokens": 262,
+     "reasoning_tokens": 6,
+     "wasted_output_tokens": 0,
+     "truncated": false,
+     "seconds": 0.833
+    },
+    "inventory": {
+     "calls": 1,
+     "input_tokens": 599,
+     "output_tokens": 192,
+     "reasoning_tokens": 5,
+     "wasted_output_tokens": 0,
+     "truncated": false,
+     "seconds": 0.759
+    },
+    "financial_auditor": {
+     "calls": 1,
+     "input_tokens": 1246,
+     "output_tokens": 227,
+     "reasoning_tokens": 10,
+     "wasted_output_tokens": 0,
+     "truncated": false,
+     "seconds": 0.818
+    }
+   }
+  },
+  "llm_model": "openai/gpt-oss-20b",
+  "llm_enabled": true,
+  "timing_condition": {
+   "portwatch": "static",
+   "portwatch_sources": {
+    "static": 7
+   },
+   "llm_client": "new"
+  },
+  "demand": {
+   "vessels": 592,
+   "ships_per_day": 98.6767955801105,
+   "source": "portwatch_mean_calls",
+   "closure_share": 1.0,
+   "mean_daily_calls": 98.68,
+   "days_used": 362,
+   "zero_call_days": 3,
+   "note": "IMF PortWatch, Daily_Ports_Data, accessed 29 Nov 2026; zero-call days left out as missing data"
+  },
+  "dataset_vessels_affected": 350,
+  "decision": "REROUTE",
+  "decision_basis": "Severity rule: REROUTE if critical or high, else MONITOR (ASSUMPTION)",
+  "recommended_alternate_port": "Port of Ningbo-Zhoushan",
+  "alternate_port_country": "China",
+  "distance_nm": 81.9,
+  "travel_time_days": 1.333,
+  "allocation_method": "capped_user_equilibrium",
+  "equilibrium_time_days": 4.9221,
+  "rho_max": 0.95,
+  "excess_ships": 133,
+  "excess_demand_ships_per_day": 22.143,
+  "waiting_ships": 133,
+  "avg_wait_of_waiting_days": 3.8680675343683033,
+  "total_waiting_ship_days": 513.8959803460357,
+  "all_ships_avg_travel_time_days": 3.7007053736778546,
+  "evaluator_full_capacity": {
+   "basis": "fair evaluator at full capacity C_i (Newell queue, BPR v <= 1)",
+   "travel_time_days": 2.898,
+   "port_time_days": 1.149,
+   "waiting_ships": 7.4,
+   "avg_wait_of_waiting_days": 3.067,
+   "queued_share": 0.012,
+   "planned_overload_share": 0.0,
+   "max_offered_vc": 1.007,
+   "unplaceable_ships": 0.0
+  },
+  "candidate_radius_nm": 1500,
+  "plan_weighted_delay_days": 3.7,
+  "recommended_port_at_cap": true,
+  "ship_rounding_note": "vessels = whole ships over the event (vessels_exact rounded by largest remainder so the total is exact); vessels_per_day = equilibrium flow per day, not rounded to whole ships, so a port can show 0 vessels with a small flow per day",
+  "ship_allocation": [
+   {
+    "port": "Port of Ningbo-Zhoushan",
+    "vessels": 103,
+    "vessels_exact": 103.11,
+    "vessels_per_day": 17.19,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 0.211,
+    "port_time_days": 1.122,
+    "travel_time_days": 1.333,
+    "utilisation": 0.95,
+    "vessels_waiting": 30,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Tokyo-Yokohama",
+    "vessels": 88,
+    "vessels_exact": 87.94,
+    "vessels_per_day": 14.66,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 2.428,
+    "port_time_days": 1.122,
+    "travel_time_days": 3.55,
+    "utilisation": 0.95,
+    "vessels_waiting": 26,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Osaka-Kobe",
+    "vessels": 83,
+    "vessels_exact": 83.13,
+    "vessels_per_day": 13.86,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 1.893,
+    "port_time_days": 1.122,
+    "travel_time_days": 3.015,
+    "utilisation": 0.95,
+    "vessels_waiting": 24,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Busan",
+    "vessels": 56,
+    "vessels_exact": 56.3,
+    "vessels_per_day": 9.39,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 1.156,
+    "port_time_days": 1.122,
+    "travel_time_days": 2.278,
+    "utilisation": 0.95,
+    "vessels_waiting": 16,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Ho Chi Minh",
+    "vessels": 53,
+    "vessels_exact": 52.48,
+    "vessels_per_day": 8.75,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 3.8,
+    "port_time_days": 1.122,
+    "travel_time_days": 4.922,
+    "utilisation": 0.95,
+    "vessels_waiting": 15,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Guangzhou",
+    "vessels": 49,
+    "vessels_exact": 49.05,
+    "vessels_per_day": 8.18,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 1.683,
+    "port_time_days": 1.122,
+    "travel_time_days": 2.805,
+    "utilisation": 0.95,
+    "vessels_waiting": 14,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Shenzhen",
+    "vessels": 27,
+    "vessels_exact": 26.98,
+    "vessels_per_day": 4.5,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 1.685,
+    "port_time_days": 1.122,
+    "travel_time_days": 2.807,
+    "utilisation": 0.95,
+    "vessels_waiting": 8,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   }
+  ],
+  "rerouting_cost_usd": 65006754,
+  "cost_breakdown_usd": {
+   "rerouting_cost": 65006754,
+   "operational_cost": 59693957.99193962,
+   "carbon_penalty": 0.0
+  },
+  "costs_excluding_delay_usd": 124700711.99193962,
+  "delay_cost": {
+   "formula": "cargo value x extra delay days x r",
+   "cargo_value_usd": 10454210432.336805,
+   "cargo": {
+    "available": true,
+    "missing_ids": {},
+    "tonnes_per_day": 1410605,
+    "days_used": 362,
+    "zero_call_days": 3,
+    "usd_per_tonne": 1235.19,
+    "usd_per_tonne_source": "Verschuur, Koks & Hall (2022), Nature Communications 13; Mendeley Data doi:10.17632/vzzy3b9gg4.1 (CC BY 4.0), 2015 values, port throughput",
+    "verschuur_ids": [
+     "port1188"
+    ],
+    "closure_share": 1.0,
+    "event_days": 6.0,
+    "cargo_tonnes": 8463631,
+    "cargo_value_usd": 10454210432.336805,
+    "tonnes_source": "IMF PortWatch trade volume estimates (metric tons), accessed 4 Dec 2026"
+   },
+   "delay_days": 2.65,
+   "usd_per_unit_r": 27742846976.095425,
+   "r_source": "not yet sourced: Hummels & Schaur (2013), AER 103(7), PDF to be added",
+   "r_grid_note": "ASSUMPTION: sensitivity grid only, not a value for r",
+   "table": [
+    {
+     "r_per_day": 0.001,
+     "delay_cost_usd": 27742846.976095427,
+     "total_with_delay_usd": 152443558.96803504
+    },
+    {
+     "r_per_day": 0.0025,
+     "delay_cost_usd": 69357117.44023857,
+     "total_with_delay_usd": 194057829.4321782
+    },
+    {
+     "r_per_day": 0.005,
+     "delay_cost_usd": 138714234.88047713,
+     "total_with_delay_usd": 263414946.87241673
+    },
+    {
+     "r_per_day": 0.01,
+     "delay_cost_usd": 277428469.76095426,
+     "total_with_delay_usd": 402129181.75289387
+    },
+    {
+     "r_per_day": 0.02,
+     "delay_cost_usd": 554856939.5219085,
+     "total_with_delay_usd": 679557651.5138482
+    }
+   ]
+  },
+  "cost_notes": {
+   "total": "No single total: the trade-delay cost depends on r, which has no source yet.",
+   "day_rate_usd": 37997,
+   "day_rate_source": "Sun R. et al. (2026), p. 11, Eqs. 5-6, at 18,875 TEU (Table 9)",
+   "day_rate_limitation": "container-ship rates; the PortWatch demand counts all vessel types",
+   "operational_cost_sensitivity": {
+    "Wen et al. (2024), Table 3, p. 14: charter of a 10,000-TEU ship (Clarkson 2018)": 54985672.334147416,
+    "Sun L. et al. (2024), p. 9: total fixed cost of a 19,150-TEU ship": 118156354.75003506
+   },
+   "fuel_cost_usd_per_nm": 164.9
+  },
+  "cost_per_port": [
+   {
+    "port": "Port of Ningbo-Zhoushan",
+    "country": "China",
+    "vessels": 133,
+    "vessels_placed": 103,
+    "vessels_waiting": 30,
+    "rerouting_cost_usd": 1796165,
+    "travel_time_days": 1.333,
+    "port_time_days": 1.122,
+    "co2_tonnes": 11186.8,
+    "ets_coverage_share": 0.0,
+    "carbon_cost_usd": 0.0
+   },
+   {
+    "port": "Port of Tokyo-Yokohama",
+    "country": "Japan",
+    "vessels": 114,
+    "vessels_placed": 88,
+    "vessels_waiting": 26,
+    "rerouting_cost_usd": 17745924,
+    "travel_time_days": 3.55,
+    "port_time_days": 1.122,
+    "co2_tonnes": 110521.63,
+    "ets_coverage_share": 0.0,
+    "carbon_cost_usd": 0.0
+   },
+   {
+    "port": "Port of Osaka-Kobe",
+    "country": "Japan",
+    "vessels": 107,
+    "vessels_placed": 83,
+    "vessels_waiting": 24,
+    "rerouting_cost_usd": 12984450,
+    "travel_time_days": 3.015,
+    "port_time_days": 1.122,
+    "co2_tonnes": 80867.32,
+    "ets_coverage_share": 0.0,
+    "carbon_cost_usd": 0.0
+   },
+   {
+    "port": "Port of Busan",
+    "country": "South Korea",
+    "vessels": 72,
+    "vessels_placed": 56,
+    "vessels_waiting": 16,
+    "rerouting_cost_usd": 5334480,
+    "travel_time_days": 2.278,
+    "port_time_days": 1.122,
+    "co2_tonnes": 33223.04,
+    "ets_coverage_share": 0.0,
+    "carbon_cost_usd": 0.0
+   },
+   {
+    "port": "Port of Ho Chi Minh",
+    "country": "Vietnam",
+    "vessels": 68,
+    "vessels_placed": 53,
+    "vessels_waiting": 15,
+    "rerouting_cost_usd": 16566432,
+    "travel_time_days": 4.922,
+    "port_time_days": 1.122,
+    "co2_tonnes": 103175.71,
+    "ets_coverage_share": 0.0,
+    "carbon_cost_usd": 0.0
+   },
+   {
+    "port": "Port of Guangzhou",
+    "country": "China",
+    "vessels": 63,
+    "vessels_placed": 49,
+    "vessels_waiting": 14,
+    "rerouting_cost_usd": 6798393,
+    "travel_time_days": 2.805,
+    "port_time_days": 1.122,
+    "co2_tonnes": 42340.33,
+    "ets_coverage_share": 0.0,
+    "carbon_cost_usd": 0.0
+   },
+   {
+    "port": "Port of Shenzhen",
+    "country": "China",
+    "vessels": 35,
+    "vessels_placed": 27,
+    "vessels_waiting": 8,
+    "rerouting_cost_usd": 3780910,
+    "travel_time_days": 2.807,
+    "port_time_days": 1.122,
+    "co2_tonnes": 23547.57,
+    "ets_coverage_share": 0.0,
+    "carbon_cost_usd": 0.0
+   }
+  ],
+  "carbon_details": {
+   "total_co2_tonnes": 404862.4,
+   "carbon_cost_usd": 0.0,
+   "ets_year": 2026,
+   "ets_year_assumed": false,
+   "per_port_coverage": {
+    "Port of Ningbo-Zhoushan": 0.0,
+    "Port of Tokyo-Yokohama": 0.0,
+    "Port of Osaka-Kobe": 0.0,
+    "Port of Busan": 0.0,
+    "Port of Ho Chi Minh": 0.0,
+    "Port of Guangzhou": 0.0,
+    "Port of Shenzhen": 0.0
+   },
+   "berth_emissions_modelled": false,
+   "regulation": "EU ETS, Directive (EU) 2023/959"
+  },
+  "single_port_options": [
+   {
+    "port": "Port of Ningbo-Zhoushan",
+    "country": "China",
+    "cost_usd": 7994960,
+    "exceeds_safe_capacity": true,
+    "safety_label": "what-if, exceeds safe capacity",
+    "delay_days": 12.008,
+    "delay_basis": "fair evaluator at full capacity C_i (Newell queue, BPR v <= 1)",
+    "queued_share": 0.78,
+    "waiting_ships": 461.9,
+    "avg_wait_of_waiting_days": 13.647,
+    "volume_ratio": 1.8552962962962964,
+    "sailing_time_days": 0.211,
+    "distance_nm": 81.9,
+    "carbon_usd": 0.0,
+    "co2_tonnes": 49793.89,
+    "risk": "Low",
+    "total_cost_usd": 7994960.0,
+    "tags": [
+     "Min Cost",
+     "Min Carbon",
+     "Min Time"
+    ],
+    "best_for": [
+     "Cost-priority operators",
+     "Lowest CO2",
+     "Time-priority (travel time, all ships to one port)"
+    ],
+    "kind": "single-port option",
+    "option": "Min Cost + Min Carbon + Min Time"
+   }
+  ],
+  "inventory_analysis": [
+   {
+    "commodity": "Agricultural Products and Food",
+    "sensitivity": "critical",
+    "cargo_share": 0.36,
+    "exposed_tonnes": 3046907,
+    "exposure_value": 3763515755.6412497,
+    "priority": "P1",
+    "typical_disruption_days": 7,
+    "reallocation_ports": [
+     "Port of Ho Chi Minh",
+     "Port of Laem Chabang"
+    ],
+    "reallocation_basis": [
+     {
+      "port": "Port of Ho Chi Minh",
+      "basis": "receives ships in the route plan",
+      "distance_nm": 1477.4
+     },
+     {
+      "port": "Port of Laem Chabang",
+      "basis": "nearest port that handles it",
+      "distance_nm": 1575.0
+     }
+    ]
+   },
+   {
+    "commodity": "Chemicals and Pharmaceuticals",
+    "sensitivity": "critical",
+    "cargo_share": 0.36,
+    "exposed_tonnes": 3046907,
+    "exposure_value": 3763515755.6412497,
+    "priority": "P1",
+    "typical_disruption_days": 14,
+    "reallocation_ports": [
+     "Port of Ningbo-Zhoushan",
+     "Port of Tokyo-Yokohama"
+    ],
+    "reallocation_basis": [
+     {
+      "port": "Port of Ningbo-Zhoushan",
+      "basis": "receives ships in the route plan",
+      "distance_nm": 81.9
+     },
+     {
+      "port": "Port of Tokyo-Yokohama",
+      "basis": "receives ships in the route plan",
+      "distance_nm": 944.0
+     }
+    ]
+   },
+   {
+    "commodity": "Automobiles and Auto Parts",
+    "sensitivity": "high",
+    "cargo_share": 0.28,
+    "exposed_tonnes": 2369817,
+    "exposure_value": 2927178921.054305,
+    "priority": "P2",
+    "typical_disruption_days": 30,
+    "reallocation_ports": [
+     "Port of Tokyo-Yokohama",
+     "Port of Osaka-Kobe"
+    ],
+    "reallocation_basis": [
+     {
+      "port": "Port of Tokyo-Yokohama",
+      "basis": "receives ships in the route plan",
+      "distance_nm": 944.0
+     },
+     {
+      "port": "Port of Osaka-Kobe",
+      "basis": "receives ships in the route plan",
+      "distance_nm": 735.9
+     }
+    ]
+   }
+  ],
+  "unmatched_commodities": [
+   "all",
+   "consumer_goods"
+  ],
+  "total_financial_impact_usd": null,
+  "financial_alert": true,
+  "alert_threshold_usd": 100000000,
+  "top_priority_commodity": "Agricultural Products and Food",
+  "inventory_exposure_usd": 10454210432.336805,
+  "total_response_time_seconds": 3.45,
+  "response_target_met": true,
+  "agent_assessments": {
+   "supervisor": "**SITUATION ASSESSMENT**  \nThe Port of Shanghai is disrupted, causing 592 affected ships to be diverted. This critical mega\u2011hub shutdown interrupts the Asia\u2011Europe Main Line (via Suez), Asia\u2011Europe via Cape of Good Hope, Transpacific Eastbound, Asia\u2011North America East Coast (via Panama), Intra\u2011Asia Regional Route, Asia\u2011Middle East\u2011India Route, and Transpacific Westbound. The disruption triggers a 48.0% freight\u2011rate increase, impacting agricultural, automotive, chemical, and consumer goods shipments.\n\n**IMMEDIATE ACTIONS**  \n1. Notify all vessels on the affected routes to divert to the next available port of call.  \n2. Update routing plans to reflect the 48.0% freight\u2011rate increase and the 144\u2011hour duration estimate.  \n3. Coordinate with port authorities and logistics partners to secure alternative berths and schedule cargo transfers.\n\n**AGENT DELEGATION**  \n- **Route Optimization** will calculate the new optimal paths and arrival times for each diverted ship.  \n- **Inventory** will assess stock levels and reorder points for the at\u2011risk commodities.  \n- **Financial Auditor** will compute fuel, vessel time, EU ETS carbon, and trade delay costs for the diverted cargo, excluding the freight\u2011rate change.",
+   "route": "**WHY THIS ALLOCATION**  \nShips are routed to ports that can accept them while keeping each port at 95\u202f% of its capacity; the travel time to each port is the sum of sailing time and port time shown in the table. A total of 133 ships are held at anchorage so that no port exceeds the 95\u202f% utilisation ceiling.  \n\n**ROUTE ADJUSTMENT**  \nShips will be sent to Port of Ningbo\u2011Zhoushan (81.9\u202fnm), Port of Tokyo\u2011Yokohama (944.0\u202fnm), Port of Osaka\u2011Kobe (735.9\u202fnm), Port of Busan (449.3\u202fnm), Port of Ho\u202fChi\u202fMinh (1477.4\u202fnm), Port of Guangzhou (654.4\u202fnm), and Port of Shenzhen (655.1\u202fnm).  \n\n**RISK FACTORS**  \n- Port of Ningbo\u2011Zhoushan has the lowest travel time (1.333\u202fdays) and is rated \u201cLow\u201d risk.  \n- Port of Ho\u202fChi\u202fMinh has the longest travel time (4.922\u202fdays) and is rated \u201cHigh\u201d risk.",
+   "inventory": "**TOP PRIORITY**  \nThe commodity with the highest priority is \u201cAgricultural Products and Food\u201d because it is marked **P1** and has the largest exposed tonnage and exposure value of 3,046,907\u202ft and 3,763,515,756\u202fUSD.  \n\n**REALLOCATION**  \nFor \u201cAgricultural Products and Food\u201d the alternate ports that can receive the diverted cargo are the Port of Ho\u202fChi\u202fMinh and the Port of Laem\u202fChabang.  \nFor \u201cChemicals and Pharmaceuticals\u201d the suitable reallocation ports are the Port of Ningbo\u2011Zhoushan and the Port of Tokyo\u2011Yokohama.  \n\n**CAVEAT**  \nThe cargo value comes from PortWatch trade volume and a value per tonne from Verschuur et\u202fal.\u202f(2022), but its split across commodities uses assumed weights.",
+   "financial": "**COST ASSESSMENT**  \nThe largest costed part of the split plan is the fuel for rerouting, amounting to $65,006,754.  \nThe trade\u2011delay cost depends on the daily time cost rate \\(r\\), which has no source yet, so there is no single total.\n\n**TRADE\u2011OFF**  \nIn the single\u2011port options, the rerouting cost is lower than the split plan rerouting cost ($7,994,960 vs. $65,006,754).  \nThe travel time is higher than the split plan at full capacity (12.008\u202fdays vs. 2.898\u202fdays), and the waiting rate is higher (78\u202f% vs. 1\u202f%).  \nThe CO\u2082 emissions are lower than the split plan (49,794\u202ft vs. 404,862\u202ft).\n\n**CAVEAT**  \nThe vessel day rate of $37,997 per day is for container ships, while the ships counted include all vessel types."
+  }
+ },
+ "llm_usage": {
+  "calls": 4,
+  "input_tokens": 3812,
+  "output_tokens": 971,
+  "reasoning_tokens": 33,
+  "wasted_output_tokens": 0,
+  "truncated_agents": [],
+  "per_agent": {
+   "supervisor": {
+    "calls": 1,
+    "input_tokens": 657,
+    "output_tokens": 290,
+    "reasoning_tokens": 12,
+    "wasted_output_tokens": 0,
+    "truncated": false,
+    "seconds": 0.887
+   },
+   "route_optimization": {
+    "calls": 1,
+    "input_tokens": 1310,
+    "output_tokens": 262,
+    "reasoning_tokens": 6,
+    "wasted_output_tokens": 0,
+    "truncated": false,
+    "seconds": 0.833
+   },
+   "inventory": {
+    "calls": 1,
+    "input_tokens": 599,
+    "output_tokens": 192,
+    "reasoning_tokens": 5,
+    "wasted_output_tokens": 0,
+    "truncated": false,
+    "seconds": 0.759
+   },
+   "financial_auditor": {
+    "calls": 1,
+    "input_tokens": 1246,
+    "output_tokens": 227,
+    "reasoning_tokens": 10,
+    "wasted_output_tokens": 0,
+    "truncated": false,
+    "seconds": 0.818
+   }
+  }
+ }
+}

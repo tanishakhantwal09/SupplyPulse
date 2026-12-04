@@ -1,0 +1,678 @@
+{
+ "name": "rotterdam_high",
+ "label": "Port of Rotterdam, high, full closure",
+ "recorded_utc": "2026-12-04T09:09:07+00:00",
+ "git_commit": "ca0a69754018fe834c79657a9e10eb026cbb906d",
+ "git_dirty": false,
+ "status": "completed",
+ "event": {
+  "event_id": "SIM-P021-high-20261204T090904",
+  "event_date": "2026-12-04",
+  "data_source": "USER_SIMULATION",
+  "event_location": "Port of Rotterdam (user simulation)",
+  "nearest_port_id": "P021",
+  "nearest_port_name": "Port of Rotterdam",
+  "nearest_port_country": "Netherlands",
+  "port_type": "mega_hub",
+  "port_strategic_importance": "critical",
+  "distance_to_port_nm": 0.0,
+  "severity": "high",
+  "affected_routes": [
+   "R001",
+   "R002",
+   "R007",
+   "R008"
+  ],
+  "affected_commodities": [
+   "agricultural",
+   "all",
+   "automobiles",
+   "chemicals",
+   "consumer_goods"
+  ],
+  "freight_impact_pct": 24.0,
+  "vessels_affected": 180,
+  "duration_hours": 72,
+  "closure_share": 1.0,
+  "num_mentions": null,
+  "goldstein_scale": null,
+  "avg_tone": null,
+  "source_url": null
+ },
+ "messages": [
+  {
+   "type": "gate",
+   "action": "REJECTED",
+   "score": 0.0,
+   "enforced": false,
+   "label": "manual scenario \u2013 user-confirmed disruption",
+   "reason": "Missing news-signal values (mentions, Goldstein or tone). Gate not enforced (manual scenario \u2013 user-confirmed disruption): the agents ran anyway."
+  },
+  {
+   "type": "agent",
+   "agent": "supervisor",
+   "seconds": 0.606,
+   "summary": {
+    "text": "**SITUATION ASSESSMENT**  \nThe Port of Rotterdam is disrupted, causing 246 affected ships to be diverted. This mega\u2011hub disruption impacts the Asia\u2011Europe Main Line (via Suez), Asia\u2011Europe via Cape of Good Hope, Europe\u2011North America North Atlantic Route, and Middle East\u2011Europe Red Sea Route, with an estimated 24.0% freight\u2011rate increase. The event will last approximately 72 hours, affecting agricultural, automotive, chemicals, consumer goods, and all other commodities.\n\n**IMMEDIATE ACTIONS**  \n1. Notify all vessels on the affected routes to divert to the next available port of call.  \n2. Coordinate with port authorities and logistics partners to secure alternative berths and loading/unloading schedules.  \n3. Update shipping schedules and inform customers of the expected delay and freight\u2011rate increase.\n\n**AGENT DELEGATION**  \n- **Route Optimization** will calculate the most efficient alternative routes and port calls for the diverted ships.  \n- **Inventory** will assess the impact on stock levels and reorder points for the at\u2011risk commodities.  \n- **Financial Auditor** will calculate fuel, vessel time, EU ETS carbon, and trade delay costs for the diverted cargo, excluding the freight\u2011rate change."
+   }
+  },
+  {
+   "type": "agent",
+   "agent": "route_optimization",
+   "seconds": 0.768,
+   "summary": {
+    "recommended_port": "Port of Antwerp-Bruges",
+    "ports_receiving_ships": 7,
+    "ships_held_at_anchorage": 144,
+    "text": "**WHY THIS ALLOCATION**  \nShips are routed to the ports that can accommodate them while keeping each port at 95\u202f% of its capacity; the travel time to each port is the sum of sailing time and port time shown above. A total of 144 ships are held at anchorage so that no port exceeds the 95\u202f% utilisation ceiling.  \n\n**ROUTE ADJUSTMENT**  \nThe receiving ports are Port of Antwerp\u2011Bruges (37.8\u202fnm), Port of Hamburg (223.2\u202fnm), Port of Barcelona (640.3\u202fnm), Port of Genoa (485.4\u202fnm), Port of Valencia (774.7\u202fnm), Port of Southampton (228.4\u202fnm), and Port of Felixstowe (115.8\u202fnm).  \n\n**RISK FACTORS**  \n- Port of Antwerp\u2011Bruges has the lowest travel time (1.219\u202fdays) and is rated \u201cLow\u201d risk.  \n- Port of Genoa has the highest travel time (2.371\u202fdays) and is rated \u201cHigh\u201d risk."
+   }
+  },
+  {
+   "type": "agent",
+   "agent": "inventory",
+   "seconds": 0.366,
+   "summary": {
+    "top_priority_commodity": "Agricultural Products and Food",
+    "text": "**TOP PRIORITY**  \nThe commodity with the highest priority is \u201cAgricultural Products and Food\u201d because it is marked **P1** and has the largest exposed tonnage of 1,016,646 tonnes, making it the most critical to address first.\n\n**REALLOCATION**  \nFor the top two commodities (Agricultural Products and Food and Chemicals and Pharmaceuticals), the listed reallocation ports that could receive them are **Port of Antwerp\u2011Bruges** and **Port of Barcelona** for the former, and **Port of Antwerp\u2011Bruges** and **Port of Hamburg** for the latter.\n\n**CAVEAT**  \nThe cargo value of $2,696,936,665 comes from PortWatch trade volume and a value per tonne from Verschuur et\u202fal. (2022), but its split across commodities uses assumed weights."
+   }
+  },
+  {
+   "type": "agent",
+   "agent": "financial_auditor",
+   "seconds": 0.808,
+   "summary": {
+    "costs_excluding_delay_usd": 43061860.62617988,
+    "text": "**COST ASSESSMENT**  \nThe largest costed part of the split plan is vessel time (26,807,840 USD). The trade\u2011delay cost depends on the daily rate\u202fr, which has no source yet, so there is no single total.\n\n**TRADE\u2011OFF**  \nThe single\u2011port option to Port of Antwerp\u2011Bruges has a rerouting cost lower than the split plan rerouting cost (1,533,318 USD vs. 11,265,747 USD). Its travel time is higher than the split plan at full capacity (7.055 days vs. 3.276 days), and 80\u202f% of ships wait compared with 48\u202f% for the split plan at full capacity; its CO\u2082 emissions are lower than the split plan (9,550\u202ft vs. 70,163\u202ft).\n\n**CAVEAT**  \nThe vessel day rate is for container ships, while the ships counted include all vessel types."
+   }
+  }
+ ],
+ "result": {
+  "status": "completed",
+  "event_id": "SIM-P021-high-20261204T090904",
+  "data_source": "USER_SIMULATION",
+  "disrupted_port": "Port of Rotterdam",
+  "event_date": "2026-12-04",
+  "analysis_date": "2026-12-04 09:09 UTC",
+  "severity": "HIGH",
+  "signal_gate": {
+   "score": 0.0,
+   "score_unrounded": 0.0,
+   "action": "REJECTED",
+   "factors": null,
+   "reason": "Missing news-signal values (mentions, Goldstein or tone). Gate not enforced (manual scenario \u2013 user-confirmed disruption): the agents ran anyway.",
+   "mode": "manual",
+   "enforced": false,
+   "label": "manual scenario \u2013 user-confirmed disruption",
+   "signal_reason": "Missing news-signal values (mentions, Goldstein or tone)"
+  },
+  "agents_activated": [
+   "supervisor",
+   "route_optimization",
+   "inventory",
+   "financial_auditor",
+   "supervisor_final"
+  ],
+  "agent_timings_seconds": {
+   "supervisor": 0.606,
+   "route_optimization": 0.768,
+   "inventory": 0.366,
+   "financial_auditor": 0.808
+  },
+  "llm_usage": {
+   "calls": 4,
+   "input_tokens": 3718,
+   "output_tokens": 924,
+   "reasoning_tokens": 35,
+   "wasted_output_tokens": 0,
+   "truncated_agents": [],
+   "per_agent": {
+    "supervisor": {
+     "calls": 1,
+     "input_tokens": 623,
+     "output_tokens": 276,
+     "reasoning_tokens": 12,
+     "wasted_output_tokens": 0,
+     "truncated": false,
+     "seconds": 0.606
+    },
+    "route_optimization": {
+     "calls": 1,
+     "input_tokens": 1289,
+     "output_tokens": 240,
+     "reasoning_tokens": 6,
+     "wasted_output_tokens": 0,
+     "truncated": false,
+     "seconds": 0.767
+    },
+    "inventory": {
+     "calls": 1,
+     "input_tokens": 578,
+     "output_tokens": 186,
+     "reasoning_tokens": 5,
+     "wasted_output_tokens": 0,
+     "truncated": false,
+     "seconds": 0.361
+    },
+    "financial_auditor": {
+     "calls": 1,
+     "input_tokens": 1228,
+     "output_tokens": 222,
+     "reasoning_tokens": 12,
+     "wasted_output_tokens": 0,
+     "truncated": false,
+     "seconds": 0.808
+    }
+   }
+  },
+  "llm_model": "openai/gpt-oss-20b",
+  "llm_enabled": true,
+  "timing_condition": {
+   "portwatch": "static",
+   "portwatch_sources": {
+    "static": 7
+   },
+   "llm_client": "reused"
+  },
+  "demand": {
+   "vessels": 246,
+   "ships_per_day": 82.04657534246576,
+   "source": "portwatch_mean_calls",
+   "closure_share": 1.0,
+   "mean_daily_calls": 82.05,
+   "days_used": 365,
+   "zero_call_days": 0,
+   "note": "IMF PortWatch, Daily_Ports_Data, accessed 29 Nov 2026; zero-call days left out as missing data"
+  },
+  "dataset_vessels_affected": 180,
+  "decision": "REROUTE",
+  "decision_basis": "Severity rule: REROUTE if critical or high, else MONITOR (ASSUMPTION)",
+  "recommended_alternate_port": "Port of Antwerp-Bruges",
+  "alternate_port_country": "Belgium",
+  "distance_nm": 37.8,
+  "travel_time_days": 1.219,
+  "allocation_method": "capped_user_equilibrium",
+  "equilibrium_time_days": 3.1147,
+  "rho_max": 0.95,
+  "excess_ships": 144,
+  "excess_demand_ships_per_day": 47.833,
+  "waiting_ships": 144,
+  "avg_wait_of_waiting_days": 3.6000122927249025,
+  "total_waiting_ship_days": 516.6030240103261,
+  "all_ships_avg_travel_time_days": 3.9416108983227813,
+  "evaluator_full_capacity": {
+   "basis": "fair evaluator at full capacity C_i (Newell queue, BPR v <= 1)",
+   "travel_time_days": 3.276,
+   "port_time_days": 1.15,
+   "waiting_ships": 118.6,
+   "avg_wait_of_waiting_days": 2.918,
+   "queued_share": 0.482,
+   "planned_overload_share": 0.0,
+   "max_offered_vc": 1.478,
+   "unplaceable_ships": 0.0
+  },
+  "candidate_radius_nm": 1500,
+  "plan_weighted_delay_days": 3.94,
+  "recommended_port_at_cap": true,
+  "ship_rounding_note": "vessels = whole ships over the event (vessels_exact rounded by largest remainder so the total is exact); vessels_per_day = equilibrium flow per day, not rounded to whole ships, so a port can show 0 vessels with a small flow per day",
+  "ship_allocation": [
+   {
+    "port": "Port of Antwerp-Bruges",
+    "vessels": 38,
+    "vessels_exact": 37.56,
+    "vessels_per_day": 12.58,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 0.097,
+    "port_time_days": 1.122,
+    "travel_time_days": 1.219,
+    "utilisation": 0.95,
+    "vessels_waiting": 53,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Hamburg",
+    "vessels": 15,
+    "vessels_exact": 15.52,
+    "vessels_per_day": 5.2,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 0.574,
+    "port_time_days": 1.122,
+    "travel_time_days": 1.696,
+    "utilisation": 0.95,
+    "vessels_waiting": 22,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Barcelona",
+    "vessels": 12,
+    "vessels_exact": 11.56,
+    "vessels_per_day": 3.87,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 1.647,
+    "port_time_days": 1.122,
+    "travel_time_days": 2.769,
+    "utilisation": 0.95,
+    "vessels_waiting": 16,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Genoa",
+    "vessels": 11,
+    "vessels_exact": 11.45,
+    "vessels_per_day": 3.83,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 1.248,
+    "port_time_days": 1.122,
+    "travel_time_days": 2.371,
+    "utilisation": 0.95,
+    "vessels_waiting": 16,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Valencia",
+    "vessels": 10,
+    "vessels_exact": 10.16,
+    "vessels_per_day": 3.4,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 1.993,
+    "port_time_days": 1.122,
+    "travel_time_days": 3.115,
+    "utilisation": 0.95,
+    "vessels_waiting": 14,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Southampton",
+    "vessels": 9,
+    "vessels_exact": 8.84,
+    "vessels_per_day": 2.96,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 0.587,
+    "port_time_days": 1.122,
+    "travel_time_days": 1.71,
+    "utilisation": 0.95,
+    "vessels_waiting": 13,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   },
+   {
+    "port": "Port of Felixstowe",
+    "vessels": 7,
+    "vessels_exact": 6.92,
+    "vessels_per_day": 2.32,
+    "at_cap": true,
+    "volume_ratio": 0.95,
+    "sailing_time_days": 0.298,
+    "port_time_days": 1.122,
+    "travel_time_days": 1.42,
+    "utilisation": 0.95,
+    "vessels_waiting": 10,
+    "candidate_basis": "cargo port within 1,500 nm",
+    "link_type": "port"
+   }
+  ],
+  "rerouting_cost_usd": 11265747,
+  "cost_breakdown_usd": {
+   "rerouting_cost": 11265747,
+   "operational_cost": 26807840.196179885,
+   "carbon_penalty": 4988273.43
+  },
+  "costs_excluding_delay_usd": 43061860.62617988,
+  "delay_cost": {
+   "formula": "cargo value x extra delay days x r",
+   "cargo_value_usd": 2696936664.7583246,
+   "cargo": {
+    "available": true,
+    "missing_ids": {},
+    "tonnes_per_day": 941339,
+    "days_used": 365,
+    "zero_call_days": 0,
+    "usd_per_tonne": 955.0,
+    "usd_per_tonne_source": "Verschuur, Koks & Hall (2022), Nature Communications 13; Mendeley Data doi:10.17632/vzzy3b9gg4.1 (CC BY 4.0), 2015 values, port throughput",
+    "verschuur_ids": [
+     "port1114"
+    ],
+    "closure_share": 1.0,
+    "event_days": 3.0,
+    "cargo_tonnes": 2824018,
+    "cargo_value_usd": 2696936664.7583246,
+    "tonnes_source": "IMF PortWatch trade volume estimates (metric tons), accessed 4 Dec 2026"
+   },
+   "delay_days": 2.87,
+   "usd_per_unit_r": 7734791052.343136,
+   "r_source": "not yet sourced: Hummels & Schaur (2013), AER 103(7), PDF to be added",
+   "r_grid_note": "ASSUMPTION: sensitivity grid only, not a value for r",
+   "table": [
+    {
+     "r_per_day": 0.001,
+     "delay_cost_usd": 7734791.052343136,
+     "total_with_delay_usd": 50796651.67852302
+    },
+    {
+     "r_per_day": 0.0025,
+     "delay_cost_usd": 19336977.63085784,
+     "total_with_delay_usd": 62398838.25703772
+    },
+    {
+     "r_per_day": 0.005,
+     "delay_cost_usd": 38673955.26171568,
+     "total_with_delay_usd": 81735815.88789555
+    },
+    {
+     "r_per_day": 0.01,
+     "delay_cost_usd": 77347910.52343136,
+     "total_with_delay_usd": 120409771.14961123
+    },
+    {
+     "r_per_day": 0.02,
+     "delay_cost_usd": 154695821.04686272,
+     "total_with_delay_usd": 197757681.6730426
+    }
+   ]
+  },
+  "cost_notes": {
+   "total": "No single total: the trade-delay cost depends on r, which has no source yet.",
+   "day_rate_usd": 37997,
+   "day_rate_source": "Sun R. et al. (2026), p. 11, Eqs. 5-6, at 18,875 TEU (Table 9)",
+   "day_rate_limitation": "container-ship rates; the PortWatch demand counts all vessel types",
+   "operational_cost_sensitivity": {
+    "Wen et al. (2024), Table 3, p. 14: charter of a 10,000-TEU ship (Clarkson 2018)": 24693405.607521817,
+    "Sun L. et al. (2024), p. 9: total fixed cost of a 19,150-TEU ship": 53062601.02119188
+   },
+   "fuel_cost_usd_per_nm": 164.9
+  },
+  "cost_per_port": [
+   {
+    "port": "Port of Antwerp-Bruges",
+    "country": "Belgium",
+    "vessels": 91,
+    "vessels_placed": 38,
+    "vessels_waiting": 53,
+    "rerouting_cost_usd": 567203,
+    "travel_time_days": 1.219,
+    "port_time_days": 1.122,
+    "co2_tonnes": 3532.67,
+    "ets_coverage_share": 1.0,
+    "carbon_cost_usd": 264704.72
+   },
+   {
+    "port": "Port of Hamburg",
+    "country": "Germany",
+    "vessels": 37,
+    "vessels_placed": 15,
+    "vessels_waiting": 22,
+    "rerouting_cost_usd": 1361822,
+    "travel_time_days": 1.696,
+    "port_time_days": 1.122,
+    "co2_tonnes": 8481.38,
+    "ets_coverage_share": 1.0,
+    "carbon_cost_usd": 635512.96
+   },
+   {
+    "port": "Port of Barcelona",
+    "country": "Spain",
+    "vessels": 28,
+    "vessels_placed": 12,
+    "vessels_waiting": 16,
+    "rerouting_cost_usd": 2956408,
+    "travel_time_days": 2.769,
+    "port_time_days": 1.122,
+    "co2_tonnes": 18412.47,
+    "ets_coverage_share": 1.0,
+    "carbon_cost_usd": 1379653.5
+   },
+   {
+    "port": "Port of Genoa",
+    "country": "Italy",
+    "vessels": 27,
+    "vessels_placed": 11,
+    "vessels_waiting": 16,
+    "rerouting_cost_usd": 2161161,
+    "travel_time_days": 2.371,
+    "port_time_days": 1.122,
+    "co2_tonnes": 13459.66,
+    "ets_coverage_share": 1.0,
+    "carbon_cost_usd": 1008537.45
+   },
+   {
+    "port": "Port of Valencia",
+    "country": "Spain",
+    "vessels": 24,
+    "vessels_placed": 10,
+    "vessels_waiting": 14,
+    "rerouting_cost_usd": 3065952,
+    "travel_time_days": 3.115,
+    "port_time_days": 1.122,
+    "co2_tonnes": 19094.81,
+    "ets_coverage_share": 1.0,
+    "carbon_cost_usd": 1430781.42
+   },
+   {
+    "port": "Port of Southampton",
+    "country": "UK",
+    "vessels": 22,
+    "vessels_placed": 9,
+    "vessels_waiting": 13,
+    "rerouting_cost_usd": 828586,
+    "travel_time_days": 1.71,
+    "port_time_days": 1.122,
+    "co2_tonnes": 5160.47,
+    "ets_coverage_share": 0.5,
+    "carbon_cost_usd": 193338.03
+   },
+   {
+    "port": "Port of Felixstowe",
+    "country": "UK",
+    "vessels": 17,
+    "vessels_placed": 7,
+    "vessels_waiting": 10,
+    "rerouting_cost_usd": 324615,
+    "travel_time_days": 1.42,
+    "port_time_days": 1.122,
+    "co2_tonnes": 2021.75,
+    "ets_coverage_share": 0.5,
+    "carbon_cost_usd": 75745.35
+   }
+  ],
+  "carbon_details": {
+   "total_co2_tonnes": 70163.21,
+   "carbon_cost_usd": 4988273.43,
+   "ets_year": 2026,
+   "ets_year_assumed": false,
+   "per_port_coverage": {
+    "Port of Antwerp-Bruges": 1.0,
+    "Port of Hamburg": 1.0,
+    "Port of Barcelona": 1.0,
+    "Port of Genoa": 1.0,
+    "Port of Valencia": 1.0,
+    "Port of Southampton": 0.5,
+    "Port of Felixstowe": 0.5
+   },
+   "berth_emissions_modelled": false,
+   "regulation": "EU ETS, Directive (EU) 2023/959"
+  },
+  "single_port_options": [
+   {
+    "port": "Port of Antwerp-Bruges",
+    "country": "Belgium",
+    "cost_usd": 1533318,
+    "exceeds_safe_capacity": true,
+    "safety_label": "what-if, exceeds safe capacity",
+    "delay_days": 7.055,
+    "delay_basis": "fair evaluator at full capacity C_i (Newell queue, BPR v <= 1)",
+    "queued_share": 0.795,
+    "waiting_ships": 195.5,
+    "avg_wait_of_waiting_days": 7.308,
+    "volume_ratio": 1.7667058823529413,
+    "sailing_time_days": 0.097,
+    "distance_nm": 37.8,
+    "carbon_usd": 715575.4,
+    "co2_tonnes": 9549.87,
+    "risk": "Low",
+    "total_cost_usd": 2248893.4,
+    "tags": [
+     "Min Cost",
+     "Min Carbon",
+     "Min Time"
+    ],
+    "best_for": [
+     "Cost-priority operators",
+     "Lowest CO2",
+     "Time-priority (travel time, all ships to one port)"
+    ],
+    "kind": "single-port option",
+    "option": "Min Cost + Min Carbon + Min Time"
+   }
+  ],
+  "inventory_analysis": [
+   {
+    "commodity": "Agricultural Products and Food",
+    "sensitivity": "critical",
+    "cargo_share": 0.36,
+    "exposed_tonnes": 1016646,
+    "exposure_value": 970897199.3129969,
+    "priority": "P1",
+    "typical_disruption_days": 7,
+    "reallocation_ports": [
+     "Port of Antwerp-Bruges",
+     "Port of Barcelona"
+    ],
+    "reallocation_basis": [
+     {
+      "port": "Port of Antwerp-Bruges",
+      "basis": "receives ships in the route plan",
+      "distance_nm": 37.8
+     },
+     {
+      "port": "Port of Barcelona",
+      "basis": "receives ships in the route plan",
+      "distance_nm": 640.3
+     }
+    ]
+   },
+   {
+    "commodity": "Chemicals and Pharmaceuticals",
+    "sensitivity": "critical",
+    "cargo_share": 0.36,
+    "exposed_tonnes": 1016646,
+    "exposure_value": 970897199.3129969,
+    "priority": "P1",
+    "typical_disruption_days": 14,
+    "reallocation_ports": [
+     "Port of Antwerp-Bruges",
+     "Port of Hamburg"
+    ],
+    "reallocation_basis": [
+     {
+      "port": "Port of Antwerp-Bruges",
+      "basis": "receives ships in the route plan",
+      "distance_nm": 37.8
+     },
+     {
+      "port": "Port of Hamburg",
+      "basis": "receives ships in the route plan",
+      "distance_nm": 223.2
+     }
+    ]
+   },
+   {
+    "commodity": "Automobiles and Auto Parts",
+    "sensitivity": "high",
+    "cargo_share": 0.28,
+    "exposed_tonnes": 790725,
+    "exposure_value": 755142266.1323308,
+    "priority": "P2",
+    "typical_disruption_days": 30,
+    "reallocation_ports": [
+     "Port of Hamburg",
+     "Port of Barcelona"
+    ],
+    "reallocation_basis": [
+     {
+      "port": "Port of Hamburg",
+      "basis": "receives ships in the route plan",
+      "distance_nm": 223.2
+     },
+     {
+      "port": "Port of Barcelona",
+      "basis": "receives ships in the route plan",
+      "distance_nm": 640.3
+     }
+    ]
+   }
+  ],
+  "unmatched_commodities": [
+   "all",
+   "consumer_goods"
+  ],
+  "total_financial_impact_usd": null,
+  "financial_alert": false,
+  "alert_threshold_usd": 50000000,
+  "top_priority_commodity": "Agricultural Products and Food",
+  "inventory_exposure_usd": 2696936664.7583246,
+  "total_response_time_seconds": 2.56,
+  "response_target_met": true,
+  "agent_assessments": {
+   "supervisor": "**SITUATION ASSESSMENT**  \nThe Port of Rotterdam is disrupted, causing 246 affected ships to be diverted. This mega\u2011hub disruption impacts the Asia\u2011Europe Main Line (via Suez), Asia\u2011Europe via Cape of Good Hope, Europe\u2011North America North Atlantic Route, and Middle East\u2011Europe Red Sea Route, with an estimated 24.0% freight\u2011rate increase. The event will last approximately 72 hours, affecting agricultural, automotive, chemicals, consumer goods, and all other commodities.\n\n**IMMEDIATE ACTIONS**  \n1. Notify all vessels on the affected routes to divert to the next available port of call.  \n2. Coordinate with port authorities and logistics partners to secure alternative berths and loading/unloading schedules.  \n3. Update shipping schedules and inform customers of the expected delay and freight\u2011rate increase.\n\n**AGENT DELEGATION**  \n- **Route Optimization** will calculate the most efficient alternative routes and port calls for the diverted ships.  \n- **Inventory** will assess the impact on stock levels and reorder points for the at\u2011risk commodities.  \n- **Financial Auditor** will calculate fuel, vessel time, EU ETS carbon, and trade delay costs for the diverted cargo, excluding the freight\u2011rate change.",
+   "route": "**WHY THIS ALLOCATION**  \nShips are routed to the ports that can accommodate them while keeping each port at 95\u202f% of its capacity; the travel time to each port is the sum of sailing time and port time shown above. A total of 144 ships are held at anchorage so that no port exceeds the 95\u202f% utilisation ceiling.  \n\n**ROUTE ADJUSTMENT**  \nThe receiving ports are Port of Antwerp\u2011Bruges (37.8\u202fnm), Port of Hamburg (223.2\u202fnm), Port of Barcelona (640.3\u202fnm), Port of Genoa (485.4\u202fnm), Port of Valencia (774.7\u202fnm), Port of Southampton (228.4\u202fnm), and Port of Felixstowe (115.8\u202fnm).  \n\n**RISK FACTORS**  \n- Port of Antwerp\u2011Bruges has the lowest travel time (1.219\u202fdays) and is rated \u201cLow\u201d risk.  \n- Port of Genoa has the highest travel time (2.371\u202fdays) and is rated \u201cHigh\u201d risk.",
+   "inventory": "**TOP PRIORITY**  \nThe commodity with the highest priority is \u201cAgricultural Products and Food\u201d because it is marked **P1** and has the largest exposed tonnage of 1,016,646 tonnes, making it the most critical to address first.\n\n**REALLOCATION**  \nFor the top two commodities (Agricultural Products and Food and Chemicals and Pharmaceuticals), the listed reallocation ports that could receive them are **Port of Antwerp\u2011Bruges** and **Port of Barcelona** for the former, and **Port of Antwerp\u2011Bruges** and **Port of Hamburg** for the latter.\n\n**CAVEAT**  \nThe cargo value of $2,696,936,665 comes from PortWatch trade volume and a value per tonne from Verschuur et\u202fal. (2022), but its split across commodities uses assumed weights.",
+   "financial": "**COST ASSESSMENT**  \nThe largest costed part of the split plan is vessel time (26,807,840 USD). The trade\u2011delay cost depends on the daily rate\u202fr, which has no source yet, so there is no single total.\n\n**TRADE\u2011OFF**  \nThe single\u2011port option to Port of Antwerp\u2011Bruges has a rerouting cost lower than the split plan rerouting cost (1,533,318 USD vs. 11,265,747 USD). Its travel time is higher than the split plan at full capacity (7.055 days vs. 3.276 days), and 80\u202f% of ships wait compared with 48\u202f% for the split plan at full capacity; its CO\u2082 emissions are lower than the split plan (9,550\u202ft vs. 70,163\u202ft).\n\n**CAVEAT**  \nThe vessel day rate is for container ships, while the ships counted include all vessel types."
+  }
+ },
+ "llm_usage": {
+  "calls": 4,
+  "input_tokens": 3718,
+  "output_tokens": 924,
+  "reasoning_tokens": 35,
+  "wasted_output_tokens": 0,
+  "truncated_agents": [],
+  "per_agent": {
+   "supervisor": {
+    "calls": 1,
+    "input_tokens": 623,
+    "output_tokens": 276,
+    "reasoning_tokens": 12,
+    "wasted_output_tokens": 0,
+    "truncated": false,
+    "seconds": 0.606
+   },
+   "route_optimization": {
+    "calls": 1,
+    "input_tokens": 1289,
+    "output_tokens": 240,
+    "reasoning_tokens": 6,
+    "wasted_output_tokens": 0,
+    "truncated": false,
+    "seconds": 0.767
+   },
+   "inventory": {
+    "calls": 1,
+    "input_tokens": 578,
+    "output_tokens": 186,
+    "reasoning_tokens": 5,
+    "wasted_output_tokens": 0,
+    "truncated": false,
+    "seconds": 0.361
+   },
+   "financial_auditor": {
+    "calls": 1,
+    "input_tokens": 1228,
+    "output_tokens": 222,
+    "reasoning_tokens": 12,
+    "wasted_output_tokens": 0,
+    "truncated": false,
+    "seconds": 0.808
+   }
+  }
+ }
+}
