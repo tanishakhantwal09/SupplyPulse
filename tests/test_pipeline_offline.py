@@ -50,7 +50,7 @@ def test_cost_parts_use_the_sourced_constants():
 def test_exposure_counts_each_tonne_once():
     r = run_supplypulse(SHANGHAI_CRITICAL)
     inv = r["inventory_analysis"]
-    assert sum(a["cargo_share"] for a in inv) == pytest.approx(1.0, abs=1e-3)
+    assert sum(a["cargo_share"] for a in inv) == pytest.approx(1.0, abs=2e-3)   # shares are rounded to 3 decimals
     assert sum(a["exposure_value"] for a in inv) == pytest.approx(r["inventory_exposure_usd"])
     assert r["inventory_exposure_usd"] == pytest.approx(r["delay_cost"]["cargo_value_usd"])     # the same cargo, once
 

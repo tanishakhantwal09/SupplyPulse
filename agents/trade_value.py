@@ -2,7 +2,7 @@
 
   tonnes per day   = mean daily PortWatch trade volume of the disrupted port (import + export, metric tons; canals:
                      transit volume), 21 Nov 2025 - 20 Nov 2026, zero-call days left out as missing data.
-                     Source: IMF PortWatch, Daily_Ports_Data / Daily_Chokepoints_Data, accessed 1 Dec 2026
+                     Source: IMF PortWatch, Daily_Ports_Data / Daily_Chokepoints_Data, accessed 4 Dec 2026
                      (method: Arslanalp, Koepke & Verschuur 2021, IMF WP 2021/225). Snapshot: TRADE_SNAPSHOT_FILE.
   value per tonne  = port throughput value / port throughput weight (2015, USD per tonne), summed over the port's
                      PortWatch ids, from Verschuur, Koks & Hall (2022), "Ports' criticality in international trade
@@ -23,7 +23,7 @@ from agents import port_capacity
 from agents.reference_data import ROOT, ports
 
 TRADE_SNAPSHOT_FILE = ROOT / "data" / "portwatch" / "daily_trade_2025-11-21_2026-11-20.json.gz"
-TRADE_SOURCE = "IMF PortWatch trade volume estimates (metric tons), accessed 1 Dec 2026"
+TRADE_SOURCE = "IMF PortWatch trade volume estimates (metric tons), accessed 4 Dec 2026"
 VERSCHUUR_DIR = ROOT / "data" / "verschuur2022"
 VERSCHUUR_SOURCE = ("Verschuur, Koks & Hall (2022), Nature Communications 13; Mendeley Data doi:10.17632/vzzy3b9gg4.1 "
                     "(CC BY 4.0), 2015 values")

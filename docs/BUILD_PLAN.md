@@ -91,7 +91,7 @@ Each gap is tied to a cited paper and a measurable before/after.
   average USD 808.5/t from p. 3 only as a labelled fallback). r has no source until Hummels & Schaur (2013, AER 103(7))
   is added, so the delay cost is a table over r and there is **no single total**. Inventory at risk and the freight %
   increase are dropped; commodity exposure (each tonne counted once) is information for ranking only. Ports with no
-  PortWatch trade rows (Colón) are missing data, labelled in the result.
+  PortWatch trade rows are missing data, labelled in the result (none in the snapshot of 4 Dec 2026; Colón's earlier "no rows" was a PortWatch server fault).
 - **Queued:** Arrhenius decay for perishables; geopolitical escalation tracking.
 
 ### Evaluation rules
