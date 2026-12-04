@@ -47,6 +47,8 @@ REPLAY_ONLY_ENV = "SUPPLYPULSE_REPLAY_ONLY"   # demo.sh --replay: live runs are 
 # Result files written by the old code (docs/RETIRED.md): listed, but flagged and never shown as results.
 LEGACY_RESULTS = {"brintrup_baseline.json", "formal_evaluation.json", "live_proof.json", "paper_comparison.json",
                   "parametric_evaluation.json"}
+# Results kept only as the record of the state before calibration (docs/EXPERIMENTS.md): never shown as current.
+HISTORICAL_PREFIX = "before_calibration/"
 # The dashboard's local origins only (Vite dev server 5173, Vite preview 4173).
 CORS_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173"]
 FINAL_STATUSES = {"completed", "gated", "failed"}
@@ -230,7 +232,9 @@ def list_results():
             cfg = {**(data.get("config") or {}), "_experiment": data.get("experiment")}
         except (OSError, ValueError, AttributeError):
             cfg = {}
-        out.append({"name": name, "legacy": name in LEGACY_RESULTS, "experiment": cfg.get("_experiment"),
+        status = ("legacy" if name in LEGACY_RESULTS else
+                  "historical (before calibration)" if name.startswith(HISTORICAL_PREFIX) else "current")
+        out.append({"name": name, "legacy": name in LEGACY_RESULTS, "status": status, "experiment": cfg.get("_experiment"),
                     "created_utc": cfg.get("created_utc"), "git_commit": cfg.get("git_commit"),
                     "git_dirty": cfg.get("git_dirty"), "dataset_split": cfg.get("dataset_split"),
                     "enforce_gate": cfg.get("enforce_gate")})

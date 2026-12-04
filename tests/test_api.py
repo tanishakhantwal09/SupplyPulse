@@ -99,6 +99,8 @@ def test_results_listing_and_file():
     assert listing["label"] == "development-set results"
     names = {f["name"]: f for f in listing["files"]}
     assert names["gap_ablation.json.gz"]["legacy"] is False and names["formal_evaluation.json"]["legacy"] is True
+    assert names["gap_ablation.json.gz"]["status"] == "current" and names["formal_evaluation.json"]["status"] == "legacy"
+    assert names["before_calibration/scenario_tables_stage0.json"]["status"] == "historical (before calibration)"
     data = client.get("/results/gap_ablation.json.gz").json()
     assert "summary_event_weighted" in data["results"] and "cases" not in data["results"]
     assert client.get("/results/../agents/carbon.py").status_code == 404     # only files in experiments/results

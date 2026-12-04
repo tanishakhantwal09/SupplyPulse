@@ -150,7 +150,7 @@ export default function Results() {
         <table className="w-full text-[11px] mono"><thead><tr className="text-neutral-500 text-left"><th className="py-2">File</th><th>Commit</th><th>git_dirty</th><th>Status</th></tr></thead>
           <tbody>{(listing?.files || []).map((r) => (
             <tr key={r.name} className="border-t border-white/5 text-neutral-400"><td className="py-1 pr-3">{r.name}</td><td>{r.git_commit?.slice(0, 7) ?? NA}</td>
-              <td>{r.git_dirty === null || r.git_dirty === undefined ? NA : String(r.git_dirty)}</td><td>{r.legacy ? 'LEGACY (not a result)' : 'current'}</td></tr>))}</tbody></table>
+              <td>{r.git_dirty === null || r.git_dirty === undefined ? NA : String(r.git_dirty)}</td><td>{r.status === 'legacy' ? 'LEGACY (not a result)' : r.status}</td></tr>))}</tbody></table>
       </CredCard>
     </PageShell>
   );
