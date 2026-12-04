@@ -8,7 +8,7 @@ const AGENT_ROWS = [
   ['supervisor', 'Supervisor Agent', 'Assessment & delegation'],
   ['route_optimization', 'Route Optimization Agent', 'Wardrop ship allocation'],
   ['inventory', 'Inventory Agent', 'Commodity exposure'],
-  ['financial_auditor', 'Financial Auditor Agent', 'Six-part cost incl. EU ETS'],
+  ['financial_auditor', 'Financial Auditor Agent', 'Fuel, vessel time, EU ETS; trade delay × r'],
   ['final_decision', 'Final Decision', 'Result assembly (no LLM)'],
 ];
 

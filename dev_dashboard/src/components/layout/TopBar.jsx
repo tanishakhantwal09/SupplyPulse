@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Play, Zap } from 'lucide-react';
 import { useSupplyPulse } from '../../context/SupplyPulseContext';
@@ -16,6 +16,9 @@ export default function TopBar() {
   } = useSupplyPulse();
 
   const navigate = useNavigate();
+  // The Stage 4 pages use the API's own runs, not the dataset event selected here (Chrome check, 4 Dec 2026).
+  const { pathname } = useLocation();
+  const showEventSelector = !['/simulate', '/results'].includes(pathname);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -55,10 +58,10 @@ export default function TopBar() {
             </span>
           </NavLink>
 
-          <span className="hidden md:inline text-neutral-800">|</span>
+          {showEventSelector && <span className="hidden md:inline text-neutral-800">|</span>}
 
           {/* Scenario Selector Dropdown */}
-          <div className="relative hidden md:block" ref={dropdownRef}>
+          {showEventSelector && <div className="relative hidden md:block" ref={dropdownRef}>
             <button
               onClick={() => setDropdownOpen(!dropdownOpen)}
               data-cursor-label="Scenarios"
@@ -110,7 +113,7 @@ export default function TopBar() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
+          </div>}
         </div>
 
         {/* Right: Action CTA */}

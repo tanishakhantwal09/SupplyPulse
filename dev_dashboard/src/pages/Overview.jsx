@@ -28,7 +28,7 @@ export default function Overview() {
       status: plan ? `Alternate: ${alternatePort}` : NA, detail: r?.agent_assessments?.route },
     { step: '03', name: 'Inventory Agent', role: 'Commodity exposure',
       status: plan ? r.top_priority_commodity : NA, detail: r?.agent_assessments?.inventory },
-    { step: '04', name: 'Financial Auditor', role: 'Six-part cost incl. EU ETS',
+    { step: '04', name: 'Financial Auditor', role: 'Fuel, vessel time, EU ETS; trade delay × r',
       status: plan ? (r.financial_alert ? 'Alert triggered' : 'Within threshold') : NA,
       detail: r?.agent_assessments?.financial },
   ];
@@ -38,7 +38,7 @@ export default function Overview() {
       eyebrow="operations overview"
       title="Disruption Resolution &"
       accent="Telemetry."
-      sub="Multi-agent assessment, ship allocation by Wardrop user equilibrium (BPR port congestion) and a six-part cost estimate. All figures come from the last pipeline run."
+      sub="Multi-agent assessment, ship allocation by Wardrop user equilibrium (BPR port congestion) and costs for fuel, vessel time and EU ETS carbon (the trade delay is cargo value × extra delay × r, shown over a range of r). All figures come from the last pipeline run."
       right={
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/events')} className="cred-btn-secondary text-xs">Change Event</button>
