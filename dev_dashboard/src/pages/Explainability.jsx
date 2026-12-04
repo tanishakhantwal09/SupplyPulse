@@ -66,11 +66,11 @@ export default function Explainability() {
         { label: 'Vessel Time', value: v(fmtUsd(cb.operational_cost)) },
         { label: 'EU ETS Carbon', value: v(fmtUsd(cb.carbon_penalty)) },
         { label: 'Without Trade Delay', value: v(fmtUsd(r?.costs_excluding_delay_usd)) },
-        { label: 'Trade Delay (r not sourced)', value: v(dc?.usd_per_unit_r != null ? `${fmtUsd(dc.cargo_value_usd)} cargo × ${dc.delay_days} d × r; ` + (dc.table || []).map(t => `r ${+(t.r_per_day * 100).toFixed(2)}%/day: ${fmtUsd(t.delay_cost_usd)}`).join(', ') : 'not available for this location'), wrap: true },
+        { label: 'Trade Delay (r not sourced)', value: v(dc?.usd_per_unit_r != null ? `${fmtUsd(dc.cargo_value_usd)} cargo × ${dc.delay_days} extra days × r; ` + (dc.table || []).map(t => `r ${+(t.r_per_day * 100).toFixed(2)}%/day: ${fmtUsd(t.delay_cost_usd)}`).join(', ') : 'not available for this location'), wrap: true },
         { label: 'Single-port options', value: v((r?.single_port_options || []).map(o => `${o.port}: ${o.option} (${o.safety_label}); travel time ${o.delay_days} d, ${pct(o.queued_share)} of ships wait`).join('; ') + (ev ? `. Split plan on the same evaluator: ${ev.travel_time_days} d, ${pct(ev.queued_share)} wait.` : '') || 'none'), wrap: true },
         { label: 'Alert', value: v(`${r?.financial_alert ? 'TRIGGERED' : 'not triggered'} (threshold ${fmtUsd(r?.alert_threshold_usd)})`) }
       ],
-      formula: 'C_fuel = ships × nm × 164.9 USD/nm;  C_time = ships × 37,997 USD/day × delay days;  C_carbon = EU ETS;  C_delay = cargo value × delay days × r (no single total)',
+      formula: 'C_fuel = ships × nm × 164.9 USD/nm;  C_time = ships × 37,997 USD/day × extra delay days;  C_carbon = EU ETS;  C_delay = cargo value × extra delay days × r (no single total);  extra delay = travel time − p_i·(1 + 0.15·u⁴) at the disrupted port',
       note: 'EU ETS coverage and phase-in follow Directive (EU) 2023/959. CO2 1,027 kg/nm and EUA EUR 69.38/t (Trading Economics, July 2024) as used by Vaca-Cabrero et al. (2024). Fuel: 1,027/3.114 t fuel per nm × USD 500/t (Sun L. et al. 2024; Sun R. et al. 2026). Vessel time: Sun R. et al. (2026) Eqs. 5–6 at 18,875 TEU (a container-ship rate; the ships counted include all types). r has no source yet (Hummels & Schaur 2013 to be added). Alert thresholds are assumptions and use the costs without trade delay.'
     }
   ];

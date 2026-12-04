@@ -31,7 +31,7 @@ def test_no_single_total_while_r_has_no_source():
     assert r["costs_excluding_delay_usd"] == pytest.approx(sum(r["cost_breakdown_usd"][k] for k in COMPONENTS))
     assert set(r["cost_breakdown_usd"]) == set(COMPONENTS)        # no inventory at risk, no freight increase
     dc = r["delay_cost"]
-    assert dc["formula"] == "cargo value x delay days x r" and "Hummels" in dc["r_source"]
+    assert dc["formula"] == "cargo value x extra delay days x r" and "Hummels" in dc["r_source"]
     assert [row["r_per_day"] for row in dc["table"]] == list(costs.TIME_COST_RATE_GRID)
     for row in dc["table"]:
         assert row["delay_cost_usd"] == pytest.approx(dc["cargo_value_usd"] * dc["delay_days"] * row["r_per_day"], rel=1e-2)
@@ -43,7 +43,8 @@ def test_cost_parts_use_the_sourced_constants():
     assert costs.fuel_cost_usd_per_nm() == pytest.approx(1027 / 3.114 * 0.5)                  # about 164.9 USD/nm
     assert costs.day_rate_usd() == pytest.approx((0.5977 + 1.093) * 18875 + 4835.7 + 1249.3)   # about 37,997 USD/day
     ships = r["demand"]["vessels"]
-    assert r["cost_breakdown_usd"]["operational_cost"] == pytest.approx(ships * costs.day_rate_usd() * r["plan_weighted_delay_days"], rel=1e-2)
+    extra = r["delay_cost"]["delay_days"]
+    assert r["cost_breakdown_usd"]["operational_cost"] == pytest.approx(ships * costs.day_rate_usd() * extra, rel=1e-2)
     assert len(r["cost_notes"]["operational_cost_sensitivity"]) == 2 and "container-ship" in r["cost_notes"]["day_rate_limitation"]
 
 
@@ -266,3 +267,16 @@ def test_route_prompt_says_filled_up_to_the_ceiling():
     prompt = build_user_prompt("Port of Shanghai", "critical", [], plan["alternates"], plan)
     assert "ports are filled up to 95% of capacity" in prompt
     assert "held at anchorage so that no port exceeds 95% of capacity" in prompt
+
+
+def test_extra_delay_subtracts_the_normal_port_time_at_the_disrupted_port():
+    """Option C (4 Dec 2026): extra delay = travel time - p_i (1 + 0.15 u^4) at the disrupted port's static utilisation."""
+    from agents import financial_auditor_agent as fa
+    from agents.reference_data import port_by_id
+    u = port_by_id("P001")["current_utilization"]
+    assert fa.normal_port_time_days("P001") == pytest.approx(1.0 * (1 + 0.15 * u ** 4))
+    assert fa.normal_port_time_days("P046") == 0.0                         # open-ocean bypass: no port time
+    r = run_supplypulse(SHANGHAI_CRITICAL)
+    expected = r["all_ships_avg_travel_time_days"] - fa.normal_port_time_days("P001")
+    assert r["delay_cost"]["delay_days"] == pytest.approx(expected, abs=0.01)
+    assert r["delay_cost"]["formula"] == "cargo value x extra delay days x r"

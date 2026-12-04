@@ -1,7 +1,7 @@
 """Financial Auditor Agent.
 
 Prices the capacity split per receiving port: fuel, vessel time and EU ETS carbon are costed with sources
-(agents/costs.py); the trade-delay cost is cargo value x delay days x r, reported over a grid of r (no single
+(agents/costs.py); the trade-delay cost is cargo value x extra delay days x r, reported over a grid of r (no single
 total) until r has a source (cost model of 1 Dec 2026).
 The LLM only explains the computed figures.
 """
@@ -12,11 +12,12 @@ from rich import box
 from rich.panel import Panel
 from rich.table import Table
 
-from agents import costs, trade_value
+from agents import costs, trade_value, wardrop
 from agents.carbon import calculate_carbon
 from agents.llm_utils import console, invoke_with_retry
 from agents.reference_data import port_by_id
-from agents.route_optimization_agent import RHO_MAX, link_times, ships_per_day
+from agents.route_optimization_agent import (CANAL_FREE_FLOW_DAYS, PORT_FREE_FLOW_DAYS, RHO_MAX, link_times,
+                                             ships_per_day)
 
 # A single-port option that pushes the port above the utilisation ceiling RHO_MAX is not a safe plan.
 SAFETY_LABEL_OVER = "what-if, exceeds safe capacity"
@@ -24,7 +25,7 @@ SAFETY_LABEL_OK = "what-if"
 
 # ── Cost model (decided 1 Dec 2026; sources in agents/costs.py and agents/trade_value.py) ──────────────────
 # Parts with a source: fuel (rerouting), vessel time (day rate x delay days), EU ETS carbon.
-# Trade delay = cargo value x delay days x r, with r not yet sourced: reported as a formula with a table over r,
+# Trade delay = cargo value x extra delay days x r, with r not yet sourced: reported as a formula with a table over r,
 # and NO single total. Dropped (no source): inventory at risk (exposure is kept as information) and freight % increase.
 ALERT_THRESHOLD_USD = {  # ASSUMPTION: alert thresholds by severity; chosen by hand, not tuned.
     "critical": 100_000_000, "high": 50_000_000, "medium": 10_000_000, "low": 1_000_000,
@@ -74,6 +75,19 @@ def price_split(state, alternates, year):
     return rows
 
 
+def normal_port_time_days(port_id):
+    """Port time a ship would have spent at the disrupted port anyway: p_i x (1 + 0.15 u^4) at its static utilisation.
+
+    Cargo ports use PORT_FREE_FLOW_DAYS, canals and straits CANAL_FREE_FLOW_DAYS (both ASSUMPTION, C10); open-ocean
+    bypass routes have no port time (0)."""
+    port = port_by_id(port_id)
+    if not port or port.get("port_type") == "alternate_route":
+        return 0.0
+    p_i = CANAL_FREE_FLOW_DAYS if port.get("port_type") == "chokepoint" else PORT_FREE_FLOW_DAYS
+    u = port.get("current_utilization", 0.0)
+    return p_i * (1 + wardrop.BPR_ALPHA * u ** wardrop.BPR_BETA)
+
+
 def calculate_financial_impact(state, route_output, inventory_output=None):
     """Costs of the split plan (cost model of 1 Dec 2026, see the constants above)."""
     vessels = int(state["vessels_affected"])
@@ -90,15 +104,20 @@ def calculate_financial_impact(state, route_output, inventory_output=None):
     all_ships = route_output.get("all_ships_avg_travel_time_days")
     if all_ships is not None and route_output.get("waiting_ships", 0) > 0:
         weighted_delay = all_ships
+    # Extra delay (decided 4 Dec 2026, option C): the plan's travel time minus the NORMAL port time the ship would have
+    # spent at the disrupted port anyway, p_i x (1 + 0.15 u^4) at that port's own static utilisation u (same BPR rule
+    # as at the receiving ports). LIMITATION (OPEN_ITEMS D2): the onward leg to the cargo's destination is not modelled.
+    normal = normal_port_time_days(state.get("nearest_port_id"))
+    extra_delay = max(weighted_delay - normal, 0.0)
     day_rate = costs.day_rate_usd()
-    operational = vessels * day_rate * weighted_delay                           # vessel time for the extra days
+    operational = vessels * day_rate * extra_delay                              # vessel time for the extra days
     carbon_cost = sum(r["carbon_cost_usd"] for r in per_port)
     total_co2 = sum(r["co2_tonnes"] for r in per_port)
     known = rerouting_cost + operational + carbon_cost
 
     demand = state.get("demand") or {}
     cargo = trade_value.cargo_value(state["nearest_port_name"], duration_hours, demand.get("closure_share"))
-    per_unit_r = cargo["cargo_value_usd"] * weighted_delay if cargo["available"] else None
+    per_unit_r = cargo["cargo_value_usd"] * extra_delay if cargo["available"] else None
     delay_table = ([{"r_per_day": r, "delay_cost_usd": per_unit_r * r, "total_with_delay_usd": known + per_unit_r * r}
                     for r in costs.TIME_COST_RATE_GRID] if per_unit_r is not None else [])
 
@@ -109,9 +128,9 @@ def calculate_financial_impact(state, route_output, inventory_output=None):
         "costs_excluding_delay": known,
         "cost_shares_excluding_delay_pct": shares,
         "delay_cost": {
-            "formula": "cargo value x delay days x r",
+            "formula": "cargo value x extra delay days x r",
             "cargo_value_usd": cargo["cargo_value_usd"], "cargo": cargo,
-            "delay_days": round(weighted_delay, 2),
+            "delay_days": round(extra_delay, 2),
             "usd_per_unit_r": per_unit_r,
             "r_source": costs.TIME_COST_RATE_SOURCE,
             "r_grid_note": "ASSUMPTION: sensitivity grid only, not a value for r",
@@ -122,11 +141,15 @@ def calculate_financial_impact(state, route_output, inventory_output=None):
         "day_rate_usd": round(day_rate),
         "day_rate_source": "Sun R. et al. (2026), p. 11, Eqs. 5-6, at 18,875 TEU (Table 9)",
         "day_rate_limitation": costs.DAY_RATE_LIMITATION,
-        "operational_cost_sensitivity": {name: vessels * rate * weighted_delay
+        "operational_cost_sensitivity": {name: vessels * rate * extra_delay
                                          for name, rate in costs.DAY_RATE_SENSITIVITY.items()},
         "fuel_cost_usd_per_nm": round(costs.fuel_cost_usd_per_nm(), 2),
         "delay_days": round(weighted_delay, 2),
         "delay_basis": "average travel time of all ships (sailing + port + any wait), the plan's own model",
+        "normal_port_time_days": round(normal, 3),
+        "extra_delay_days": round(extra_delay, 2),
+        "extra_delay_basis": ("travel time minus the normal port time at the disrupted port, p_i x (1 + 0.15 u^4) at its "
+                              "static utilisation; onward leg to the destination not modelled (D2)"),
         "vessels_affected": vessels,
         "duration_hours": duration_hours,
         "per_port": per_port,
@@ -221,7 +244,7 @@ def build_user_prompt(state, fin, alert, threshold, pareto):
         c = dc["cargo"]
         delay_lines = (f"- Cargo on the diverted ships: {c['cargo_tonnes']:,} t worth ${dc['cargo_value_usd']:,.0f} "
                        f"(PortWatch trade volume x {c['usd_per_tonne']:,} USD per tonne)\n"
-                       f"- Trade-delay cost = cargo value x {dc['delay_days']} days x r, where r is the daily time cost "
+                       f"- Trade-delay cost = cargo value x {dc['delay_days']} extra days x r, where r is the daily time cost "
                        f"as a share of the cargo value\n"
                        + "\n".join(f"- If r = {round(row['r_per_day'] * 100, 2)}% per day: ${row['delay_cost_usd']:,.0f}"
                                     for row in dc["table"]))
@@ -249,12 +272,13 @@ def build_user_prompt(state, fin, alert, threshold, pareto):
 
 {SPLIT_HEADING} (this is the recommendation: ships shared across ports by a capacity-constrained Wardrop user equilibrium):
 {split}
-- Average travel time of ALL ships (sailing + port + any waiting) of the split plan: {fin['delay_days']} days (used to price the trade delay)
+- Average travel time of ALL ships (sailing + port + any waiting) of the split plan: {fin['delay_days']} days
 - Ships held at anchorage so that no port exceeds {round(RHO_MAX * 100)}% of capacity: {fin['excess_ships_waiting']}; average wait of a held ship {round(fin['avg_wait_of_waiting_days'], 3)} days (included in the travel time above)
 
 {SPLIT_HEADING} COSTS WITHOUT THE TRADE-DELAY PART (USD; shares computed by code):
 - Fuel for rerouting (ships x distance x {fin['fuel_cost_usd_per_nm']} USD per nm): {fin['rerouting_cost']:,.0f} ({sh['rerouting_cost']}%)
-- Vessel time ({vessels} ships x {fin['day_rate_usd']:,} USD per day x {fin['delay_days']} days): {fin['operational_cost']:,.0f} ({sh['operational_cost']}%)
+- Extra delay: travel time {fin['delay_days']} days minus the normal port time at the disrupted port {fin['normal_port_time_days']} days = {fin['extra_delay_days']} days
+- Vessel time ({vessels} ships x {fin['day_rate_usd']:,} USD per day x {fin['extra_delay_days']} extra days): {fin['operational_cost']:,.0f} ({sh['operational_cost']}%)
 - EU ETS carbon: {fin['carbon_penalty']:,.0f} ({fin['carbon_details']['total_co2_tonnes']:,.0f} t CO2) ({sh['carbon_penalty']}%)
 - Costs without the trade-delay part: {fin['costs_excluding_delay']:,.0f}; the largest of these is {PART_NAMES[largest]}
 Alert on the costs without the trade-delay part: {'TRIGGERED' if alert else 'not triggered'} (threshold {threshold:,.0f})

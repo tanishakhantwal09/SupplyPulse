@@ -84,9 +84,9 @@ Each gap is tied to a cited paper and a measurable before/after.
   Speed 16.20 kn = 388.8 nm/day (Sun et al. 2026, Table 10; 15.28 kn sensitivity).
 - **Cost model (decided 1 Dec 2026; agents/costs.py, agents/trade_value.py):** fuel for rerouting = ships × nm ×
   USD 164.9/nm (1,027 / 3.114 t fuel per nm × USD 500/t; Sun L. et al. 2024 p. 9, Sun R. et al. 2026 p. 11; no severity
-  multiplier); vessel time = ships × USD 37,997/day × delay days (Sun R. et al. 2026 Eqs. 5–6 at 18,875 TEU; sensitivity
+  multiplier); vessel time = ships × USD 37,997/day × extra delay days (Sun R. et al. 2026 Eqs. 5–6 at 18,875 TEU; sensitivity
   Wen et al. 2024 USD 35,000 and Sun L. et al. 2024 USD 75,210; container-ship rates while demand counts all vessel
-  types); EU ETS carbon. **Trade delay = cargo value × delay days × r**, where cargo value = PortWatch trade tonnes ×
+  types); EU ETS carbon. **Trade delay = cargo value × extra delay days × r** (extra delay = travel time − the normal port time at the disrupted port, p_i × (1 + 0.15 u⁴) at its static utilisation; decided 4 Dec 2026; the onward leg is not modelled, D2), where cargo value = PortWatch trade tonnes ×
   port value per tonne (Verschuur, Koks & Hall 2022, Mendeley doi:10.17632/vzzy3b9gg4.1, CC BY 4.0, 2015 USD; world
   average USD 808.5/t from p. 3 only as a labelled fallback). r has no source until Hummels & Schaur (2013, AER 103(7))
   is added, so the delay cost is a table over r and there is **no single total**. Inventory at risk and the freight %

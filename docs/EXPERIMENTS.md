@@ -363,43 +363,57 @@ Reading:
 
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
-Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.py`). Same scenarios as the strategy tables
-(critical, 144 h, PortWatch demand, closure share 1.0, static utilisation, no LLM). **Before** = commit 229dcb2
-(`major-project` before the change), recomputed on 4 Dec 2026; **after** = the new cost model. Trade volume: IMF PortWatch
-snapshot `data/portwatch/daily_trade_2025-11-21_2026-11-20.json.gz` (fetched 4 Dec 2026; all 55 ids present). Value per
-tonne: Verschuur, Koks & Hall (2022) dataset, `data/verschuur2022/` (2015 USD).
+Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.py`) with the **extra-delay baseline of
+4 Dec 2026 (option C)**: extra delay = the plan's average travel time of all ships − the normal port time the ships would
+have spent at the disrupted port anyway, p_i × (1 + 0.15 u⁴) at that port's own static utilisation u (same BPR rule as at
+the receiving ports; open-ocean bypass routes have no port time). Vessel time and trade delay use the extra delay.
+Same scenarios as the strategy tables (critical, 144 h, PortWatch demand, closure share 1.0, static utilisation, no LLM).
+**Before** = commit 229dcb2 (old cost model), recomputed on 4 Dec 2026. Trade volume: IMF PortWatch snapshot
+`data/portwatch/daily_trade_2025-11-21_2026-11-20.json.gz` (fetched 4 Dec 2026; all 55 ids present). Value per tonne:
+Verschuur, Koks & Hall (2022) dataset, `data/verschuur2022/` (2015 USD).
+
+| | Shanghai | Suez |
+|---|---|---|
+| Travel time of all ships (plan) | 3.701 d (1.713 sailing + 1.122 port + 0.866 held waiting) | 10.331 d (sailing to the Cape point) |
+| Normal port time at the disrupted port | 1.047 d (p_i 1.0, u 0.748) | 1.064 d (canal p_i 1.0, u 0.808) |
+| **Extra delay** | **2.65 d** | **9.27 d** |
 
 | Part (USD) | Shanghai before | Shanghai after | Suez before | Suez after |
 |---|---|---|---|---|
 | Rerouting / fuel | 31.9 M (45 USD/nm × 1.8) | 65.0 M (164.9 USD/nm) | 80.4 M | 163.6 M |
-| Operating / vessel time | 88.8 M (25,000/day × 6 d) | 83.2 M (37,997/day × 3.7 d) | 37.0 M | 97.0 M (× 10.33 d) |
+| Operating / vessel time | 88.8 M (25,000/day × 6 d) | 59.7 M (37,997/day × 2.65 d) | 37.0 M | 87.0 M (× 9.27 d) |
 | EU ETS carbon | 0 | 0 | 0 | 0 |
 | Freight increase | 15.3 M | dropped | 38.6 M | dropped |
 | Inventory at risk | 10,904.6 M | dropped | 5,735.3 M | dropped |
-| Trade delay | 3,145.6 M (850 M/day × 3.7 d) | **38,688 M × r** | 8,781.4 M | **99,652 M × r** |
-| **Total** | **14,186.3 M** | **no single total**; without trade delay **148.3 M** | **14,672.7 M** | **no single total**; without trade delay **260.6 M** |
+| Trade delay | 3,145.6 M (850 M/day × 3.7 d) | **27,743 M × r** | 8,781.4 M | **89,389 M × r** |
+| **Total** | **14,186.3 M** | **no single total**; without trade delay **124.7 M** | **14,672.7 M** | **no single total**; without trade delay **250.6 M** |
 
 Cargo on the diverted ships (information, not a cost): Shanghai 1,410,605 t/day × USD 1,235.19/t × 6 d = **USD 10.45 B**;
-Suez 1,541,235 t/day × USD 1,043.09/t (flows through the canal) × 6 d = **USD 9.65 B**. Trade delay = cargo value × delay
-days × r (Shanghai 3.7 d, Suez 10.33 d).
+Suez 1,541,235 t/day × USD 1,043.09/t (flows through the canal) × 6 d = **USD 9.65 B**. Trade delay = cargo value × extra
+delay × r.
 
 Trade delay over the r grid (ASSUMPTION grid, not a value for r; r will come from Hummels & Schaur 2013):
 
 | r per day | Shanghai: trade delay | Shanghai: with the other parts | Suez: trade delay | Suez: with the other parts |
 |---|---|---|---|---|
-| 0.1% | 38.7 M | 186.9 M | 99.7 M | 360.2 M |
-| 0.25% | 96.7 M | 245.0 M | 249.1 M | 509.7 M |
-| 0.5% | 193.4 M | 341.7 M | 498.3 M | 758.8 M |
-| 1% | 386.9 M | 535.1 M | 996.5 M | 1,257.1 M |
-| 2% | 773.8 M | 922.0 M | 1,993.0 M | 2,253.6 M |
+| 0.1% | 27.7 M | 152.4 M | 89.4 M | 340.0 M |
+| 0.25% | 69.4 M | 194.1 M | 223.5 M | 474.0 M |
+| 0.5% | 138.7 M | 263.4 M | 446.9 M | 697.5 M |
+| 1% | 277.4 M | 402.1 M | 893.9 M | 1,144.5 M |
+| 2% | 554.9 M | 679.6 M | 1,787.8 M | 2,038.4 M |
 
-Vessel-time sensitivity: Shanghai 76.7 M (USD 35,000/day, Wen et al. 2024) and 164.8 M (USD 75,210/day, Sun L. et al.
-2024); Suez 89.3 M and 191.9 M. Commodity exposure (each tonne once, assumed weights): Shanghai electronics 39.1%
+Vessel-time sensitivity: Shanghai 55.0 M (USD 35,000/day, Wen et al. 2024) and 118.2 M (USD 75,210/day, Sun L. et al.
+2024); Suez 80.1 M and 172.2 M. Commodity exposure (each tonne once, assumed weights): Shanghai electronics 39.1%
 (USD 4.09 B), textiles 30.4%, machinery 30.4%; Suez oil and chemicals 50% each.
 
+**Limitation (D2), next to the baseline:** the onward leg is not modelled. Cargo landed at an alternate port still has to
+reach its destination, and a ship sent round the Cape would have continued from Suez to Europe; destinations are not known,
+so the true extra voyage time is unknown (the voyage-level check against Sun et al. 2026 below shows how different the
+whole-voyage figure is for Suez). p_i = 1.0 d is itself an ASSUMPTION (C10).
+
 Reading: the old totals were dominated by two unsourced parts (inventory at risk and a severity-based daily trade value).
-With sourced inputs, the parts without the trade delay are USD 148 M (Shanghai) and USD 261 M (Suez); the trade delay
-depends on r and ranges from about a quarter of that (r = 0.1%/day) to several times it (r = 2%/day).
+With sourced inputs and the extra-delay baseline, the parts without the trade delay are USD 125 M (Shanghai) and USD 251 M
+(Suez); the trade delay depends on r and ranges from about a fifth of that (r = 0.1%/day) to several times it (2%/day).
 
 ### Validation against Sun et al. (2026): voyage level, method A (29 Nov 2026)
 
