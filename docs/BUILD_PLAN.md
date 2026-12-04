@@ -190,7 +190,7 @@ Each gap is tied to a cited paper and a measurable before/after.
     requests/min, 1,000 requests/day, 8K tokens/min, 200K tokens/day. **Never above 180K tokens a day**; the token
     estimate for each day is shown to Tanisha before that day's run. About 750K tokens in all, about 5 days.
 
-**Stage 4: application — planned, not started**
+**Stage 4: application — built on branch `stage4-api-map` (4 Dec 2026), not merged until Tanisha checks it in Chrome.** Start it with `./demo.sh` (`--offline`, `--replay`); see README section 6. Bypass routes on the map are drawn on the Verschuur et al. (2022) maritime network; the dataset enrichment rules moved to `agents/enrichment_rules.py` (unchanged) so simulated and live events use them.
 - `api/main.py` (FastAPI): POST /simulate (event for any of the 50 ports, same rules as the enrichment,
   `agents/simulation.py`), POST /runs, WS /runs/{id}/stream, GET /runs/{id}, GET /results; failed runs reported as
   failed; live feed with the 800 nm distance limit.
