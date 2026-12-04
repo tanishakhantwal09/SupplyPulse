@@ -31,7 +31,7 @@ function useRun() {
   const loadFinished = async (id) => {
     const full = await getJSON(`/runs/${id}`);
     setRun((r) => ({ id, status: full.status, messages: full.messages, result: full.result, error: full.error,
-                     gateApplicable: full.gate_applicable ?? r?.gateApplicable }));
+                     gateApplicable: full.gate_applicable ?? r?.gateApplicable, replay: full.replay ?? r?.replay }));
     return full;
   };
 
@@ -48,9 +48,9 @@ function useRun() {
     }, POLL_MS);
   };
 
-  const follow = (id, gateApplicable = true) => {
+  const follow = (id, gateApplicable = true, replay = null) => {
     stop();
-    setRun({ id, status: 'queued', messages: [], result: null, error: null, gateApplicable });
+    setRun({ id, status: 'queued', messages: [], result: null, error: null, gateApplicable, replay });
     let finished = false;
     try {
       const sock = new WebSocket(wsUrl(`/runs/${id}/stream`));
@@ -193,7 +193,23 @@ export default function Simulate() {
   const [tilesFailed, setTilesFailed] = useState(false);
   const { run, stream, follow } = useRun();
 
-  useEffect(() => { getJSON('/reference').then(setReference).catch((e) => setRefError(String(e))); }, []);
+  const [replays, setReplays] = useState([]);
+  const [health, setHealth] = useState(null);
+  useEffect(() => {
+    getJSON('/reference').then(setReference).catch((e) => setRefError(String(e)));
+    getJSON('/replays').then((r) => setReplays(r.replays)).catch(() => setReplays([]));
+    getJSON('/health').then(setHealth).catch(() => setHealth(null));
+  }, []);
+
+  const startReplay = async (name) => {
+    setSubmitError(null);
+    try {
+      const r = await postJSON(`/replays/${name}`, {});
+      follow(r.run_id, r.gate_applicable, r.replay);
+    } catch (err) {
+      setSubmitError(String(err));
+    }
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -230,12 +246,22 @@ export default function Simulate() {
                 <input type="number" min="0.05" max="1" step="0.05" value={form.closure_share}
                        className="bg-black border border-white/20 px-2 py-1.5 w-24"
                        onChange={(e) => setForm({ ...form, closure_share: e.target.value })} /></label>
-              <button type="submit" disabled={!reference || running}
+              <button type="submit" disabled={!reference || running || health?.replay_only}
                       className="px-4 py-2 bg-[#E11D48] text-white font-semibold disabled:opacity-40">
                 {running ? 'Running…' : 'Run simulation'}</button>
             </form>
             {submitError && <p className="mt-3 text-xs text-rose-300">{submitError}</p>}
+            {health?.replay_only && <p className="mt-3 text-xs text-amber-300">Replay-only mode: live runs are off. Choose a saved run below.</p>}
+            {replays.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-neutral-500">Cached replays (no internet, Groq or PortWatch):</span>
+                {replays.map((r) => (
+                  <button key={r.name} type="button" disabled={running} onClick={() => startReplay(r.name)}
+                          className="px-3 py-1.5 border border-white/20 text-neutral-200 hover:border-[#E11D48] disabled:opacity-40">
+                    {r.label} · recorded {r.recorded_utc.slice(0, 10)}</button>))}
+              </div>)}
           </CredCard>
+          {run?.replay && <div className="border border-amber-400/40 bg-amber-400/5 px-4 py-2 text-xs text-amber-200">{run.replay.label}</div>}
           <PlanMap reference={reference} result={run?.result} tilesFailed={tilesFailed} onTileError={() => setTilesFailed(true)} />
           <CredCard className="p-5">
             <h3 className="text-sm font-bold text-white mb-3">Agent timeline {stream.startsWith('fallback') && <span className="text-amber-300 text-[11px] font-normal">(live stream unavailable: shown from GET /runs/{'{id}'})</span>}</h3>
