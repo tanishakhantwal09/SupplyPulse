@@ -145,3 +145,14 @@ def test_replay_only_mode_switches_live_runs_off(monkeypatch):
     assert client.post("/simulate", json={"port_id": "P001", "severity": "low"}).status_code == 503
     assert client.post("/runs", json={"event_id": "x"}).status_code == 503
     assert client.get("/health").json()["replay_only"] is True
+
+
+def test_live_endpoints_use_the_live_feed_and_report_no_data(monkeypatch):
+    monkeypatch.setattr(api, "fetch_live_event", lambda: (None, None))
+    assert client.get("/live").json()["live"] is False
+    assert client.post("/live").status_code == 404
+    live = dict(SHANGHAI_CRITICAL, data_source="GDELT_LIVE_API", num_mentions=3, goldstein_scale=-1.0, avg_tone=-2.5)
+    monkeypatch.setattr(api, "fetch_live_event", lambda: (live, "20261204100000"))
+    assert client.get("/live").json()["event"]["data_source"] == "GDELT_LIVE_API"
+    run = _wait(client.post("/live").json()["run_id"])
+    assert run["status"] == "gated"                      # weak live signal: the gate is enforced for live events

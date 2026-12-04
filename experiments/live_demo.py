@@ -6,6 +6,7 @@ import json
 import os
 import time
 import math
+from agents.enrichment_rules import MAX_EVENT_PORT_NM, find_nearest_port
 from datetime import datetime, timezone, timedelta
 from agents.confidence import score_signal
 from agents.langgraph_orchestrator import run_supplypulse
@@ -109,6 +110,16 @@ def score_event(row):
 
 
 # ── Main GDELT fetch ──────────────────────────────────────────────────────────
+def near_a_port(row):
+    """Same rule as the dataset enrichment (agents/enrichment_rules.py): an event counts only if one of the
+    50 ports is within MAX_EVENT_PORT_NM (800 nm, ASSUMPTION). Fixes OPEN_ITEMS B3 (a Kuwait story mapped to Genoa)."""
+    lat = pd.to_numeric(row[56], errors='coerce')
+    lon = pd.to_numeric(row[57], errors='coerce')
+    if pd.isna(lat) or pd.isna(lon) or (lat == 0 and lon == 0):
+        return False
+    return find_nearest_port(float(lat), float(lon))[0] is not None
+
+
 def fetch_live_gdelt_event(hours_back=48, require_proceed=True):
     """Find the strongest real supply-chain event in recent GDELT 2.0 files.
 
@@ -149,6 +160,7 @@ def fetch_live_gdelt_event(hours_back=48, require_proceed=True):
         filtered  = df[df[7].isin(TRADING_NATIONS) | df[17].isin(TRADING_NATIONS)]
         filtered  = filtered[pd.to_numeric(filtered[34], errors='coerce') < -2]
         sc_events = filtered[filtered.apply(is_valid_supply_chain_event, axis=1)]
+        sc_events = sc_events[sc_events.apply(near_a_port, axis=1)] if len(sc_events) else sc_events
 
         if len(sc_events) > 0:
             top       = sc_events.apply(score_event, axis=1).idxmax()
@@ -175,6 +187,7 @@ def fetch_live_gdelt_event(hours_back=48, require_proceed=True):
             filtered  = df[df[7].isin(TRADING_NATIONS) | df[17].isin(TRADING_NATIONS)]
             filtered  = filtered[pd.to_numeric(filtered[34], errors='coerce') < -3]
             sc_events = filtered[filtered.apply(is_valid_supply_chain_event, axis=1)]
+            sc_events = sc_events[sc_events.apply(near_a_port, axis=1)] if len(sc_events) else sc_events
 
             if len(sc_events) > 0:
                 top       = sc_events.apply(score_event, axis=1).idxmax()
@@ -280,29 +293,11 @@ def fetch_live_gdelt_event(hours_back=48, require_proceed=True):
 
     console.print(f"  [yellow]→[/yellow] [cyan][IN DATASET]:[/cyan] {status}")
 
-    # ── Port mapping ──────────────────────────────────────────────────────────
-    from agents.reference_data import ports as _ports
-    ports = _ports()
-
-    def haversine(lat1, lon1, lat2, lon2):
-        R    = 3440.065
-        phi1 = math.radians(lat1)
-        phi2 = math.radians(lat2)
-        a    = (math.sin(math.radians(lat2 - lat1) / 2) ** 2 +
-                math.cos(phi1) * math.cos(phi2) *
-                math.sin(math.radians(lon2 - lon1) / 2) ** 2)
-        return 2 * R * math.asin(math.sqrt(a))
-
-    if lat == 0 and lon == 0:
-        console.print("[red]Live event has no coordinates; it cannot be mapped to a port.[/red]")
+    # ── Port mapping (dataset rule: nearest of the 50 ports, only within 800 nm) ──────────────────────────
+    nearest_port, min_dist = find_nearest_port(lat, lon) if not (lat == 0 and lon == 0) else (None, None)
+    if nearest_port is None:
+        console.print(f"[red]No port within {MAX_EVENT_PORT_NM} nm of the live event; it is not mapped to a port.[/red]")
         return None, None
-    nearest_port = None
-    min_dist     = float('inf')
-    for port in ports:
-        dist = haversine(lat, lon, port['lat'], port['lon'])
-        if dist < min_dist:
-            min_dist     = dist
-            nearest_port = port
 
     # ── Severity classification ───────────────────────────────────────────────
     # ASSUMPTION: this live severity rule DIFFERS from enrich_gdelt.assign_severity,

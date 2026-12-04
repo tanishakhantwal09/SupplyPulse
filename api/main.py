@@ -9,6 +9,8 @@ Endpoints
   GET  /results           the result files in experiments/results/ (config, LEGACY flag)
   GET  /results/{name}    one result file (per-case rows left out unless ?cases=true)
   GET  /reference         ports, routes and the drawn sea-lane paths of the bypass routes
+  GET  /live              the strongest live GDELT supply-chain event of the last 2 hours (800 nm port rule), or none
+  POST /live              the same, then run it (live event: the signal gate is ENFORCED)
   GET  /replays           saved real runs (data/replays/), replayable without internet, Groq or PortWatch
   POST /replays/{name}    replay one: same stream and run record, labelled as a replay with its recording date
   GET  /health
@@ -257,6 +259,43 @@ def reference():
         "severities": list(simulation.SEVERITIES),
         "closure_share": {"min_exclusive": 0, "max": 1, "default": 1.0},
     })
+
+
+# ── Live feed (OPEN_ITEMS B3: same 800 nm port rule as the dataset, experiments/live_demo.py) ───────────────────
+LIVE_HOURS_BACK = 2  # ASSUMPTION: scan the last 2 hours (8 GDELT files) so a request stays short (as the dev server)
+
+
+def fetch_live_event():
+    """(event, GDELT file timestamp) or (None, None). Only events within 800 nm of one of the 50 ports count."""
+    from experiments.live_demo import fetch_live_gdelt_event
+    return fetch_live_gdelt_event(hours_back=LIVE_HOURS_BACK, require_proceed=False)
+
+
+def _live():
+    try:
+        event, ts = fetch_live_event()
+    except Exception as e:  # noqa: BLE001 - reported, never replaced by an invented event
+        raise HTTPException(status_code=502, detail=f"live feed failed: {type(e).__name__}: {e}") from None
+    return event, ts
+
+
+@app.get("/live")
+def live_peek():
+    _require_live()
+    event, ts = _live()
+    if event is None:
+        return strict({"live": False, "message": "no live data (no supply-chain event within 800 nm of a port)",
+                       "hours_scanned": LIVE_HOURS_BACK})
+    return strict({"live": True, "source": "GDELT 2.0 export files", "gdelt_file_timestamp": ts, "event": event})
+
+
+@app.post("/live")
+def live_run():
+    _require_live()
+    event, ts = _live()
+    if event is None:
+        raise HTTPException(status_code=404, detail="no live data (no supply-chain event within 800 nm of a port)")
+    return _start(_new_run("live", event, gdelt_file_timestamp=ts))
 
 
 # ── Cached replay mode ───────────────────────────────────────────────────────────────────────────────────────
