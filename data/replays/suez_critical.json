@@ -2,7 +2,7 @@
  "name": "suez_critical",
  "label": "Suez Canal, critical, full closure",
  "recorded_utc": "2026-12-04T09:09:04+00:00",
- "git_commit": "ca0a69754018fe834c79657a9e10eb026cbb906d",
+ "git_commit": "ae12595579ed5a1031cb53bb80f62a5cd5b8ff9d",
  "git_dirty": false,
  "status": "completed",
  "event": {

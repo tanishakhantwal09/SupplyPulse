@@ -1,7 +1,7 @@
 # SupplyPulse: open items, assumptions, limitations and planned work
 
 Compiled 29 Nov 2026 from docs/BUILD_PLAN.md, docs/EXPERIMENTS.md, docs/RETIRED.md, the code (every `ASSUMPTION` label) and
-the git log (105 commits up to cf484ac). One row per item. **Status:** done / open / planned.
+the git log (105 commits up to 56cd05a). One row per item. **Status:** done / open / planned.
 "Where logged" names the file (and section or commit) that records it. Results are from the development set only;
 the held-out set (186,810 events) has not been used.
 
@@ -22,36 +22,36 @@ Most important before results are reported: **B1 cost model** (inventory at risk
 
 | # | Item | Status | Where logged | Notes |
 |---|---|---|---|---|
-| A1 | Stage 1 honesty fixes (signal gate replaces 91/82/71%, Route LLM explains only, risk 0/0.5/1, EU ETS coverage and phase-in, whole-word commodity matching, no fabricated dev-server output, 73 tests) | done | BUILD_PLAN 4a; commits 92cc44f–0fa319e | |
-| A2 | F1 0.974, $0.0009 and the other old figures retired, not deleted | done | RETIRED.md; 1eff8f3 | |
-| A3 | `GDLET.py` brought in as `experiments/labeling/count_events_per_year.py` | done | Stage 1 local edits; 92cc44f | confirmed in the repo |
-| A4 | BPR delay blow-up (Shanghai 74 d → about 1 d): standard α 0.15, β 4, ships spread per day | done | BUILD_PLAN 5.1; dc745d6 | |
-| A5 | Wardrop user equilibrium allocation; free-capacity split kept as ablation | done | EXPERIMENTS "Gap 1"; 6ecef21 | |
-| A6 | Capacity-constrained UE (RHO_MAX 0.95) is SupplyPulse's plan; 8-strategy ablation | done | EXPERIMENTS A2; c598522, d4365d8 | |
-| A7 | Candidate ports within 1,500 nm; Newell waiting time in every average | done | EXPERIMENTS A3; 1b5513d | |
-| A8 | Gate compares the unrounded score (13,272 gate-enforced development events) | done | BUILD_PLAN 4a; 1de4f77, 2a5a427 | |
-| A9 | Gate enforced for live GDELT events only; manual scenarios always run | done | BUILD_PLAN 2; 43581cd | |
-| A10 | Port capacity C_i = p95 of PortWatch daily port calls; TEU × 2.5 and the floor of 20 removed | done | EXPERIMENTS "Port capacity"; 4e5cc92 | |
-| A11 | Multi-terminal PortWatch mapping (Shenzhen, Guangzhou, Ningbo, Tokyo, Osaka, Antwerp, Seattle, Ho Chi Minh + Cai Mep, Sydney → Port Botany); same mapping for live utilisation | done | port_capacity.py; 4e5cc92 | |
-| A12 | Suez, Panama, Malacca capacity from PortWatch Daily_Chokepoints_Data transits (55 → 51, 220 → 256, 38 → 37) | done | EXPERIMENTS "Port capacity"; f84bd31 | |
-| A13 | Zero-call days treated as missing (mean, p95, utilisation), counted per port | done | EXPERIMENTS; ffca642 | 23 of 44 ports have some |
-| A14 | Demand = PortWatch mean daily calls/transits × closure share | done | EXPERIMENTS "Diverted ships"; ffca642, f84bd31 | |
-| A15 | One fair evaluator for every strategy (Newell queue at C_i, BPR v ≤ 1) | done | EXPERIMENTS "Gap ablation: method"; 3a29a6d | |
-| A16 | Over-capacity share split into planned overload share and queued share | done | EXPERIMENTS; ffca642 | |
-| A17 | CO2 1,027 kg/nm (597 sensitivity), Vaca-Cabrero et al. 2024 | done | carbon.py; c2f12c6 | |
-| A18 | EUA EUR 69.38/t, Trading Economics July 2024, as used by Vaca-Cabrero (pp. 10–11); "no date" note corrected | done | carbon.py, published_values.json; c2f12c6 | |
-| A19 | Speed 16.20 kn = 388.8 nm/day (Sun et al. 2026, Table 10), 15.28 kn sensitivity | done | route_optimization_agent.py; c2f12c6 | |
+| A1 | Stage 1 honesty fixes (signal gate replaces 91/82/71%, Route LLM explains only, risk 0/0.5/1, EU ETS coverage and phase-in, whole-word commodity matching, no fabricated dev-server output, 73 tests) | done | BUILD_PLAN 4a; commits 5c3494f–37cddd0 | |
+| A2 | F1 0.974, $0.0009 and the other old figures retired, not deleted | done | RETIRED.md; bad3a32 | |
+| A3 | `GDLET.py` brought in as `experiments/labeling/count_events_per_year.py` | done | Stage 1 local edits; 5c3494f | confirmed in the repo |
+| A4 | BPR delay blow-up (Shanghai 74 d → about 1 d): standard α 0.15, β 4, ships spread per day | done | BUILD_PLAN 5.1; e40c287 | |
+| A5 | Wardrop user equilibrium allocation; free-capacity split kept as ablation | done | EXPERIMENTS "Gap 1"; 76bc8c8 | |
+| A6 | Capacity-constrained UE (RHO_MAX 0.95) is SupplyPulse's plan; 8-strategy ablation | done | EXPERIMENTS A2; 3577304, 0941333 | |
+| A7 | Candidate ports within 1,500 nm; Newell waiting time in every average | done | EXPERIMENTS A3; b7d84e7 | |
+| A8 | Gate compares the unrounded score (13,272 gate-enforced development events) | done | BUILD_PLAN 4a; 2c08b68, a3e00dc | |
+| A9 | Gate enforced for live GDELT events only; manual scenarios always run | done | BUILD_PLAN 2; 53e2dcb | |
+| A10 | Port capacity C_i = p95 of PortWatch daily port calls; TEU × 2.5 and the floor of 20 removed | done | EXPERIMENTS "Port capacity"; 4b0d1b2 | |
+| A11 | Multi-terminal PortWatch mapping (Shenzhen, Guangzhou, Ningbo, Tokyo, Osaka, Antwerp, Seattle, Ho Chi Minh + Cai Mep, Sydney → Port Botany); same mapping for live utilisation | done | port_capacity.py; 4b0d1b2 | |
+| A12 | Suez, Panama, Malacca capacity from PortWatch Daily_Chokepoints_Data transits (55 → 51, 220 → 256, 38 → 37) | done | EXPERIMENTS "Port capacity"; e6fc116 | |
+| A13 | Zero-call days treated as missing (mean, p95, utilisation), counted per port | done | EXPERIMENTS; c515f5e | 23 of 44 ports have some |
+| A14 | Demand = PortWatch mean daily calls/transits × closure share | done | EXPERIMENTS "Diverted ships"; c515f5e, e6fc116 | |
+| A15 | One fair evaluator for every strategy (Newell queue at C_i, BPR v ≤ 1) | done | EXPERIMENTS "Gap ablation: method"; 8d889c9 | |
+| A16 | Over-capacity share split into planned overload share and queued share | done | EXPERIMENTS; c515f5e | |
+| A17 | CO2 1,027 kg/nm (597 sensitivity), Vaca-Cabrero et al. 2024 | done | carbon.py; bcf700b | |
+| A18 | EUA EUR 69.38/t, Trading Economics July 2024, as used by Vaca-Cabrero (pp. 10–11); "no date" note corrected | done | carbon.py, published_values.json; bcf700b | |
+| A19 | Speed 16.20 kn = 388.8 nm/day (Sun et al. 2026, Table 10), 15.28 kn sensitivity | done | route_optimization_agent.py; bcf700b | |
 | A20 | Explainability shows 388.8 nm/day with "Sun et al. 2026, Table 10", not 400 | done | Explainability.jsx; this commit | |
-| A21 | M/G/1 sensitivities Cs 0.2 and 0.114 (Rauca et al. 2025) | done | gap_ablation.py; c2f12c6 | |
-| A22 | Published values C1–C4 copied from the PDFs, page and table for each | done | published_values.json; 0814309 | |
-| A23 | Voyage-level validation against Sun et al. 2026 (method A; A2 waypoints main) | done | EXPERIMENTS "Validation"; 1be4ef9, 6f15656 | |
-| A24 | Runs write only to `experiments/runs/` (ignored); git state at run start; promote only clean results | done | EXPERIMENTS rules; 2addee0 | all 15 current results `git_dirty: false` |
-| A25 | Five legacy scripts write to `experiments/runs/`; outputs marked LEGACY | done | RETIRED.md; 6243dc2 | |
+| A21 | M/G/1 sensitivities Cs 0.2 and 0.114 (Rauca et al. 2025) | done | gap_ablation.py; bcf700b | |
+| A22 | Published values C1–C4 copied from the PDFs, page and table for each | done | published_values.json; 4a5fe8f | |
+| A23 | Voyage-level validation against Sun et al. 2026 (method A; A2 waypoints main) | done | EXPERIMENTS "Validation"; c7ae4a7, ce2a21b | |
+| A24 | Runs write only to `experiments/runs/` (ignored); git state at run start; promote only clean results | done | EXPERIMENTS rules; bdeec4a | all 15 current results `git_dirty: false` |
+| A25 | Five legacy scripts write to `experiments/runs/`; outputs marked LEGACY | done | RETIRED.md; c012d19 | |
 | A26 | `generate_graphs.py` and `generate_paper_figures.py` write to `experiments/runs/graphs/`; their old figures marked LEGACY | done | RETIRED.md; this commit | |
-| A27 | Old result files compressed to `.json.gz` | done | cf484ac | |
-| A28 | Inventory reallocation ports location-aware | done | BUILD_PLAN 5.4; 4ad7a0d | |
-| A29 | Dashboard: no hand-typed values; strict JSON (no NaN); last run kept across refresh; whole vs exact ships; capped-port note | done | BUILD_PLAN 5.4; 8e6540e, 96ae624, 8c34102 | |
-| A30 | Line endings protected (`.gitattributes`, line-ending test) | done | 7e2c2ff | |
+| A27 | Old result files compressed to `.json.gz` | done | 56cd05a | |
+| A28 | Inventory reallocation ports location-aware | done | BUILD_PLAN 5.4; 8b3a12a | |
+| A29 | Dashboard: no hand-typed values; strict JSON (no NaN); last run kept across refresh; whole vs exact ships; capped-port note | done | BUILD_PLAN 5.4; 56f5c73, 28999a3, 8442b8b | |
+| A30 | Line endings protected (`.gitattributes`, line-ending test) | done | a9ecb5d | |
 | A31 | Groq check after calibration (Shanghai, 29 Nov 2026): 4 calls, 3,285 in / 925 out tokens, 3.2 s, no truncation; every number traced to the code | done | this file, B12 | see B12 for the checker flags |
 
 ## B. Open items and decisions
@@ -63,15 +63,15 @@ Most important before results are reported: **B1 cost model** (inventory at risk
 | B3 | **Live-feed distance limit.** The live demo maps an event to the nearest port with no distance limit (a Kuwait story was mapped to Genoa); `enrich_gdelt.py` uses 800 nm. | done on stage4-api-map (4 Dec 2026) | first found 26 Nov 2026 (Stage 1 report); this file | experiments/live_demo.py keeps only events within 800 nm of a port and maps them with the dataset rule (agents/enrichment_rules.py); the dev server and GET/POST /live use it; tests. Merged with Stage 4. |
 | B4 | Gate passes few events: 3% of development events reach PROCEED (11% of critical). | open | BUILD_PLAN 5.1 | Decide with Tanisha whether the gate design changes; thresholds must not be tuned on the held-out set; score against the 100 labels (E6). |
 | B5 | Port risk rating not used in allocation (travel time only). | open | BUILD_PLAN 5.2 | Decide whether high-risk ports are excluded from the candidates. |
-| B6 | Two "waiting ship" numbers: the pipeline reports the plan's own excess under RHO_MAX (Shanghai: 133 ships), the fair evaluator counts ships that wait at real capacity (7.4). | done (29 Nov 2026) | EXPERIMENTS "Gap ablation: method"; this file | The plan's figure is the main one ("133 ships held at anchorage so no port exceeds 95%"); Explainability also shows the evaluator's figure at full capacity, labelled; commit 556fbe9. |
+| B6 | Two "waiting ship" numbers: the pipeline reports the plan's own excess under RHO_MAX (Shanghai: 133 ships), the fair evaluator counts ships that wait at real capacity (7.4). | done (29 Nov 2026) | EXPERIMENTS "Gap ablation: method"; this file | The plan's figure is the main one ("133 ships held at anchorage so no port exceeds 95%"); Explainability also shows the evaluator's figure at full capacity, labelled; commit 83eb400. |
 | B7 | Canal and strait **live** utilisation is still the static value (no live PortWatch chokepoint fetch). | open | this file | Add a live fetch from Daily_Chokepoints_Data with the same 7-day rule, or state that canals are static. |
 | B8 | Newell queue assumptions: room μ unchanged after the event, FIFO, waiting ships served pro rata by the same ports. | open | BUILD_PLAN 5.2; queueing.py | Check against data or state as limitations. |
 | B9 | `annual_teu_millions` has no recorded source or year (now used only for the LA/Long Beach split). | open | build_reference_databases.py | Cite a dated TEU source, or keep as ASSUMPTION. |
 | B10 | Port `commodities` tags typed by hand (drive Inventory reallocation ports). | open | build_reference_databases.py; inventory_agent.py | Source them or keep as ASSUMPTION. |
 | B11 | Old GitHub token was in the git remote URL. The URL is now clean (checked 29 Nov 2026). | open (Tanisha's action) | BUILD_PLAN 4b | Tanisha confirms the token was revoked at github.com/settings/tokens. |
-| B12 | Number-and-wording check flagged 3 numbers in the Financial Auditor text (49,794 t, 186%, 95%) as "single-port option" not named. They are correct: the paragraph starts "In the single-port option…", but the checker only carries a label into sentences starting with a pronoun ("It", "This", "However, this…"), not "The delay…". Also the Supervisor wrote "48.0% of freight rates" (it means a 48.0% freight-rate increase). | done (29 Nov 2026) | this file | A label in a paragraph's first sentence now carries through the paragraph (tests); Supervisor prompt fixed (no "nearest", "an X% freight-rate increase"); commit b4727ad. Groq check 29 Nov: all four texts pass. |
-| B13 | BUILD_PLAN is out of date in places: §0 and §4 ("code lost", "last updated 26 Nov"), §3 lists FastAPI as current, §4a still describes the old over-capacity metric, §6.7 says results are written to `experiments/results/`; `docs/sample_run/` is from older code. | done (29 Nov 2026) | BUILD_PLAN; docs/sample_run | BUILD_PLAN refreshed (c122cce); docs/sample_run regenerated from the current code (98661c9). |
-| B14 | **Single-port options scored by the same evaluator as the split plan** (they used to show "all to Ningbo" as faster, 2.988 d vs 3.7 d). | done (29 Nov 2026) | agents/evaluation.py; commit 556fbe9 | Now 12.008 d with 78% of ships waiting vs the split plan 2.898 d on the same evaluator; test checks the pipeline and the ablation agree. |
+| B12 | Number-and-wording check flagged 3 numbers in the Financial Auditor text (49,794 t, 186%, 95%) as "single-port option" not named. They are correct: the paragraph starts "In the single-port option…", but the checker only carries a label into sentences starting with a pronoun ("It", "This", "However, this…"), not "The delay…". Also the Supervisor wrote "48.0% of freight rates" (it means a 48.0% freight-rate increase). | done (29 Nov 2026) | this file | A label in a paragraph's first sentence now carries through the paragraph (tests); Supervisor prompt fixed (no "nearest", "an X% freight-rate increase"); commit 5cb7577. Groq check 29 Nov: all four texts pass. |
+| B13 | BUILD_PLAN is out of date in places: §0 and §4 ("code lost", "last updated 26 Nov"), §3 lists FastAPI as current, §4a still describes the old over-capacity metric, §6.7 says results are written to `experiments/results/`; `docs/sample_run/` is from older code. | done (29 Nov 2026) | BUILD_PLAN; docs/sample_run | BUILD_PLAN refreshed (d04c4bb); docs/sample_run regenerated from the current code (298344e). |
+| B14 | **Single-port options scored by the same evaluator as the split plan** (they used to show "all to Ningbo" as faster, 2.988 d vs 3.7 d). | done (29 Nov 2026) | agents/evaluation.py; commit 83eb400 | Now 12.008 d with 78% of ships waiting vs the split plan 2.898 d on the same evaluator; test checks the pipeline and the ablation agree. |
 | B15 | **Inventory exposure counts cargo more than once:** each matched commodity takes its share of ALL containers (Shanghai: 0.9 + 0.7 + 0.7 = 2.3 × the 473,600 containers on the ships). | done (1 Dec 2026) | agents/inventory_agent.py; found 29 Nov 2026 | Cargo valued once (PortWatch tonnes × value per tonne) and split across commodities with weights normalised to 1; exposure is information, not a cost; test checks the shares sum to 1. |
 | B16 | **Cost formulas:** trade delay = one day's trade value per day of delay (not a time cost of the delayed cargo); operating cost uses the event duration, not the extra days; freight increase = freight % × rerouting cost. | done except r (1 Dec 2026) | agents/financial_auditor_agent.py; found 29 Nov 2026 | Trade delay = cargo value × delay days × r (Option B); vessel time uses the delay days; freight % increase dropped. |
 | B17 | The live feed still builds its event with its own severity rule and hand-set freight / vessel / duration values (only the 800 nm rule now matches the dataset) | open | experiments/live_demo.py | Build live events with agents/enrichment_rules.py (assign_severity, estimate_freight_impact, DURATION_MAP, routes and commodities), as POST /simulate does. |

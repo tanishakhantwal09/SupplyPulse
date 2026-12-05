@@ -6,7 +6,7 @@
     "dataset_split": "none",
     "utilisation": "static (ports.json)",
     "seed": 42,
-    "git_commit": "027eb4bd54ed8e7bfbbb5db534619dd3f8d0a788",
+    "git_commit": "6352c0780e17825e6f81a8be8fe0afccbfd68150",
     "git_dirty": true,
     "created_utc": "2026-11-29T10:24:09+00:00",
     "python": "3.14.7",

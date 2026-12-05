@@ -10,7 +10,7 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
   complete.
 - **Code:** the lost major-project code was rebuilt from Section 4a on branch `major-project`
   (github.com/tanishakhantwal09/SupplyPulse), committed in small steps and pushed after each. `main` is still the old
-  minor-project code (47a021e).
+  minor-project code (becae87).
 - **Done:** Stage 1 (honesty fixes), the audit (docs/AUDIT.md) and Stage 2a (no-LLM experiments, calibrated, run in
   full on the development set). See Section 4a and docs/EXPERIMENTS.md.
 - **Next (in this order, each after Tanisha's "yes"):**
@@ -21,6 +21,8 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
   5. Stage 4 (application), then PostgreSQL / Docker / deployment.
   6. Final Groq check and held-out evaluation; only then the research paper (Section 8).
 - Before building anything large, first list what is done and what is left, and wait for Tanisha's "yes".
+- History rewritten on 5 Dec 2026 to remove co-author lines; old→new commit map in docs/commit_map.txt. (A one-off,
+  approved by Tanisha for this task only; the never-force-push rule below still holds. Older clones must re-clone.)
 
 ## 1. What the project is
 
@@ -120,6 +122,7 @@ Each gap is tied to a cited paper and a measurable before/after.
 - Show a list and wait for "yes" before big changes; commit in small steps and push after each.
 - Never invent numbers: every constant cites a source or carries "ASSUMPTION: <reason>".
 - Never commit .env, API keys, Parquet files or publisher PDFs; never force-push; ask before deleting any file.
+- No "Co-Authored-By" lines in commit messages (Tanisha, 5 Dec 2026).
 - Run tests with `./venv/bin/python -m pytest` (venv_old/ is broken).
 - Give complete files, not diffs.
 - Her setup: macOS, zsh, venv, python3/pip3. Never pass low_memory to read_parquet.
@@ -136,7 +139,7 @@ Each gap is tied to a cited paper and a measurable before/after.
 
 ## 4. Code status
 
-- **Branch `major-project`** holds all the rebuilt work; `main` is the old minor-project code (47a021e, 26 Sep 2026).
+- **Branch `major-project`** holds all the rebuilt work; `main` is the old minor-project code (becae87, 26 Sep 2026).
 - **History:** the original Stages 1–4 commits (a8770bf, 5ff2581, f583b0b, 3 Nov 2026) were lost with a reset cloud
   workspace; they were never on GitHub. On 26 Nov 2026 Tanisha's local edits were saved (branch `my-local-edits`),
   main was audited (docs/AUDIT.md) and the stages are being rebuilt from Section 4a.
@@ -145,7 +148,7 @@ Each gap is tied to a cited paper and a measurable before/after.
 
 ### 4a. Stages (the rebuild specification and its status)
 
-**Stage 1: honesty fixes** — **DONE 26 Nov 2026** (commits 92cc44f to 0fa319e).
+**Stage 1: honesty fixes** — **DONE 26 Nov 2026** (commits 5c3494f to 37cddd0).
 - Severity-fixed 91/82/71% confidence replaced by the signal gate; Route LLM explains instead of choosing; risk term
   0/0.5/1; congestion-adjusted delay priced; EU ETS coverage and phase-in; invented CII mapping removed; whole-word
   commodity matching; the dev server no longer fabricates results; Long Beach PortWatch id fixed.

@@ -9,7 +9,7 @@
     "co2_kg_per_nm": 1027.0,
     "speed_correction": "(v / v_ref)^2, Psaraftis & Kontovas (2014) TR-C 44, footnote 8, p. 26 (accepted manuscript)",
     "seed": 42,
-    "git_commit": "6243dc2b4b2055643005874a3159a35967c721fa",
+    "git_commit": "c012d19757fb9147243787724314042431edf9e0",
     "git_dirty": false,
     "git_dirty_files": [],
     "created_utc": "2026-11-29T11:35:43+00:00",

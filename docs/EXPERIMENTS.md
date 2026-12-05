@@ -231,8 +231,8 @@ One rerun with everything calibrated so far: **C_i** = PortWatch p95 (ports: Dai
 Daily_Chokepoints_Data; zero days missing), **demand** = PortWatch mean daily calls/transits × closure share 1.0, the
 **fair evaluator**, **CO2 1,027 kg/nm**, **EUA EUR 69.38/t**, **16.20 kn**. Still ASSUMPTION: closure share, durations
 (severity rule), p_i = 1.0 d, RHO_MAX = 0.95, radius 1,500 nm, SCV 1.0, EUR→USD 1.08. Development set only, seed 42,
-no sampling, static utilisation, no LLM. All 15 result files: commit 6243dc2, `git_dirty: false` (written to
-`experiments/runs/`, then promoted). The earlier calibrated run with severity-rule demand is in git history (commit f777622).
+no sampling, static utilisation, no LLM. All 15 result files: commit c012d19, `git_dirty: false` (written to
+`experiments/runs/`, then promoted). The earlier calibrated run with severity-rule demand is in git history (commit fd21191).
 
 **Metrics:** *planned overload share* = share of ships the plan itself sends to a port above C_i at allocation;
 *queued share* = share of ships that wait (Newell queue at C_i), event-weighted like the other means; the
@@ -368,7 +368,7 @@ Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.p
 have spent at the disrupted port anyway, p_i × (1 + 0.15 u⁴) at that port's own static utilisation u (same BPR rule as at
 the receiving ports; open-ocean bypass routes have no port time). Vessel time and trade delay use the extra delay.
 Same scenarios as the strategy tables (critical, 144 h, PortWatch demand, closure share 1.0, static utilisation, no LLM).
-**Before** = commit 229dcb2 (old cost model), recomputed on 4 Dec 2026. Trade volume: IMF PortWatch snapshot
+**Before** = commit f05cff1 (old cost model), recomputed on 4 Dec 2026. Trade volume: IMF PortWatch snapshot
 `data/portwatch/daily_trade_2025-11-21_2026-11-20.json.gz` (fetched 4 Dec 2026; all 55 ids present). Value per tonne:
 Verschuur, Koks & Hall (2022) dataset, `data/verschuur2022/` (2015 USD).
 

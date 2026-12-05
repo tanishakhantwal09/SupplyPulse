@@ -1,6 +1,6 @@
-# SupplyPulse audit of `main` (commit 47a021e)
+# SupplyPulse audit of `main` (commit becae87)
 
-Date: 26 Nov 2026. Branch audited: `main` at `47a021e` (the same code is the starting point of `major-project`).
+Date: 26 Nov 2026. Branch audited: `main` at `becae87` (the same code is the starting point of `major-project`).
 How: read the code, plus offline checks only. **No code was changed and no Groq/LLM call was made.** The Shanghai and Suez numbers below come from running `main`'s own cost functions with PortWatch switched off (static utilisation) and no LLM call.
 
 Legend: **PASS** = fine as it is. **FAIL** = must be fixed before results are reported. **UNCLEAR** = cannot be decided from the code alone.
