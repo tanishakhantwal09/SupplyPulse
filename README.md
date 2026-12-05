@@ -4,7 +4,52 @@ An autonomous multi-agent LLM framework for supply chain disruption monitoring a
 Four agents (Supervisor, Route Optimization, Inventory, Financial Auditor) are coordinated with LangGraph.
 Deterministic code calculates every number; the LLM (openai/gpt-oss-20b on Groq) only writes the explanation.
 
-The full plan and all decisions are in [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md). The audit of the old code is in [docs/AUDIT.md](docs/AUDIT.md).
+## Quick start: the demo
+
+```bash
+python3 -m venv venv && venv/bin/pip install -r requirements.txt
+npm ci --prefix dev_dashboard
+./demo.sh --replay        # offline: three saved real runs, no key or dataset needed
+```
+
+Open http://localhost:5173/simulate. With a Groq key in `.env`, `./demo.sh` runs new simulations live: pick a port,
+a severity and a closure share, watch the four agents finish one by one, and see the plan on the map (receiving ports,
+ships per port, ships held at anchorage, the Cape of Good Hope bypass for Suez). http://localhost:5173/results shows the
+experiment results. More options are in section 6 below.
+
+## How it works
+
+- **Ship allocation:** diverted ships are shared across nearby ports by a capacity-constrained Wardrop (1952) user
+  equilibrium with BPR port congestion (U.S. Bureau of Public Roads 1964); no port is filled above 95% of capacity and
+  the rest wait at anchorage (Newell 1982 queue).
+- **Data:** port capacity and demand come from observed daily port calls and trade volumes (IMF PortWatch); news events
+  from GDELT 2.0; value per tonne of cargo from Verschuur, Koks & Hall (2022).
+- **Costs:** fuel, vessel time and EU ETS carbon (Directive (EU) 2023/959) are costed with sources. The trade-delay
+  cost is shown as cargo value × extra delay × r over a range of r, because r has no source yet, so there is no single
+  total (docs/OPEN_ITEMS.md).
+- **Honesty rules:** every number is computed by code or read from a cited source; constants without a source are
+  labelled ASSUMPTION; results use the development set only (the held-out set is kept for the final evaluation).
+
+## Status
+
+Stage 1 (honesty fixes), Stage 2a (no-LLM experiments, calibrated and run in full) and Stage 4 (API, live map, results
+page, cached replays) are done; release tag `v0.9-demo`. Planned: Stage 2b (LLM architecture and LLM-vs-code
+experiments), the 100-event labelling, the paper figures and the deployment. Results so far are development-set results,
+not final.
+
+- Plan and decisions: [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md)
+- Every open item, assumption and limitation: [docs/OPEN_ITEMS.md](docs/OPEN_ITEMS.md)
+- Experiments and results: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)
+- Audit of the old code and retired figures: [docs/AUDIT.md](docs/AUDIT.md), [docs/RETIRED.md](docs/RETIRED.md)
+
+## Data sources and licences
+
+- IMF PortWatch, Daily_Ports_Data and Daily_Chokepoints_Data (snapshots in `data/portwatch/`): "Sources: UN Global
+  Platform; IMF PortWatch (portwatch.imf.org)".
+- Verschuur, Koks & Hall (2022), Global port supply-chains, Mendeley Data, doi:10.17632/vzzy3b9gg4.1, CC BY 4.0
+  (selected files in `data/verschuur2022/`).
+- Map tiles © OpenStreetMap contributors.
+- GDELT 2.0 event data (the Parquet files are not in the repo).
 
 ## How to run
 
