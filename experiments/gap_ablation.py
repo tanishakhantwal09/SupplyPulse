@@ -241,6 +241,29 @@ def apply_demand(df, demand_source="portwatch", closure_share=None):
     return out, {k: int(v) for k, v in out["demand_source"].value_counts().items()}
 
 
+def relevance_filter(df, relevance_file, threshold=None):
+    """Keep the events the relevance stage marks relevant (keyword hit and score >= threshold), using the scores
+    saved by experiments/relevance_counts.py. Refuses a file from a sample or from another development file.
+    Returns (filtered frame, config entries for the result file)."""
+    from agents import relevance
+    threshold = relevance.THRESHOLD if threshold is None else threshold
+    saved = common.read_result_file(relevance_file)
+    cfg, res = saved["config"], saved["results"]
+    if cfg.get("sample_size") is not None:
+        raise ValueError("the relevance file comes from a sample; use the full development-set run")
+    if cfg.get("dev_file_sha256") != common.dev_file_info()["dev_file_sha256"]:
+        raise ValueError("the relevance file was computed on a different development file")
+    if cfg.get("relevance_model_revision") != relevance.MODEL_REVISION:
+        raise ValueError("the relevance file used another classifier revision")
+    ke = res["keyword_events"]
+    keep = {e for e, sc in zip(ke["event_id"], ke["score"]) if sc is not None and sc >= threshold}
+    out = df[df["event_id"].astype(str).isin(keep)]
+    return out, {"relevance_filter": True, "relevance_file": str(relevance_file), "relevance_threshold": threshold,
+                 "relevance_file_git_commit": cfg.get("git_commit"), "relevance_model_revision": relevance.MODEL_REVISION,
+                 "events_before_relevance_filter": len(df), "events_after_relevance_filter": len(out),
+                 "relevance_status": "SENSITIVITY run (Tanisha, 8 Dec 2026): the main results are not filtered"}
+
+
 def run(df, enforce_gate, radius_nm=None, scv=None, strategies=None, demand_source="portwatch", closure_share=None):
     """Run the ablation on a dataframe of development events."""
     common.require_gate_setting(enforce_gate)
@@ -303,6 +326,11 @@ def main(argv=None):
     p.add_argument("--capacity-percentile", type=float, default=None,
                    help=f"percentile of PortWatch daily port calls used as C_i (default {port_capacity.CAPACITY_PERCENTILE}; "
                         f"sensitivity {', '.join(map(str, port_capacity.SENSITIVITY_PERCENTILES))})")
+    p.add_argument("--relevance-file", default=None,
+                   help="sensitivity: keep only events the relevance stage marks relevant, read from a PROMOTED "
+                        "experiments/results/relevance_counts.json.gz (full development set, same dev file)")
+    p.add_argument("--relevance-threshold", type=float, default=None,
+                   help="classifier threshold with --relevance-file (default: agents/relevance.THRESHOLD, 0.5)")
     args = p.parse_args(argv)
     common.capture_git_state()   # git state at the START of the run
 
@@ -316,6 +344,9 @@ def main(argv=None):
     if args.co2_kg_per_nm is not None:
         carbon.CO2_KG_PER_NM = args.co2_kg_per_nm
     df = common.sample(common.load_dev(COLUMNS), args.sample, args.seed)
+    rel_config = {}
+    if args.relevance_file:            # relevance first, then the gate inside run() (8 Dec 2026, B2/B19)
+        df, rel_config = relevance_filter(df, args.relevance_file, args.relevance_threshold)
     enforce = args.gate == "enforce"
     strategies = [x.strip() for x in args.strategies.split(",")] if args.strategies else None
     scv = SERVICE_TIME_SCV if args.scv is None else args.scv
@@ -345,6 +376,7 @@ def main(argv=None):
                         "canals/straits: dataset severity-rule count (no PortWatch port mapping); "
                         "duration from the severity rule (ASSUMPTION)") if args.demand == "portwatch" else
                        "dataset vessels_affected (enrich_gdelt.py severity rule)",
+        **rel_config,
         "capacity_source": port_capacity.SOURCE,
         "capacity_percentile": q, "capacity_window": list(port_capacity.WINDOW),
         "capacity_status": ("cargo ports: percentile of observed daily port calls (vessel calls per day, all vessel "
