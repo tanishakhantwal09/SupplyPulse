@@ -25,7 +25,9 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
        feed on the shared rules (B17). **Done 8 Dec 2026:** `training_set_v2_original.parquet` is the development
        file; the gap ablation, scenario tables and published comparison were rerun and promoted (strategy summaries
        unchanged); the live feed and the simulator share `enrichment_rules.event_rule_fields`.
-    3. Relevance stage + labelling files (B2, B19).
+    3. Relevance stage + labelling files (B2, B19). **Built 8 Dec 2026:** `agents/relevance.py` (live order relevance -> gate -> agents),
+       development counts and a relevance-filtered gap-ablation sensitivity run (promoted), labelling README
+       and blind sheets (100 random + 100 keyword-matched held-out events). Waiting for the labels.
     4. Scenario sweep.
     5. Case studies.
     6. LLM-vs-code experiment only (`experiments/llm_vs_code_decision.py`, Section 4a), token estimate approved

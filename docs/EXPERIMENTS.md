@@ -382,6 +382,30 @@ Reading:
 - The **unstable M/G/1 share** of the capped plans (0.147) is not a planned overload: it comes from the waiting ships,
   which the evaluator adds to the arrivals at the ports that serve them.
 
+### Relevance stage (8 Dec 2026, OPEN_ITEMS B2, B19)
+
+`agents/relevance.py`: keyword prefilter on the URL slug (frozen list, ASSUMPTION), then the zero-shot classifier
+facebook/bart-large-mnli (Yin, Hay and Roth, EMNLP 2019; revision d7645e12) with the hypothesis "This news is about
+a disruption to ports, shipping or supply chains." Score = P(entailment) against contradiction; relevant if score >=
+0.5 (ASSUMPTION fixed in advance; 0.3 / 0.7 sensitivity). Applied to live GDELT events (relevance -> gate -> agents);
+the development-set experiments above are NOT filtered. Result: `experiments/results/relevance_counts.json.gz`
+(commit 1e31fa6, `git_dirty: false`, CPU, 311 s for the classifier).
+
+| Development set (435,889 events) | Threshold 0.3 | **Threshold 0.5** | Threshold 0.7 |
+|---|---|---|---|
+| after keywords | 6,356 (1.46%) | 6,356 (1.46%) | 6,356 (1.46%) |
+| after classifier | 4,629 (1.06%) | **4,080 (0.94%)** | 3,504 (0.80%) |
+| after gate (PROCEED) | 59 | **50** | 46 |
+
+The gate alone passes 13,272 events; only 103 of them have a shipping keyword. Most frequent keywords: ship 1,401,
+hurricane 705, port 661, houthi 642, strait 534. These counts say nothing yet about precision: that comes from the
+held-out labels (experiments/labeling/README.md).
+
+**Sensitivity: gap ablation on the relevant events** (`gap_ablation_relevance_0.5.json.gz`, commit 1bfc81d, gate
+enforced, threshold 0.5: 50 events, 40 distinct cases). SupplyPulse (capped UE): planned overload 0.000, queued
+0.055, average travel time 3.536 d (main run 3.526 d); capped SO 3.537 d, uncapped SO 3.554 d (planned overload
+0.466), nearest port 6.605 d (planned overload 0.940). Same ranking as the main run, on far fewer events.
+
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
 Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.py`) with the **extra-delay baseline of
