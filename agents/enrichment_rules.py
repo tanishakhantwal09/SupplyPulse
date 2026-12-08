@@ -148,3 +148,29 @@ def decision_fields(port, severity, affected_routes, freight_impact):
         "decision_financial_alert": freight_impact > 20,
         "decision_delay_recommended": severity == 'medium',
     }
+
+
+def event_rule_fields(port, severity, num_mentions=0):
+    """The rule-based fields of one event at `port` with `severity` (8 Dec 2026, B17).
+
+    One helper for every event built outside the dataset: the user simulator (agents/simulation.py) and the live
+    GDELT feed (experiments/live_demo.py). Same rules as enrich_gdelt.py built the dataset with, so a live or
+    simulated event looks like a development-set row with the same severity:
+      affected_routes       routes that call at the port (find_affected_routes)
+      affected_commodities  the dataset rule, sorted so the result is reproducible (ordered=True)
+      freight_impact_pct    estimate_freight_impact(severity, num_mentions) (event information; not costed)
+      vessels_affected      port-type rule; used only as the labelled FALLBACK (the pipeline takes PortWatch demand)
+      duration_hours        DURATION_MAP[severity]
+      decision_*            decision_fields(...) (the dataset's rule-based columns; the pipeline does not read them)
+    Every rule is an ASSUMPTION with no source, as in the dataset (docs/DATA_PIPELINE.md 6)."""
+    routes_here = find_affected_routes(port['port_id'])
+    freight = estimate_freight_impact(severity, num_mentions)
+    return {
+        "severity": severity,
+        "affected_routes": routes_here,
+        "affected_commodities": find_affected_commodities(port['port_id'], routes_here, ordered=True),
+        "freight_impact_pct": freight,
+        "vessels_affected": estimate_vessels(port, severity),
+        "duration_hours": DURATION_MAP[severity],
+        **decision_fields(port, severity, routes_here, freight),
+    }

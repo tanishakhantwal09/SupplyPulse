@@ -10,6 +10,8 @@ enrich_gdelt.py built dataset events, except that there is no news signal: a use
 - affected routes: routes that call at the port; affected commodities: the dataset rule, sorted for reproducibility
 - vessels_affected: the dataset's port-type rule, used only as the labelled FALLBACK for open-ocean bypass routes;
   every other location gets its demand from IMF PortWatch (agents/demand.py)
+- decision_*: the dataset's rule-based columns (not read by the pipeline)
+All of these come from enrichment_rules.event_rule_fields, which the live feed uses too (B17).
 """
 from datetime import datetime, timezone
 
@@ -38,7 +40,6 @@ def build_event(port_id, severity, closure_share=1.0, now=None):
     if not 0 < share <= 1:
         raise SimulationError("closure share must be in (0, 1]")
     now = now or datetime.now(timezone.utc)
-    routes_here = rules.find_affected_routes(port["port_id"])
     return {
         "event_id": f"SIM-{port['port_id']}-{severity}-{now.strftime('%Y%m%dT%H%M%S')}",
         "event_date": now.date().isoformat(),
@@ -50,12 +51,7 @@ def build_event(port_id, severity, closure_share=1.0, now=None):
         "port_type": port.get("port_type"),
         "port_strategic_importance": port.get("strategic_importance"),
         "distance_to_port_nm": 0.0,
-        "severity": severity,
-        "affected_routes": routes_here,
-        "affected_commodities": rules.find_affected_commodities(port["port_id"], routes_here, ordered=True),
-        "freight_impact_pct": rules.estimate_freight_impact(severity, 0),
-        "vessels_affected": rules.estimate_vessels(port, severity),
-        "duration_hours": rules.DURATION_MAP[severity],
+        **rules.event_rule_fields(port, severity, num_mentions=0),   # same helper as the live feed (B17)
         "closure_share": share,
         # No news signal for a user simulation: the gate is not applicable (it is never enforced for manual runs).
         "num_mentions": None, "goldstein_scale": None, "avg_tone": None, "source_url": None,

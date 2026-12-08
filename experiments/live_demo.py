@@ -6,7 +6,7 @@ import json
 import os
 import time
 import math
-from agents.enrichment_rules import MAX_EVENT_PORT_NM, find_nearest_port
+from agents.enrichment_rules import MAX_EVENT_PORT_NM, assign_severity, event_rule_fields, find_nearest_port
 from datetime import datetime, timezone, timedelta
 from agents.confidence import score_signal
 from agents.langgraph_orchestrator import run_supplypulse
@@ -299,20 +299,35 @@ def fetch_live_gdelt_event(hours_back=48, require_proceed=True):
         console.print(f"[red]No port within {MAX_EVENT_PORT_NM} nm of the live event; it is not mapped to a port.[/red]")
         return None, None
 
-    # ── Severity classification ───────────────────────────────────────────────
-    # ASSUMPTION: this live severity rule DIFFERS from enrich_gdelt.assign_severity,
-    # and the freight / vessels / duration values below ignore port type. They will be
-    # replaced by the dataset enrichment rules in Stage 4 (agents/simulation.py).
-    if goldstein <= -5 or (tone <= -8 and mentions >= 20) or mentions >= 100:
-        severity = 'critical'
-    elif goldstein <= -3 or (tone <= -5 and mentions >= 10) or mentions >= 40:
-        severity = 'high'
-    elif goldstein <= -1 or tone <= -3 or mentions >= 10:
-        severity = 'medium'
-    else:
-        severity = 'low'
+    # ── Severity and rule-based fields: the dataset's rules (OPEN_ITEMS B17, 8 Dec 2026) ─────────────────────
+    live_event = build_live_event(
+        event_id=event_id, event_date=event_date, location=location, lat=lat, lon=lon, goldstein=goldstein,
+        tone=tone, mentions=mentions, source_url=source_url, port=nearest_port, distance_nm=min_dist)
+    live_event.update({
+        # Gap 2 metadata
+        'confidence_score':           confidence,
+        'confidence_action':          action,
+        'signal_gate':                score_signal(mentions, goldstein, tone),
+        'gdelt_file_timestamp':       found_ts,
+    })
 
-    live_event = {
+    return live_event, found_ts
+
+
+def _or_zero(x):
+    """A missing news value counts as 0 for the severity rule and the freight estimate (the dataset never had one:
+    enrich_gdelt.py dropped events with fewer than 3 mentions). The gate still sees the missing value and rejects."""
+    return 0 if x is None or (isinstance(x, float) and math.isnan(x)) else x
+
+
+def build_live_event(*, event_id, event_date, location, lat, lon, goldstein, tone, mentions, source_url, port,
+                     distance_nm):
+    """A live GDELT event in the dataset's format, built with the dataset's rules (B17): severity from
+    assign_severity (the original label, as in the development file since 8 Dec 2026), and duration, freight,
+    vessels, routes, commodities and decision_* from enrichment_rules.event_rule_fields, the helper the user
+    simulator uses too."""
+    severity = assign_severity(_or_zero(goldstein), _or_zero(tone), _or_zero(mentions))
+    return {
         'event_id':                   event_id,
         'event_date':                 event_date,
         'event_location':             location,
@@ -323,31 +338,14 @@ def fetch_live_gdelt_event(hours_back=48, require_proceed=True):
         'num_mentions':               mentions,
         'source_url':                 source_url,
         'data_source':                'GDELT_LIVE_API',
-        'severity':                   severity,
-        'nearest_port_id':            nearest_port['port_id'],
-        'nearest_port_name':          nearest_port['name'],
-        'nearest_port_country':       nearest_port['country'],
-        'distance_to_port_nm':        round(min_dist, 1),
-        'port_type':                  nearest_port['port_type'],
-        'port_strategic_importance':  nearest_port['strategic_importance'],
-        'affected_routes':            json.dumps([]),
-        'affected_commodities':       json.dumps(
-            nearest_port.get('commodities', ['consumer_goods'])[:3]
-        ),
-        'freight_impact_pct':         48.0 if severity == 'critical' else 24.0 if severity == 'high' else 9.0,
-        'vessels_affected':           350  if severity == 'critical' else 180 if severity == 'high' else 80,
-        'duration_hours':             144  if severity == 'critical' else 72  if severity == 'high' else 36,
-        'decision_reroute':           severity in ['critical', 'high'],
-        'decision_financial_alert':   severity in ['critical', 'high'],
-        'decision_inventory_realloc': severity in ['critical', 'high'],
-        # Gap 2 metadata
-        'confidence_score':           confidence,
-        'confidence_action':          action,
-        'signal_gate':                score_signal(mentions, goldstein, tone),
-        'gdelt_file_timestamp':       found_ts,
+        'nearest_port_id':            port['port_id'],
+        'nearest_port_name':          port['name'],
+        'nearest_port_country':       port['country'],
+        'distance_to_port_nm':        round(distance_nm, 1),
+        'port_type':                  port['port_type'],
+        'port_strategic_importance':  port['strategic_importance'],
+        **event_rule_fields(port, severity, num_mentions=_or_zero(mentions)),
     }
-
-    return live_event, found_ts
 
 
 # ── Entry point ───────────────────────────────────────────────────────────────
