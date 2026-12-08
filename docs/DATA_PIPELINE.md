@@ -204,10 +204,10 @@ Where the other event sources stand:
 
 - **User simulator** (`agents/simulation.py`): the user picks the severity, and the duration follows it through
   `DURATION_MAP`, so the two agree.
-- **Live feed** (`experiments/live_demo.py`): it uses the same rule as `fix_severity.py`, so its severity matches the
-  stored dataset labels.
-- **OPEN_ITEMS B17**: it plans to switch the live feed to `assign_severity`. That would make the live feed match the
-  dataset's duration, freight and vessel columns, but no longer its stored `severity`.
+- **Live feed** (`experiments/live_demo.py`): until 8 Dec 2026 it used the same rule as `fix_severity.py` and
+  hand-set freight / vessel / duration values. **Since 8 Dec 2026 (OPEN_ITEMS B17)** it uses `assign_severity` and
+  `enrichment_rules.event_rule_fields`, the same helper as the user simulator, so a live event follows the same rules
+  as the development file (original label).
 
 This disagreement is OPEN_ITEMS B18. **Resolved 8 Dec 2026** (section 9): the development file now uses the
 original label, so `severity` and every derived column agree.
