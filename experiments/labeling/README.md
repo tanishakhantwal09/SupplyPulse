@@ -17,7 +17,11 @@ Neither sample contains an event that is in an older label file in this folder (
 The 200 events are shuffled together (seed 42) into **one sheet per reviewer**, so a reviewer cannot tell which
 sample an event came from:
 
-- `relevance_sheet_tanisha.csv`, `relevance_sheet_mirza.csv`: columns `event_id, url, port, label, basis`.
+- `relevance_sheet_tanisha.csv`, `relevance_sheet_mirza.csv`: columns `event_id, url, headline, port, label, basis`.
+  `headline` (added 8 Dec 2026, before any label was entered) is the page `<title>`, fetched with `fetch_title` from
+  `fetch_headlines.py`; the same text is in both sheets. It is empty for the 85 of 200 pages that could not be
+  read: no answer or an error (72), or a page that gave no headline, such as a bot check, a region block or only the
+  site's name (13). Text that had been read in the wrong encoding was repaired (2 headlines).
 - `relevance_sample_key.csv`: which sample each event is in. Reviewers do not open it.
 
 The sheets show no keyword hits, classifier score or gate result. `label_sheet.csv` (100 random held-out events,
@@ -48,8 +52,8 @@ Fill `label` with **yes** or **no**, and `basis` with **article** or **url_only*
 
 Rules:
 
-- You may open the article. Write `basis = article` if you read it, `basis = url_only` if the link is dead or the
-  page cannot be read and you judged from the URL alone.
+- Read the headline; open the article if the headline is unclear or empty. basis = article if you read the headline
+  or article, url_only if neither could be read.
 - **Label independently. Do not discuss any event until both sheets are complete.** Disagreements are settled
   afterwards by discussion and recorded in the `adjudicated` column of the key file.
 - Do not change `event_id`, `url` or `port`, and do not sort or delete rows.
