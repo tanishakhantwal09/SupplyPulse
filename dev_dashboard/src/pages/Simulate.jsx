@@ -334,6 +334,9 @@ export default function Simulate() {
             <ol className="space-y-1.5 text-xs mono">
               {(run?.messages || []).map((m, i) => (
                 <li key={i} className="flex gap-3">
+                  {m.type === 'relevance' && <span className="text-neutral-400">{m.applied
+                    ? `Relevance: ${m.relevant ? 'relevant' : 'not relevant'}${m.score != null ? ` (score ${Number(m.score).toFixed(3)})` : ''}: ${m.reason}`
+                    : 'Relevance: not applied (live GDELT events only)'}</span>}
                   {m.type === 'gate' && <span className="text-neutral-400">{run.gateApplicable === false
                     ? 'Signal gate: not applicable (user simulation: no news signal)'
                     : `Signal gate: ${m.action} (score ${m.score}), ${m.enforced ? 'enforced' : 'not enforced (manual scenario)'}`}</span>}

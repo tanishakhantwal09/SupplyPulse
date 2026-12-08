@@ -270,7 +270,9 @@ export function RunStatusBanner() {
   } else if (!r) {
     msgs.push([NEUTRAL, `No run yet for ${selectedEvent?.nearest_port_name ?? 'this event'}. Press Run Pipeline.`]);
   } else {
-    if (r.status === 'gated') {
+    if (r.status === 'gated' && r.stopped_by === 'relevance') {
+      msgs.push([AMBER, `Live event stopped by the relevance stage: ${r.relevance?.reason}. The signal gate was not reached and no plan was computed.`]);
+    } else if (r.status === 'gated') {
       msgs.push([AMBER, `Live event gated: ${g?.action} (score ${g?.score}). ${g?.reason}. No plan was computed.`]);
     } else if (g && g.enforced === false) {
       // Gate policy: manual scenarios always run; the score is shown, not enforced.

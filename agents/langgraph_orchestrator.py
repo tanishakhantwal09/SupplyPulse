@@ -1,7 +1,9 @@
 """LangGraph orchestration of the four SupplyPulse agents.
 
-Flow: signal gate -> Supervisor -> Route -> Inventory -> Financial -> final decision.
-If the gate does not say PROCEED, no agent runs and the result says why.
+Flow: relevance -> signal gate -> Supervisor -> Route -> Inventory -> Financial -> final decision.
+Relevance (agents/relevance.py, 8 Dec 2026, B2/B19) is applied to live GDELT events only, like the gate: a live
+event that is not about ports, shipping or supply chains stops there; if the classifier cannot run, the run fails
+and says so (no fallback). If the gate does not say PROCEED, no agent runs and the result says why.
 
 Gap 3 (Turpin et al., NeurIPS 2023): every number in the result is computed by
 code and recorded in the attribution file; LLM text is explanation only.
@@ -16,8 +18,8 @@ from rich import box
 from rich.panel import Panel
 from rich.table import Table
 
-from agents import demand, llm_utils
-from agents.confidence import PROCEED, gate_event, outcome_reason
+from agents import demand, llm_utils, relevance
+from agents.confidence import PROCEED, gate_event, is_live, outcome_reason
 from agents.financial_auditor_agent import financial_auditor_agent
 from agents.inventory_agent import inventory_agent
 from agents.llm_utils import console
@@ -33,6 +35,8 @@ RESPONSE_TARGET_SECONDS = 30  # BUILD_PLAN section 1: plan within 30 seconds.
 class SupplyPulseState(TypedDict):
     event: dict
     enforce_gate: Optional[bool]
+    enforce_relevance: Optional[bool]
+    relevance: Optional[dict]
     gate: Optional[dict]
     supervisor_assessment: Optional[str]
     route_output: Optional[dict]
@@ -86,6 +90,31 @@ def _timed(name, fn):
                             "summary": _summary(name, state)})
         return out
     return node
+
+
+def relevance_node(state):
+    """Relevance stage: live GDELT events only (manual scenarios and dataset events are not filtered), unless the
+    caller overrides it. relevance.RelevanceUnavailable is raised, so the run fails and reports it."""
+    event = state["event"]
+    applied = is_live(event) if state["enforce_relevance"] is None else bool(state["enforce_relevance"])
+    if applied:
+        rel = {**relevance.assess(event.get("source_url")), "applied": True}
+        rel["reason"] = ("relevant: keyword hit and classifier score at or above the threshold" if rel["relevant"]
+                         else "not relevant: no keyword in the URL slug" if not rel["keyword_pass"]
+                         else "not relevant: classifier score below the threshold")
+    else:
+        rel = {"applied": False, "relevant": None,
+               "reason": "relevance stage applies to live GDELT events only; this event is not filtered"}
+    state["relevance"] = rel
+    _report(state, {"type": "relevance", "applied": rel["applied"], "relevant": rel["relevant"],
+                    "score": rel.get("score"), "reason": rel["reason"]})
+    console.print(f"  Relevance: {rel['reason']}")
+    return state
+
+
+def route_after_relevance(state):
+    rel = state["relevance"]
+    return "not_relevant" if rel["applied"] and not rel["relevant"] else "gate"
 
 
 def gate_node(state):
@@ -165,6 +194,7 @@ def _base_result(state, status):
         "event_date": str(event.get("event_date", "N/A")),
         "analysis_date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "severity": event["severity"].upper(),
+        "relevance": state.get("relevance"),
         "signal_gate": state["gate"],
         "agents_activated": list(state["agents_activated"]),
         "agent_timings_seconds": dict(state["timings"]),
@@ -179,11 +209,30 @@ def _base_result(state, status):
 
 def gated_node(state):
     result = _base_result(state, "gated")
+    result["stopped_by"] = "signal_gate"
     result["decision"] = state["gate"]["action"]
     result["decision_basis"] = "Live event: the signal gate did not reach PROCEED, so no agent was run."
     result["total_response_time_seconds"] = round(time.time() - state["start_time"], 2)
     state["final_decision"] = result
     _save(result, {"metadata": result, "note": "Gated event: no plan was computed."})
+    return state
+
+
+def not_relevant_node(state):
+    """A live event the relevance stage rejected: the gate is not applied and no agent runs. The gate score is still
+    computed and shown (marked as not reached), so the result has the same fields as a gated one."""
+    g = gate_event(state["event"])
+    g["reached"] = False
+    g["reason"] = "Not reached: the relevance stage stopped the event first."
+    state["gate"] = g
+    result = _base_result(state, "gated")
+    result["stopped_by"] = "relevance"
+    result["decision"] = "NOT_RELEVANT"
+    result["decision_basis"] = ("Live event: the relevance stage found it is not about ports, shipping or supply "
+                                f"chains ({state['relevance']['reason']}), so no agent was run.")
+    result["total_response_time_seconds"] = round(time.time() - state["start_time"], 2)
+    state["final_decision"] = result
+    _save(result, {"metadata": result, "note": "Not-relevant event: no plan was computed."})
     return state
 
 
@@ -348,6 +397,8 @@ def _save(result, attribution):
 
 def build_graph():
     g = StateGraph(SupplyPulseState)
+    g.add_node("relevance", relevance_node)
+    g.add_node("not_relevant", not_relevant_node)
     g.add_node("gate", gate_node)
     g.add_node("supervisor", _timed("supervisor", supervisor_node))
     g.add_node("route_optimization", _timed("route_optimization", route_node))
@@ -355,7 +406,8 @@ def build_graph():
     g.add_node("financial_auditor", _timed("financial_auditor", financial_node))
     g.add_node("final_decision", _timed("final_decision", final_decision_node))
     g.add_node("gated", gated_node)
-    g.set_entry_point("gate")
+    g.set_entry_point("relevance")
+    g.add_conditional_edges("relevance", route_after_relevance, {"gate": "gate", "not_relevant": "not_relevant"})
     g.add_conditional_edges("gate", route_after_gate, {"supervisor": "supervisor", "gated": "gated"})
     g.add_edge("supervisor", "route_optimization")
     g.add_edge("route_optimization", "inventory")
@@ -363,14 +415,16 @@ def build_graph():
     g.add_edge("financial_auditor", "final_decision")
     g.add_edge("final_decision", END)
     g.add_edge("gated", END)
+    g.add_edge("not_relevant", END)
     return g.compile()
 
 
-def run_supplypulse(event, enforce_gate=None, progress=None):
+def run_supplypulse(event, enforce_gate=None, progress=None, enforce_relevance=None):
     """Run the pipeline on one event and return the final result dict.
 
     enforce_gate=None follows the gate policy (enforced for live GDELT events only;
     manual scenarios always run). True/False overrides it (experiments only).
+    enforce_relevance: the same for the relevance stage (None = live GDELT events only).
     progress: optional callback, called with one message as each agent finishes (Stage 4 stream).
     Errors (unknown port, no alternates, LLM failure) are raised, never hidden.
     """
@@ -378,7 +432,8 @@ def run_supplypulse(event, enforce_gate=None, progress=None):
     # Diverted ships = PortWatch mean daily calls x closure share (agents/demand.py); the dataset's own
     # count is kept as dataset_vessels_affected. Canals/straits fall back to the dataset count.
     event = demand.apply_to_event(event)
-    state = SupplyPulseState(event=event, enforce_gate=enforce_gate, gate=None,
+    state = SupplyPulseState(event=event, enforce_gate=enforce_gate, enforce_relevance=enforce_relevance,
+                             relevance=None, gate=None,
                              supervisor_assessment=None, route_output=None, inventory_output=None,
                              financial_output=None, final_decision=None, start_time=time.time(),
                              agents_activated=[], timings={}, progress=progress)

@@ -9,6 +9,7 @@ import math
 from agents.enrichment_rules import MAX_EVENT_PORT_NM, assign_severity, event_rule_fields, find_nearest_port
 from datetime import datetime, timezone, timedelta
 from agents.confidence import score_signal
+from agents import relevance
 from agents.langgraph_orchestrator import run_supplypulse
 from agents.reference_data import DATA_DIR
 from rich.console import Console
@@ -242,6 +243,19 @@ def fetch_live_gdelt_event(hours_back=48, require_proceed=True):
         f"[cyan][TONE]:[/cyan] {tone} | "
         f"[cyan][MENTIONS]:[/cyan] {mentions}"
     )
+
+    # ── Relevance stage first (8 Dec 2026, B2/B19): relevance -> gate -> agents ──────────────────────────────
+    # In this standalone demo (require_proceed=True) the event is checked here, before the gate. The API and the
+    # dev server pass require_proceed=False; the pipeline (agents/langgraph_orchestrator.py) then applies the same
+    # stage. relevance.RelevanceUnavailable is not caught: the demo stops and says why.
+    if require_proceed:
+        rel = relevance.assess(source_url)
+        console.print(f"  [yellow]→[/yellow] [cyan][RELEVANCE]:[/cyan] keywords {rel['keyword_hits'] or 'none'}; "
+                      f"score {rel['score'] if rel['score'] is None else round(rel['score'], 3)}; "
+                      f"{'relevant' if rel['relevant'] else 'NOT relevant'} (threshold {rel['threshold']})")
+        if not rel['relevant']:
+            console.print("[yellow]Not about ports, shipping or supply chains: the pipeline is not run.[/yellow]")
+            return None, None
 
     # ── Gap 2: Epistemic confidence check ────────────────────────────────────
     confidence, action, reason = compute_confidence_score(event_row)

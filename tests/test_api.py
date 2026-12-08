@@ -59,10 +59,12 @@ def test_stream_sends_one_message_per_step_then_final():
                 break
     assert [m.get("agent") for m in msgs if m["type"] == "agent"] == [
         "supervisor", "route_optimization", "inventory", "financial_auditor"]
-    assert msgs[0]["type"] == "gate" and msgs[-1]["status"] == "completed"
+    # relevance first (not applied to a user simulation), then the gate (8 Dec 2026, B2/B19)
+    assert [m["type"] for m in msgs[:2]] == ["relevance", "gate"] and msgs[0]["applied"] is False
+    assert msgs[-1]["status"] == "completed"
     # a late client gets the whole history again
     with client.websocket_connect(f"/runs/{run_id}/stream") as ws:
-        assert ws.receive_json()["type"] == "gate"
+        assert ws.receive_json()["type"] == "relevance"
 
 
 def test_unknown_run_is_404_and_stream_says_so():
@@ -149,12 +151,30 @@ def test_replay_only_mode_switches_live_runs_off(monkeypatch):
     assert client.get("/health").json()["replay_only"] is True
 
 
-def test_live_endpoints_use_the_live_feed_and_report_no_data(monkeypatch):
+def test_live_endpoints_use_the_live_feed_and_report_no_data(monkeypatch, fake_relevance):
+    fake_relevance(0.9)
     monkeypatch.setattr(api, "fetch_live_event", lambda: (None, None))
     assert client.get("/live").json()["live"] is False
     assert client.post("/live").status_code == 404
-    live = dict(SHANGHAI_CRITICAL, data_source="GDELT_LIVE_API", num_mentions=3, goldstein_scale=-1.0, avg_tone=-2.5)
+    live = dict(SHANGHAI_CRITICAL, data_source="GDELT_LIVE_API", num_mentions=3, goldstein_scale=-1.0, avg_tone=-2.5,
+                source_url="https://news.example.com/port-of-shanghai-closed-by-typhoon")
     monkeypatch.setattr(api, "fetch_live_event", lambda: (live, "20261204100000"))
     assert client.get("/live").json()["event"]["data_source"] == "GDELT_LIVE_API"
     run = _wait(client.post("/live").json()["run_id"])
     assert run["status"] == "gated"                      # weak live signal: the gate is enforced for live events
+
+
+def test_live_event_not_about_shipping_stops_at_relevance(monkeypatch, fake_relevance):
+    fake_relevance(0.1)
+    live = dict(SHANGHAI_CRITICAL, data_source="GDELT_LIVE_API", source_url="https://news.example.com/port-harcourt-crime")
+    monkeypatch.setattr(api, "fetch_live_event", lambda: (live, "20261208100000"))
+    run = _wait(client.post("/live").json()["run_id"])
+    assert run["status"] == "gated" and run["result"]["stopped_by"] == "relevance"
+    assert [m["type"] for m in run["messages"]][:1] == ["relevance"] and "gate" not in [m["type"] for m in run["messages"]]
+
+
+def test_live_run_fails_and_says_so_when_the_classifier_is_unavailable(monkeypatch):
+    live = dict(SHANGHAI_CRITICAL, data_source="GDELT_LIVE_API", source_url="https://news.example.com/port-strike")
+    monkeypatch.setattr(api, "fetch_live_event", lambda: (live, "20261208100000"))
+    run = _wait(client.post("/live").json()["run_id"])
+    assert run["status"] == "failed" and "RelevanceUnavailable" in run["error"]

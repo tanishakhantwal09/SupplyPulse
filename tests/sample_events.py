@@ -59,5 +59,8 @@ UNKNOWN_PORT = {**SHANGHAI_CRITICAL, "event_id": "TEST_UNKNOWN",
 USER_SIMULATED = {**WEAK_SIGNAL, "event_id": "TEST_SIM", "data_source": "USER_SIMULATION"}
 
 # Live GDELT events: the only ones the gate is enforced for.
-LIVE_WEAK = {**WEAK_SIGNAL, "event_id": "TEST_LIVE_WEAK", "data_source": "GDELT_LIVE_API"}
-LIVE_STRONG = {**SHANGHAI_CRITICAL, "event_id": "TEST_LIVE_STRONG", "data_source": "GDELT_LIVE_API"}
+# Live events carry a URL with a shipping keyword, so the relevance stage passes them on when a test fakes a high score.
+LIVE_URL = "https://news.example.com/world/typhoon-shuts-port-of-shanghai-ships-wait"
+LIVE_WEAK = {**WEAK_SIGNAL, "event_id": "TEST_LIVE_WEAK", "data_source": "GDELT_LIVE_API", "source_url": LIVE_URL}
+LIVE_STRONG = {**SHANGHAI_CRITICAL, "event_id": "TEST_LIVE_STRONG", "data_source": "GDELT_LIVE_API",
+               "source_url": LIVE_URL}

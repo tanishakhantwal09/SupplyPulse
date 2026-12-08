@@ -121,17 +121,19 @@ def test_runs_are_deterministic():
     assert a["ship_allocation"] == b["ship_allocation"]
 
 
-def test_live_weak_signal_is_gated_and_no_agent_runs():
+def test_live_weak_signal_is_gated_and_no_agent_runs(fake_relevance):
+    fake_relevance(0.9)
     r = run_supplypulse(LIVE_WEAK)
-    assert r["status"] == "gated"
+    assert r["status"] == "gated" and r["stopped_by"] == "signal_gate" and r["relevance"]["relevant"] is True
     assert r["signal_gate"]["enforced"] is True
     assert r["agents_activated"] == []
     assert "recommended_alternate_port" not in r
 
 
-def test_live_strong_signal_runs():
+def test_live_strong_signal_runs(fake_relevance):
+    fake_relevance(0.9)
     r = run_supplypulse(LIVE_STRONG)
-    assert r["status"] == "completed"
+    assert r["status"] == "completed" and r["relevance"]["applied"] is True
     assert r["signal_gate"]["action"] == "PROCEED" and r["signal_gate"]["enforced"] is True
 
 
@@ -145,7 +147,30 @@ def test_manual_scenario_always_runs_but_shows_the_gate(event):
     assert g["action"] == "REJECTED" and g["score"] == pytest.approx(0.1215, abs=1e-3)
 
 
-def test_gate_can_be_forced_for_experiments():
+def test_live_event_not_relevant_stops_before_the_gate(fake_relevance):
+    """Order for live events: relevance -> gate -> agents (8 Dec 2026, B2/B19)."""
+    fake_relevance(0.2)
+    r = run_supplypulse(LIVE_STRONG)                       # strong signal, but not about shipping
+    assert r["status"] == "gated" and r["stopped_by"] == "relevance" and r["decision"] == "NOT_RELEVANT"
+    assert r["agents_activated"] == [] and r["signal_gate"]["reached"] is False
+    r = run_supplypulse({**LIVE_STRONG, "source_url": "https://n.com/doctor-arrested-in-multan"})
+    assert r["stopped_by"] == "relevance" and r["relevance"]["keyword_pass"] is False and r["relevance"]["score"] is None
+
+
+def test_classifier_failure_stops_a_live_run_and_says_so():
+    from agents.relevance import RelevanceUnavailable
+    with pytest.raises(RelevanceUnavailable):
+        run_supplypulse(LIVE_STRONG)                       # conftest: the classifier is unavailable offline
+
+
+@pytest.mark.parametrize("event", [WEAK_SIGNAL, USER_SIMULATED], ids=["dataset-event", "user-simulation"])
+def test_relevance_is_not_applied_to_manual_or_dataset_events(event):
+    r = run_supplypulse(event)                             # the classifier would raise if it were called
+    assert r["relevance"]["applied"] is False and r["status"] == "completed"
+
+
+def test_gate_can_be_forced_for_experiments(fake_relevance):
+    fake_relevance(0.9)
     assert run_supplypulse(WEAK_SIGNAL, enforce_gate=True)["status"] == "gated"
     assert run_supplypulse(LIVE_WEAK, enforce_gate=False)["status"] == "completed"
 
