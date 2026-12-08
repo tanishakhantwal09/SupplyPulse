@@ -10,7 +10,7 @@ the held-out set (186,810 events) has not been used.
 | Type | Done | Open | Planned |
 |---|---|---|---|
 | A. Build and correctness items | 31 | 0 | – |
-| B. Open items and decisions | 9 done | 13 | – |
+| B. Open items and decisions | 9 done | 14 | – |
 | C. Constants still labelled ASSUMPTION | 7 done | 38 | – |
 | D. Limitations (to state in the paper) | – | 14 | – |
 | E. Planned stages | 3 done (E7–E9) | – | 7 planned; E2, E3 future work |
@@ -80,6 +80,7 @@ cost**, **B2/B19 enrichment noise and candidate events** (Phase 3), and the **AS
 | B20 | **Reproducibility gaps in the dataset build.** Six of the seven raw year files and the download log are gone, so 3,251,756 cannot be re-checked (2023 recomputes exactly); the CSV → Parquet script is not in the repo; `affected_commodities` (Python set order) and `decision_estimated_cost_usd` (unseeded random) would differ in a rerun. | open | docs/DATA_PIPELINE.md 6.5 | State as a limitation. Option, not a task: the missing raw files could be downloaded again from GDELT (public data) with `fetch_gdelt_master.py`'s settings (09:00 and 16:30 UTC files, the 30 countries) if a full recount is ever needed. |
 | B21 | **Old dataset scripts.** (a) `enrich_gdelt.py` and `clean_gdelt_bulk.py` swap the names of GDELT columns 27/28 (`EventBaseCode`/`EventRootCode`): checked 8 Dec 2026, no effect on the 622,699 (the columns are never read); it only changes 729 of 909 `disruption_type` labels in the unused `gdelt_bulk_clean.csv` / `real_data.csv`. (b) `split_dataset.py` writes to the same file names as `merge_enriched.py`. (c) `fetch_gdelt_master.py` would misalign columns if it resumed mid-year. | open | docs/DATA_PIPELINE.md 7 | Mark `split_dataset.py`, `fetch_gdelt_bulk.py`, `clean_gdelt_bulk.py` and `merge_gdelt.py` as outdated (header comment) or move them to an `old/` folder, after Tanisha's yes. Not urgent: nothing current uses them. |
 | B22 | **EDA notebook wording.** `notebooks/SupplyPulse_EDA.ipynb` and `create_eda_notebook.py` call the 622,699 "disruption events". | open | docs/DATA_PIPELINE.md | Left as is (old generated artifact). Reword to "candidate events" if the notebook is regenerated. |
+| B23 | `experiments/live_demo.py` still pre-selects its live event with the old substring keyword filter (`is_valid_supply_chain_event`: URL, location and actor names) before the relevance stage runs. Demo only: the API and the pipeline apply `agents/relevance.py`. | after paper submission (Tanisha, 8 Dec 2026) | experiments/live_demo.py | Replace the pre-selection with `agents/relevance.py` (keywords, then classifier). |
 ## C. Constants still labelled ASSUMPTION (no source yet)
 
 | # | Constant (value) | File | Status | What is needed to close it |
