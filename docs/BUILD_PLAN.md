@@ -10,17 +10,21 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
   complete.
 - **Code:** the lost major-project code was rebuilt from Section 4a on branch `major-project`
   (github.com/tanishakhantwal09/SupplyPulse), committed in small steps and pushed after each. `main` was fast-forwarded
-  to `major-project` on 5 Dec 2026 and follows it.
+  to `major-project` on 5 Dec 2026 (c3384f3) and has not been moved since: `major-project` is ahead of it and is the
+  branch to work on.
 - **Done:** Stage 1 (honesty fixes), the audit (docs/AUDIT.md), Stage 2a (no-LLM experiments, calibrated, run in
   full on the development set), the cost model (1 Dec 2026), Stage 4 (API, live map, results page, replays; tag
-  `v0.9-demo`) and Phase 1 (docs/DATA_PIPELINE.md, 8 Dec 2026). See Section 4a and docs/EXPERIMENTS.md.
+  `v0.9-demo`), Phase 1 (docs/DATA_PIPELINE.md, 8 Dec 2026) and Phase 1b (one severity label and the live feed on the
+  shared rules, 8 Dec 2026). See Section 4a and docs/EXPERIMENTS.md.
 - **Plan to the paper (Tanisha, 8 Dec 2026; replaces the earlier 10-phase list of the same day):**
   - The paper goes to a **Scopus-indexed conference**. **Code freeze: 20 Dec 2026.**
   - Order (each step: a short list first, then Tanisha's "yes"; after it, tests + dashboard build, small commits,
     push, BUILD_PLAN and OPEN_ITEMS updated, report):
     1. Data pipeline documentation (docs/DATA_PIPELINE.md). **Done 8 Dec 2026.**
     2. Phase 1b: one severity label (B18; decided 8 Dec 2026: the ORIGINAL label, assign_severity), then the live
-       feed on the shared rules (B17).
+       feed on the shared rules (B17). **Done 8 Dec 2026:** `training_set_v2_original.parquet` is the development
+       file; the gap ablation, scenario tables and published comparison were rerun and promoted (strategy summaries
+       unchanged); the live feed and the simulator share `enrichment_rules.event_rule_fields`.
     3. Relevance stage + labelling files (B2, B19).
     4. Scenario sweep.
     5. Case studies.
@@ -154,14 +158,16 @@ Each gap is tied to a cited paper and a measurable before/after.
 
 - **Now:** Python 3.14, LangGraph, Groq API (openai/gpt-oss-20b), pandas, Parquet, IMF PortWatch (ArcGIS REST),
   GDELT 2.0; a small development API server (`dev_dashboard/server.py`, Python http.server, strict JSON);
-  React 19 + Vite + Tailwind dashboard (`dev_dashboard/`, about 3,700 lines of JSX); pytest (276 tests, offline).
-  About 8,500 lines of Python outside the tests.
-- **Planned (Stage 4 and later):** FastAPI with a WebSocket progress stream and Uvicorn, a Leaflet `/simulate` map,
-  PostgreSQL, Docker, Vercel/Render.
+  FastAPI + Uvicorn API with a WebSocket progress stream (`api/main.py`, Stage 4); React 19 + Vite + Tailwind
+  dashboard with a Leaflet `/simulate` map (`dev_dashboard/`, about 4,200 lines of JSX); pytest (329 tests, offline,
+  8 Dec 2026). About 9,700 lines of tracked Python outside the tests (old dataset scripts included).
+- **After paper submission (8 Dec 2026 plan):** PostgreSQL, Docker, deployment (Vercel/Render), retiring the old
+  port-5001 dev server (`dev_dashboard/server.py`).
 
 ## 4. Code status
 
-- **Branch `major-project`** holds all the rebuilt work; `main` is the old minor-project code (becae87, 26 Sep 2026).
+- **Branch `major-project`** holds all the rebuilt work, Stage 4 included. `main` was fast-forwarded to it on
+  5 Dec 2026 (c3384f3); the old minor-project code (becae87, 26 Sep 2026) is in its history.
 - **History:** the original Stages 1–4 commits (a8770bf, 5ff2581, f583b0b, 3 Nov 2026) were lost with a reset cloud
   workspace; they were never on GitHub. On 26 Nov 2026 Tanisha's local edits were saved (branch `my-local-edits`),
   main was audited (docs/AUDIT.md) and the stages are being rebuilt from Section 4a.
@@ -193,7 +199,9 @@ Each gap is tied to a cited paper and a measurable before/after.
     value copied from the PDFs with page and table (`experiments/published_values.json`).
   - `experiments/labelling_kit.py`: ready; waits for the two reviewers' labels.
   - `experiments/llm_number_check.py`: number-and-wording check of the LLM texts.
-- **Stage 2b — planned and approved 1 Dec 2026, starts after the cost model is merged into `major-project`:**
+- **Stage 2b — approved 1 Dec 2026. Changed by the 8 Dec 2026 plan (Section 0): only the LLM-vs-code experiment is
+  built; `agents/architectures.py` and the architecture benchmark are future work, not built.** The original
+  specification is kept below for the record:
   - `agents/architectures.py`: sequential (Supervisor → Route → Inventory → Financial), parallel (Route and Inventory
     side by side; Inventory then uses the nearest-port rule) and supervisor-routed (an **LLM routing call** picks the
     agents; invalid routing JSON → fall back to the severity code rule and count it as a failure; report routing
@@ -215,7 +223,7 @@ Each gap is tied to a cited paper and a measurable before/after.
     requests/min, 1,000 requests/day, 8K tokens/min, 200K tokens/day. **Never above 180K tokens a day**; the token
     estimate for each day is shown to Tanisha before that day's run. About 750K tokens in all, about 5 days.
 
-**Stage 4: application — built on branch `stage4-api-map` (4 Dec 2026), not merged until Tanisha checks it in Chrome.** Start it with `./demo.sh` (`--offline`, `--replay`); see README section 6. Bypass routes on the map are drawn on the Verschuur et al. (2022) maritime network; the dataset enrichment rules moved to `agents/enrichment_rules.py` (unchanged) so simulated and live events use them.
+**Stage 4: application — DONE: built on branch `stage4-api-map` (4 Dec 2026), merged into `major-project` (tag `v0.9-demo`).** Start it with `./demo.sh` (`--offline`, `--replay`); see README section 6. Bypass routes on the map are drawn on the Verschuur et al. (2022) maritime network; the dataset enrichment rules moved to `agents/enrichment_rules.py` (unchanged) so simulated and live events use them.
 - `api/main.py` (FastAPI): POST /simulate (event for any of the 50 ports, same rules as the enrichment,
   `agents/simulation.py`), POST /runs, WS /runs/{id}/stream, GET /runs/{id}, GET /results; failed runs reported as
   failed; live feed with the 800 nm distance limit.
@@ -229,14 +237,17 @@ The complete list (open items, every ASSUMPTION constant, limitations, planned s
 
 1. **Cost model (B1):** replaced on 1 Dec 2026 with sourced parts (Section 2). Still open: the daily time cost r
    (Hummels & Schaur 2013, PDF to be added); until then no single total.
-2. **Enrichment noise (B2):** irrelevant news tagged critical (e.g. a Multan crime story); experiment planned.
-3. **Live-feed distance limit (B3):** the live demo maps an event to the nearest port with no limit (Kuwait → Genoa).
+2. **Enrichment noise and candidate events (B2, B19):** irrelevant news in the dataset (e.g. a Multan crime story),
+   no event-type filter; the relevance stage is step 3 of the 8 Dec 2026 plan.
+3. **Live feed (B3, B17): done.** The 800 nm port limit (4 Dec 2026) and the dataset's rules for severity and the
+   event fields (8 Dec 2026).
 4. **Gate passes few events (B4):** 3% of development events reach PROCEED (516 of 520 critical with the original
    severity label, not evidence of detection quality since both read the same inputs, OPEN_ITEMS D14); score against the labels.
 5. **Constants still ASSUMPTION:** p_i = 1.0 d, RHO_MAX 0.95, radius 1,500 nm, severity → duration, REROUTE rule,
    closure share, FALLBACK counts, EUR → USD 1.08 and others (OPEN_ITEMS C1–C42).
 6. **Limitations for the paper:** great-circle distances, canal closure as one diversion leg, event footprint, M/G/1
-   steady state, CO2 without a speed term, calls not ship size (OPEN_ITEMS D1–D12).
+   steady state, CO2 without a speed term, calls not ship size, gate and severity rule sharing inputs (OPEN_ITEMS
+   D1–D14).
 
 ## 6. Audit checklist (done 26 Nov 2026, docs/AUDIT.md; keep as the standard)
 
