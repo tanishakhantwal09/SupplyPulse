@@ -1,4 +1,4 @@
-# Data pipeline: from 3,251,756 raw GDELT events to 622,699 enriched events
+# Data pipeline: from 3,251,756 raw GDELT events to 622,699 candidate events
 
 Written 6 Dec 2026 from the code and the saved data (read-only; nothing was changed or re-run). Every count below
 says where it comes from:
@@ -6,6 +6,11 @@ says where it comes from:
 - **Logged**: printed by a script and kept (notebook output or `dataset_summary.txt` on branch `my-local-edits`).
 - **Recomputed**: counted again on 6 Dec 2026 from the files that still exist (read-only).
 - **Stated**: written in docs/BUILD_PLAN.md with no log or file behind it in the repo.
+
+**Name used here: "candidate events", not "disruption events".** The filters keep negative, much-mentioned news near
+a port; they do not check that the news is about a disruption. There is no event-type filter, and 60 % of the kept
+2023 events are cooperation news (section 6.2). Whether an event is a real disruption is what the 100-event labelling
+and the relevance experiment (Phase 3) are for.
 
 ## 1. The short answer
 
@@ -16,7 +21,7 @@ says where it comes from:
    coordinates, and **one of the 50 SupplyPulse ports is within 800 nm** of where it happened. It then added port,
    routes, commodities, severity, duration, freight impact, vessel count and "decision" columns.
 3. `merge_enriched.py` joined the years, dropped repeated event ids, shuffled (seed 42) and split 70/30.
-   Result: **622,699 events** = 435,889 development + 186,810 held-out (Logged and Recomputed).
+   Result: **622,699 candidate events** = 435,889 development + 186,810 held-out (Logged and Recomputed).
 4. `fix_severity.py` later **replaced the `severity` label** of the merged file with a different rule. It changed no
    rows, but it changed 472,607 labels (section 6.1).
 5. The CSVs were converted to Parquet by a script that is not in the repo (docs/AUDIT.md section 4).
@@ -118,7 +123,7 @@ file were read, for this check.)
 | 0 | GDELT 2.0, 4,822 export files (2 a day), 2020-01-01 – 2026-08-07 | not recorded | – | – |
 | 1 | Actor1/Actor2 in the 30 countries; identical rows removed | **3,251,756** | not recorded | Stated (BUILD_PLAN, 26 Nov 2026) |
 | 2–3 | Enrichment filters (tone, mentions, coordinates, 800 nm) and dedup within each year | not recorded per year | – | Logs not kept |
-| 4 | Merge 2020–2026 and dedup across years | **622,699** | 2,629,057 (80.9 %) over steps 2–4 | Logged + Recomputed |
+| 4 | Merge 2020–2026 and dedup across years | **622,699** candidate events | 2,629,057 (80.9 %) over steps 2–4 | Logged + Recomputed |
 | 5 | Severity relabelled | 622,699 | 0 | Recomputed |
 | 6 | Split 70/30 (seed 42) | **435,889** dev + **186,810** held-out | 0 | Logged + Recomputed |
 
@@ -268,10 +273,9 @@ much earlier: 7,383 rows have an event year different from `year`, 2,278 are dat
 - **`clean_gdelt_bulk.py`**: reads `gdelt_combined.csv` with `header=None`, so its header line becomes a data row
   (dropped by the tone filter). Keeps 17 columns, drops missing coordinates, keeps `AvgTone < -2` and
   `NumMentions >= 3`, adds a Goldstein-based severity and a `disruption_type`, drops repeated `GLOBALEVENTID`.
-  Writes `gdelt_bulk_clean.csv` (909 rows, Recomputed). Two errors, harmless here because nothing uses it:
-  - Its column list (also in `enrich_gdelt.py`) swaps `EventRootCode` and `EventBaseCode`, so its "root code" is really
-    the base code (e.g. 61), and 798 of the 909 rows get `disruption_type = "other"`.
-  - Its `disruption_map` names do not match CAMEO (CAMEO 14 is "Protest", not "mass_violence").
+  Writes `gdelt_bulk_clean.csv` (909 rows, Recomputed). It has two errors (see "The swapped column names" below):
+  its column list swaps `EventRootCode` and `EventBaseCode`, and its `disruption_map` names do not match CAMEO (CAMEO 14
+  is "Protest", not "mass_violence").
 - **`split_dataset.py`**: an older script (AUDIT section 4). It splits `dataset/master/real_data.csv` (981 rows) 70/30
   and adds 2,000 synthetic scenarios to the training part. It writes to the **same file names** as
   `merge_enriched.py` (`dataset/final/training_set.csv`, `validation_set_REAL_ONLY.csv`), so running it would
@@ -289,3 +293,21 @@ Read-only Python on 6 Dec 2026 (project venv):
   in the master Parquet.
 - **`fix_severity.py` rule and original severity:** the rule was applied to the stored inputs. The original severity
   was read back from `duration_hours`, which has one value per severity.
+
+### The swapped column names (checked 8 Dec 2026, read-only)
+
+`enrich_gdelt.py` and `clean_gdelt_bulk.py` name GDELT columns 27 and 28 `EventRootCode` and `EventBaseCode`. The GDELT
+2.0 order is the other way round: 27 is `EventBaseCode`, 28 is `EventRootCode`. For example, a row with codes
+`061, 061, 06` has base code 061 and root code 06.
+
+- **The 622,699 candidate events: no effect.** `enrich_gdelt.py` gives the columns these names but never reads them,
+  and neither do `merge_enriched.py`, `fix_severity.py` or any agent. No CAMEO column is saved in the Parquet files.
+  The 2023 recomputation (section 4), which does not use these columns at all, keeps exactly the same 97,476 events.
+  The swap did not change which events were kept or any label.
+- **`gdelt_bulk_clean.csv` (not in the chain): the labels changed, not the rows.** Its filters do not use the codes,
+  so the same 909 rows are kept either way. With the real root code, 729 of the 909 rows would get a different
+  `disruption_type`. As run, 798 are "other", because base codes such as 61 are not in the map; with the real root
+  code, 180 would be "other". Even then the map's names are not CAMEO names.
+- **Where those labels go:** `merge_gdelt.py` copies them into `dataset/master/real_data.csv`, which only the old
+  `split_dataset.py` reads. The dashboard's `disruption_type` comes from `dataset/scenarios/sample_scenarios.json`,
+  not from this file. So nothing current uses the wrong labels.
