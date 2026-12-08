@@ -1,6 +1,6 @@
 # SupplyPulse: build plan, decisions and handoff (single source of truth)
 
-Last updated 29 Nov 2026 (branch `major-project`). A new chat must read this whole file, then docs/OPEN_ITEMS.md,
+Last updated 8 Dec 2026 (branch `major-project`). A new chat must read this whole file, then docs/OPEN_ITEMS.md,
 before doing anything. If anything here is wrong, Tanisha corrects it and this file is updated.
 
 ## 0. Where we are right now (read first)
@@ -9,17 +9,27 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
   must be correct and every result defensible. Interviews matter less. Paper writing is ON HOLD until the project is
   complete.
 - **Code:** the lost major-project code was rebuilt from Section 4a on branch `major-project`
-  (github.com/tanishakhantwal09/SupplyPulse), committed in small steps and pushed after each. `main` is still the old
-  minor-project code (becae87).
-- **Done:** Stage 1 (honesty fixes), the audit (docs/AUDIT.md) and Stage 2a (no-LLM experiments, calibrated, run in
-  full on the development set). See Section 4a and docs/EXPERIMENTS.md.
-- **Next (in this order, each after Tanisha's "yes"):**
-  1. Add Hummels & Schaur (2013) and take r from it (cost model otherwise done, 1 Dec 2026).
-  2. Enrichment-noise experiment and the live-feed distance limit (docs/OPEN_ITEMS.md B2, B3).
-  3. The 100-event labelling by Tanisha and Mirza (held-out), then the labelling-kit score.
-  4. Stage 2b (LLM experiments), then `make_figures.py`.
-  5. Stage 4 (application), then PostgreSQL / Docker / deployment.
-  6. Final Groq check and held-out evaluation; only then the research paper (Section 8).
+  (github.com/tanishakhantwal09/SupplyPulse), committed in small steps and pushed after each. `main` was fast-forwarded
+  to `major-project` on 5 Dec 2026 and follows it.
+- **Done:** Stage 1 (honesty fixes), the audit (docs/AUDIT.md), Stage 2a (no-LLM experiments, calibrated, run in
+  full on the development set), the cost model (1 Dec 2026), Stage 4 (API, live map, results page, replays; tag
+  `v0.9-demo`) and Phase 1 (docs/DATA_PIPELINE.md, 8 Dec 2026). See Section 4a and docs/EXPERIMENTS.md.
+- **Finishing plan (Tanisha, 8 Dec 2026). Phases in this order; before each, a short list and Tanisha's "yes"; after
+  each, tests + dashboard build, small commits, push, BUILD_PLAN and OPEN_ITEMS updated, report:**
+  1. Data pipeline documentation (docs/DATA_PIPELINE.md). **Done 8 Dec 2026.**
+  1b. Severity consistency: one severity label for every derived field (OPEN_ITEMS B18). Preview first.
+  2. Stage 2b LLM experiments (Section 4a), with a token estimate shown and approved before each day's Groq run.
+  3. Relevance (data-noise) experiment: an optional filter before the gate, tuned on the development set only; a new
+     sensitivity run, not a replacement (B2, B19).
+  4. `experiments/make_figures.py`: every figure and table from promoted result files only.
+  5. PostgreSQL (SQLAlchemy + Alembic), in-memory fallback without DATABASE_URL; Run History page.
+  6. Retire the old port-5001 dev server (keep the file until Tanisha says it can be deleted).
+  7. Live feed on the shared enrichment rules (B17), after 1b.
+  8. Docker (API, dashboard, Postgres); replay mode inside Docker.
+  9. Deployment preparation (Vercel, Render, Neon/Supabase); no sign-ups; Tanisha does the account steps.
+  10. Waiting on Tanisha: Hummels & Schaur (2013) for r (B1, E12); the 100 held-out labels → kappa and gate
+      precision/recall/F1 with and without the relevance filter.
+  Not in this plan: the 100-event labelling (Tanisha and Mirza, later) and the research paper.
 - Before building anything large, first list what is done and what is left, and wait for Tanisha's "yes".
 - History rewritten on 5 Dec 2026 to remove co-author lines; old→new commit map in docs/commit_map.txt. (A one-off,
   approved by Tanisha for this task only; the never-force-push rule below still holds. Older clones must re-clone.)
@@ -51,8 +61,11 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
   `experiments/llm_number_check.py` checks every number in the texts (from the code, and correctly labelled).
 
 ### Data
-- **GDELT 2.0:** 3,251,756 raw events (2020 to 2026), stored as Parquet. master_enriched has 622,699 rows, split into
-  435,889 development and 186,810 held-out (validation_set_REAL_ONLY). The held-out set is never used for tuning.
+- **GDELT 2.0:** 3,251,756 raw events (2020 to 2026), stored as Parquet. master_enriched has 622,699 **candidate
+  events** (not "disruption events": nothing checks that the news is about a disruption), split into 435,889
+  development and 186,810 held-out (validation_set_REAL_ONLY). The held-out set is never used for tuning.
+  Every step, the funnel and the enrichment rules: docs/DATA_PIPELINE.md. The 3,251,756 cannot be re-checked
+  (only the 2023 raw file is left); 2023 recomputes exactly (550,986 raw → 97,476 kept).
 - **Reference DBs:** 50 ports (44 cargo ports, 3 canals/straits, 3 open-ocean bypass routes), 10 routes, 8 commodities.
 - **IMF PortWatch** (decided 29 Nov 2026), snapshots saved in `data/portwatch/` (21 Nov 2025 – 20 Nov 2026,
   accessed 29 Nov 2026):
@@ -122,7 +135,12 @@ Each gap is tied to a cited paper and a measurable before/after.
 - Show a list and wait for "yes" before big changes; commit in small steps and push after each.
 - Never invent numbers: every constant cites a source or carries "ASSUMPTION: <reason>".
 - Never commit .env, API keys, Parquet files or publisher PDFs; never force-push; ask before deleting any file.
-- No "Co-Authored-By" lines in commit messages (Tanisha, 5 Dec 2026).
+- No "Co-Authored-By" or "Claude-Session" lines in commit messages (Tanisha, 5 and 8 Dec 2026).
+- Don't change existing result numbers or core maths unless the phase says so; if something would change a reported
+  number, stop and tell Tanisha first (8 Dec 2026).
+- Results go to experiments/runs/ and are promoted only if git_dirty is false. The held-out set is used only by
+  labelling_kit.py for the final evaluation.
+- Never run Groq experiments on a day Tanisha says she has a demo or interview; never above 180K tokens a day.
 - Run tests with `./venv/bin/python -m pytest` (venv_old/ is broken).
 - Give complete files, not diffs.
 - Her setup: macOS, zsh, venv, python3/pip3. Never pass low_memory to read_parquet.
@@ -230,13 +248,8 @@ The complete list (open items, every ASSUMPTION constant, limitations, planned s
 
 ## 7. Remaining build work
 
-1. Take r from Hummels & Schaur (2013) once the PDF is added; then report one total (B1, E12).
-2. Enrichment-noise experiment; live-feed distance limit (B2, B3).
-3. Tanisha and Mirza label 100 events; run the labelling-kit score.
-4. Stage 2b with the Groq key, on separate days if the daily limit is hit.
-5. `make_figures.py`: paper figures from the new result files only.
-6. Stage 4, then PostgreSQL, Docker and deployment.
-7. Final Groq check, refresh docs/sample_run/, held-out evaluation.
+The finishing plan in Section 0 (phases 1b to 10) replaces the old list here. After it: final Groq check, refresh
+docs/sample_run/, held-out evaluation (labelling kit), then the research paper.
 
 ## 8. Research paper (after the project is complete)
 
