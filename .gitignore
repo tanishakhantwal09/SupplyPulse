@@ -91,3 +91,5 @@ venv_old/
 
 # Publisher PDFs (copyrighted): never commit
 30 RESEARCH PAPERS/
+# git bundle backups (e.g. supplypulse-backup-2026-12-05.bundle)
+*.bundle
