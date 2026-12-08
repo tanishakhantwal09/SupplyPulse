@@ -82,6 +82,12 @@ def test_metrics_follow_the_readme():
     # recall from the random sample only: 14 relevant, detected 8 -> 8/14
     assert rg["recall_random_sample"] == pytest.approx(8 / 14)
     assert rg["recall_counts"] == {"detected": 8, "relevant_in_random_sample": 14}
+    ra = r["detectors"]["relevance_0.5_alone"]
+    # relevance alone: keyword stratum positives = score >= 0.5 -> random 10 (8 rel) + keyword 60 (50 rel); random
+    # sample recall: 8 of 14 relevant (the 4 relevant non-keyword events are missed)
+    assert ra["precision"] == pytest.approx(58 / 70) and ra["recall_random_sample"] == pytest.approx(8 / 14)
+    assert set(r["detectors"]) >= {"gate_alone", "relevance_0.5_alone", "relevance_0.5_and_gate",
+                                   "relevance_0.3_alone", "relevance_0.7_and_gate"}
     g = r["detectors"]["gate_alone"]
     # weights: K 200/120, U 800/80; positives K 120 (10 + 60 = 70 relevant), U 12 (2 relevant)
     wk, wu = 200 / 120, 800 / 80

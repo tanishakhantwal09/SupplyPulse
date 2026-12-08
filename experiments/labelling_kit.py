@@ -28,8 +28,9 @@ RELEVANCE LABELS (8 Dec 2026, OPEN_ITEMS B2/B19/E6; replaces label_sheet.csv for
 experiments/labeling/README.md, committed before any sample was drawn:
       python3 -m experiments.labelling_kit --make-samples       100 random + 100 keyword-matched held-out events,
                                                                one blind shuffled sheet per reviewer + sample key
-      python3 -m experiments.labelling_kit --score-relevance    kappa, then precision / recall / F1 of the gate
-                                                               alone vs relevance + gate (needs both sheets filled)
+      python3 -m experiments.labelling_kit --score-relevance    kappa, then precision / recall / F1 of three arms:
+                                                               gate alone, relevance alone, relevance + gate
+                                                               (needs both sheets filled)
 """
 import argparse
 import json
@@ -273,6 +274,7 @@ def score_relevance(labels, events, info, seed=common.SEED, draws=BOOTSTRAP_DRAW
     score = ev["score"].astype(float)
     detectors = {"gate_alone": proceed}
     for t in (relevance.THRESHOLD, *relevance.SENSITIVITY_THRESHOLDS):
+        detectors[f"relevance_{t}_alone"] = ev["keyword_pass"] & (score >= t)
         detectors[f"relevance_{t}_and_gate"] = ev["keyword_pass"] & (score >= t) & proceed
     rng = np.random.default_rng(seed)
     groups = {s: ev.index[ev["sample"] == s].to_numpy() for s in ("random", "keyword")}

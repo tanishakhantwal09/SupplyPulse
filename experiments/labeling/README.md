@@ -64,16 +64,23 @@ random sample's U events. Stratum weight W_h = N_h / n_h (events in the stratum 
 1. **Label reliability first:** Cohen's kappa (Cohen 1960) between the two reviewers on all 200 events, and raw
    agreement. Then the agreed labels: events where both agree, plus adjudicated events.
 
-2. **Detectors scored** (fixed in advance):
+2. **Three arms scored, each with the same metrics and intervals** (fixed in advance):
    - **Gate alone:** gate action PROCEED (`agents/confidence.py`, score >= 0.60).
+   - **Relevance alone:** keyword hit AND classifier score >= 0.5.
    - **Relevance + gate:** keyword hit AND classifier score >= 0.5 AND gate PROCEED.
-   - Sensitivity: relevance + gate with classifier thresholds 0.3 and 0.7.
+   - Sensitivity: relevance alone and relevance + gate with classifier thresholds 0.3 and 0.7.
+
+   *Why three arms (added 8 Dec 2026, after the samples were drawn but before any label was entered):* on the
+   development set the gate keeps only 50 of the 4,080 classifier-relevant events, and only 103 of its 13,272
+   passing events have a shipping keyword (`experiments/results/relevance_counts.json.gz`). The two stages barely
+   overlap, so relevance + gate alone could hide what each stage does; relevance alone is scored too. This was seen
+   before labelling. **The gate thresholds (0.35 / 0.60) are NOT changed.**
 
 3. **Precision (the main detection number), from both samples:**
    P = Σ_h W_h·TP_h / Σ_h W_h·PP_h, over the strata h = K, U, where PP_h = labelled events in stratum h the detector
    marks positive and TP_h = those labelled relevant.
-   - Relevance + gate only marks keyword events positive (PP_U = 0), so its precision is the plain share of relevant
-     events among its positives in the keyword-stratum sample; 95% Wilson interval.
+   - Relevance alone and relevance + gate only mark keyword events positive (PP_U = 0), so their precision is the
+     plain share of relevant events among their positives in the keyword-stratum sample; 95% Wilson interval.
    - Gate alone marks events in both strata positive, so the two strata are combined with their weights; 95%
      interval from a stratified bootstrap (resampling within each stratum's labelled events, 10,000 draws, seed 42,
      percentile interval).
