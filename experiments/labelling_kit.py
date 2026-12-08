@@ -15,7 +15,9 @@ Steps:
        SECONDARY positive = MONITOR_AND_HOLD or PROCEED (score >= 0.35)
      precision, recall and F1 against the agreed labels.
   4. Severity check: crosstab of the rule-based severity against the agreed labels, and
-     "severity is critical or high" scored as a baseline detector.
+     "severity is critical or high" scored as a baseline detector. The severity used is the ORIGINAL
+     assign_severity label, read back from duration_hours exactly as make_dataset_v2.py does for the
+     development file (Tanisha, 8 Dec 2026, B18). The held-out file itself is never changed.
 
 The held-out set is loaded with purpose='final_evaluation'. This is evaluation only:
 nothing here may be used to change the gate or the severity rules.
@@ -28,13 +30,16 @@ import pandas as pd
 from sklearn.metrics import cohen_kappa_score, f1_score, precision_score, recall_score
 
 from agents import confidence
+from agents.enrichment_rules import DURATION_MAP
 from agents.reference_data import ROOT
 from experiments import common
 
 LABEL_SHEET = ROOT / "experiments" / "labeling" / "label_sheet.csv"
 VALID = {"0", "1"}
 UNJUDGEABLE = "X"
-HELD_OUT_COLUMNS = ["event_id", "severity", "num_mentions", "goldstein_scale", "avg_tone"]
+# duration_hours is read only to recover the original severity label (Tanisha approved, 8 Dec 2026).
+HELD_OUT_COLUMNS = ["event_id", "severity", "num_mentions", "goldstein_scale", "avg_tone", "duration_hours"]
+SEVERITY_LABEL = "original (assign_severity, read back from duration_hours)"
 
 
 class LabelsIncompleteError(RuntimeError):
@@ -92,6 +97,16 @@ def _prf(y_true, y_pred):
             "positives_true": int(sum(y_true)), "positives_predicted": int(sum(y_pred)), "n": int(len(y_true))}
 
 
+def with_original_severity(events):
+    """events with `severity` replaced by the original assign_severity label, read back from duration_hours
+    (one value per severity in DURATION_MAP, so it is exact). The stored fix_severity label is dropped."""
+    inverse = {hours: sev for sev, hours in DURATION_MAP.items()}
+    label = events["duration_hours"].map(inverse)
+    if label.isna().any():
+        raise ValueError(f"{int(label.isna().sum())} held-out rows have a duration_hours not in DURATION_MAP")
+    return events.assign(severity=label)
+
+
 def score(sheet, events):
     """events: held-out rows (event_id, severity, num_mentions, goldstein_scale, avg_tone)."""
     agreed = agreed_labels(sheet)
@@ -134,12 +149,13 @@ def main(argv=None):
         print("Labels are not complete; nothing scored. (No held-out data was loaded.)")
         return None
     events = common.load_held_out(HELD_OUT_COLUMNS, purpose=common.FINAL_EVALUATION)
-    events = events[events["event_id"].astype(str).isin(sheet["event_id"])]
+    events = with_original_severity(events[events["event_id"].astype(str).isin(sheet["event_id"])])
     results = run(sheet, events, allow_partial=args.allow_partial)
     path = common.write_result("labelling_kit", results, {
         "enforce_gate": True, "gate_role": "the gate is the detector being scored",
         "dataset_split": "held_out_final_evaluation", "label_sheet": str(LABEL_SHEET.relative_to(ROOT)),
         "positive_rule_primary": "PROCEED", "positive_rule_secondary": "MONITOR_AND_HOLD or PROCEED",
+        "severity_label": SEVERITY_LABEL,
     }, out_dir=args.out_dir)
     print(f"written: {path}")
     return results

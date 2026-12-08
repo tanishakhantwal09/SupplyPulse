@@ -1,0 +1,36 @@
+{
+  "label": "original",
+  "severity_rule": "assign_severity (agents/enrichment_rules.py)",
+  "rows": 435889,
+  "severity_counts": {
+    "critical": 520,
+    "high": 61223,
+    "medium": 131055,
+    "low": 243091
+  },
+  "rows_changed_vs_source": {
+    "duration_hours": 0,
+    "freight_impact_pct": 0,
+    "vessels_affected": 0,
+    "decision_reroute": 0,
+    "decision_alternate_port": 0,
+    "decision_alternate_route": 0,
+    "decision_transit_days_added": 0,
+    "decision_inventory_realloc": 0,
+    "decision_financial_alert": 0,
+    "decision_delay_recommended": 0,
+    "decision_confidence": 0,
+    "severity": 330982
+  },
+  "rows_where_original_and_stored_labels_differ": 330982,
+  "dropped_columns": [
+    "decision_estimated_cost_usd"
+  ],
+  "original_label_reproduces_stored_fields": true,
+  "source_file": "training_set.parquet",
+  "source_sha256": "e02530901c0f972f786149f946cd651e335f6eacab621c3ef3fdbd5543b2e25b",
+  "output_file": "training_set_v2_original.parquet",
+  "output_sha256": "abed3c3124b8abe48c47cde4e6458d4ad7933804b567a48cb99c1d9c26715ef2",
+  "created_utc": "2026-12-08T11:09:31+00:00",
+  "git_commit": "5b86fd4d058664ddce80f5f5411fb274b449ed0a"
+}

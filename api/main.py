@@ -143,10 +143,8 @@ def load_dev_event(event_id):
     """One DEVELOPMENT-set event by id, or None. The held-out set is never read here (BUILD_PLAN 2)."""
     import pandas as pd
 
-    from experiments.common import DEV_FILE
-    if not DEV_FILE.exists():
-        raise FileNotFoundError("development set not found (dataset/final/training_set.parquet)")
-    df = pd.read_parquet(DEV_FILE)
+    from experiments.common import load_dev
+    df = load_dev()   # FileNotFoundError (with how to build the file) if it is missing
     rows = df[df["event_id"].astype(str) == str(event_id)]
     return None if rows.empty else to_strict_json(rows.iloc[0].to_dict())
 

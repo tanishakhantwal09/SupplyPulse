@@ -21,7 +21,7 @@ from agents.confidence import PROCEED, gate_event, outcome_reason
 from agents.financial_auditor_agent import financial_auditor_agent
 from agents.inventory_agent import inventory_agent
 from agents.llm_utils import console
-from agents.reference_data import DATA_DIR, ROOT
+from agents.reference_data import ROOT
 from agents.route_optimization_agent import BPR_ALPHA, BPR_BETA, route_optimization_agent
 from agents.supervisor_agent import supervisor_agent
 
@@ -389,7 +389,8 @@ if __name__ == "__main__":
     # Uses the DEVELOPMENT set. The held-out set is only for final evaluation.
     import pandas as pd
 
-    df = pd.read_parquet(DATA_DIR / "training_set.parquet")
+    from agents.reference_data import dev_file
+    df = pd.read_parquet(dev_file())
     event = df[df["severity"] == "critical"].iloc[0].to_dict()
     result = run_supplypulse(event)
     console.print(f"Status: {result['status']}; response time {result['total_response_time_seconds']} s")

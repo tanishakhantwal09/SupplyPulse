@@ -9,7 +9,6 @@ Rules enforced here (BUILD_PLAN sections 2 and 6):
 import gzip
 import hashlib
 import json
-import os
 import platform
 import subprocess
 from datetime import datetime, timezone
@@ -19,14 +18,15 @@ import pandas as pd
 
 from agents import carbon, confidence, llm_utils
 from agents import route_optimization_agent as route
+from agents import reference_data
 from agents.reference_data import DATA_DIR, ROOT
 
 SEED = 42  # Fixed seed for every sample (BUILD_PLAN 6, item 7). Same seed as the 70/30 split.
 HELD_OUT_FILE = DATA_DIR / "validation_set_REAL_ONLY.parquet"
-# Development file. SUPPLYPULSE_DEV_FILE may name another DEVELOPMENT file, e.g. a versioned file written by
-# make_dataset_v2.py for a preview run (8 Dec 2026, B18). Every result records which file was used (dev_file,
+# Development file: agents/reference_data.DEV_FILE (training_set_v2_original.parquet since 8 Dec 2026, B18;
+# SUPPLYPULSE_DEV_FILE may name another DEVELOPMENT file). Every result records which file was used (dev_file,
 # dev_file_sha256). It can never name the held-out file (load_dev checks).
-DEV_FILE = Path(os.environ.get("SUPPLYPULSE_DEV_FILE") or (DATA_DIR / "training_set.parquet"))
+DEV_FILE = reference_data.DEV_FILE
 RESULTS_DIR = ROOT / "experiments" / "results"   # tracked: only experiments/promote_results.py writes here
 RUNS_DIR = ROOT / "experiments" / "runs"         # git-ignored: every run writes here, so a run never
                                                  # changes a tracked file (that made git_dirty true before)
@@ -45,7 +45,7 @@ def _check_dev_file(path):
     path = Path(path)
     if path.resolve() == HELD_OUT_FILE.resolve() or "validation" in path.name.lower():
         raise HeldOutAccessError(f"{path.name} looks like the held-out file; it cannot be used as the development set")
-    return path
+    return reference_data.dev_file(path)   # clear error if the file is missing
 
 
 def load_dev(columns=None):

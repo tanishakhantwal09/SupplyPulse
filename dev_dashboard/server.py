@@ -22,20 +22,18 @@ PARENT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, PARENT_DIR)
 
 from agents import llm_utils  # noqa: E402
-from agents.reference_data import DATA_DIR, REFERENCE_DIR  # noqa: E402
+from agents.reference_data import DEV_FILE, REFERENCE_DIR, dev_file  # noqa: E402
 from agents.strict_json import strict_dumps, to_strict_json  # noqa: E402,F401  (shared with api/main.py)
 
 PORT = 5001
-DEV_SET = DATA_DIR / "training_set.parquet"  # development set (BUILD_PLAN section 2)
+DEV_SET = DEV_FILE  # development set (BUILD_PLAN section 2; v2 original-label file since 8 Dec 2026)
 EVENTS_SHOWN = 30
 LIVE_HOURS_BACK = 2  # ASSUMPTION: scan the last 2 hours (8 GDELT files) so a request stays short.
 RESULTS_DIR = os.path.join(PARENT_DIR, "experiments", "results")
 
 
 def load_dev_events(n=EVENTS_SHOWN):
-    if not DEV_SET.exists():
-        return []
-    return pd.read_parquet(DEV_SET).head(n).to_dict(orient="records")
+    return pd.read_parquet(dev_file(DEV_SET)).head(n).to_dict(orient="records")   # clear error if missing
 
 
 def run_pipeline(event):

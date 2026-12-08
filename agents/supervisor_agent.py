@@ -8,7 +8,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from rich.panel import Panel
 
 from agents.llm_utils import console, invoke_with_retry
-from agents.reference_data import DATA_DIR, routes
+from agents.reference_data import routes
 
 SUPERVISOR_MAX_TOKENS = 700  # BUILD_PLAN section 2.
 
@@ -82,6 +82,7 @@ if __name__ == "__main__":
     # Uses the DEVELOPMENT set. The held-out set is only for final evaluation.
     import pandas as pd
 
-    df = pd.read_parquet(DATA_DIR / "training_set.parquet")
+    from agents.reference_data import dev_file
+    df = pd.read_parquet(dev_file())
     for sev in ["critical", "high", "medium"]:
         supervisor_agent(df[df["severity"] == sev].iloc[0].to_dict())

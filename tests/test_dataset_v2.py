@@ -1,5 +1,6 @@
 """make_dataset_v2.py and the development-file switch (Phase 1b, B18). Synthetic frames only: no Parquet needed."""
 import json
+import os
 
 import pandas as pd
 import pytest
@@ -96,3 +97,41 @@ def test_dev_file_switch_refuses_held_out_and_is_recorded(tmp_path, monkeypatch)
     monkeypatch.setattr(common, "DEV_FILE", bad)
     with pytest.raises(common.HeldOutAccessError):
         common.load_dev()
+
+
+def test_default_dev_file_is_v2_original_and_missing_file_says_how_to_build(tmp_path, monkeypatch):
+    from agents import reference_data as rd
+    if not os.environ.get("SUPPLYPULSE_DEV_FILE"):
+        assert rd.DEV_FILE.name == "training_set_v2_original.parquet"
+    assert common.DEV_FILE == rd.DEV_FILE
+    missing = tmp_path / "training_set_v2_original.parquet"
+    with pytest.raises(FileNotFoundError, match="make_dataset_v2.py --label original"):
+        rd.dev_file(missing)
+    monkeypatch.setattr(common, "DEV_FILE", missing)
+    with pytest.raises(FileNotFoundError, match="make_dataset_v2.py"):
+        common.load_dev()
+    with pytest.raises(PermissionError):
+        rd.dev_file(tmp_path / "validation_set_REAL_ONLY.parquet")
+
+
+def test_every_loader_uses_the_shared_dev_file():
+    """No code that serves or runs the pipeline reads the old training_set.parquet directly (B18)."""
+    from pathlib import Path
+
+    from agents import reference_data as rd
+    root = Path(rd.ROOT)
+    for folder in ("agents", "api", "dev_dashboard", "experiments"):
+        for f in (root / folder).rglob("*.py"):
+            assert '"training_set.parquet"' not in f.read_text(encoding="utf-8"), f
+    import dev_dashboard.server as server
+    assert server.DEV_SET == rd.DEV_FILE
+
+
+def test_labelling_kit_uses_the_original_label_from_duration_hours():
+    from experiments import labelling_kit as lk
+    assert "duration_hours" in lk.HELD_OUT_COLUMNS
+    ev = pd.DataFrame({"event_id": ["1", "2", "3"], "severity": ["critical", "critical", "low"],
+                       "duration_hours": [72, 144, 36]})
+    assert lk.with_original_severity(ev)["severity"].tolist() == ["high", "critical", "medium"]
+    with pytest.raises(ValueError):
+        lk.with_original_severity(ev.assign(duration_hours=[72, 50, 36]))
