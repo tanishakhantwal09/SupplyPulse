@@ -28,8 +28,11 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
     3. Relevance stage + labelling files (B2, B19). **Built 8 Dec 2026:** `agents/relevance.py` (live order relevance -> gate -> agents),
        development counts and a relevance-filtered gap-ablation sensitivity run (promoted), labelling README
        and blind sheets (100 random + 100 keyword-matched held-out events). Waiting for the labels.
-    4. Scenario sweep.
-    5. Case studies.
+    4. Scenario sweep. **Done 8 Dec 2026:** `experiments/scenario_sweep.py`, 528 cargo-port scenarios + 36
+       canal/strait scenarios, promoted (commit 951c0b7); paired comparison, fallback split and traffic-weighted
+       line in docs/EXPERIMENTS.md.
+    5. Case studies. PortWatch history checked 8 Dec 2026: daily port calls and chokepoint transits start 1 Jan 2019
+       (Suez 2021 covered). Nothing built yet.
     6. LLM-vs-code experiment only (`experiments/llm_vs_code_decision.py`, Section 4a), token estimate approved
        before each day's Groq run.
     7. Code freeze (20 Dec 2026).

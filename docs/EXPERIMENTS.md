@@ -406,6 +406,75 @@ enforced, threshold 0.5: 50 events, 40 distinct cases). SupplyPulse (capped UE):
 0.055, average travel time 3.536 d (main run 3.526 d); capped SO 3.537 d, uncapped SO 3.554 d (planned overload
 0.466), nearest port 6.605 d (planned overload 0.940). Same ranking as the main run, on far fewer events.
 
+### Scenario sweep: the main rerouting result (8 Dec 2026, BUILD_PLAN 0 step 4)
+
+`experiments/scenario_sweep.py`, result `experiments/results/scenario_sweep.json.gz` (commit 951c0b7,
+`git_dirty: false`). Every cargo port (44) x closure share (1.0, 0.5, 0.25) x duration (144, 72, 36, 12 h, the
+severity rule, ASSUMPTION) = **528 scenarios**, each built exactly as POST /simulate builds it (PortWatch demand for
+all 528) and scored by the one fair evaluator (`gap_ablation.evaluate_case`). No LLM, no gate, static utilisation,
+EU ETS year 2026 (ASSUMPTION).
+
+**Main summary, every scenario weighted equally:**
+
+| Strategy | Planned overload | Queued share | Average travel time (d) |
+|---|---|---|---|
+| **SupplyPulse (capped UE)** | **0.000** | **0.0171** | **2.647** |
+| Capped SO | 0.000 | 0.0171 | 2.648 |
+| Uncapped SO | 0.351 | 0.1138 | 2.635 |
+| Uncapped UE | 0.500 | 0.2053 | 2.963 |
+| BPR, no split | 0.477 | 0.2091 | 3.493 |
+| Free-capacity split | 0.053 | 0.0169 | 3.724 |
+| Score, no BPR | 0.502 | 0.2335 | 3.804 |
+| Nearest port | 0.551 | 0.2645 | 3.818 |
+
+**Extra line, weighted by the disrupted port's PortWatch traffic (mean daily calls):** SupplyPulse 2.473 d (overload
+0), capped SO 2.474 d, uncapped SO 2.545 d (overload 0.541), nearest port 6.024 d (overload 0.767).
+
+**Paired comparison per scenario** (SupplyPulse travel time minus the other; positive = SupplyPulse slower; ties are
+differences under 1e-9 d):
+
+| SupplyPulse minus | Median | Worst case (max) | Other faster | Ties | SupplyPulse faster |
+|---|---|---|---|---|---|
+| Capped SO, all 528 | 0.000 d | **+0.0095 d** (Sydney, high, 0.5) | **38 (7.2%)** | 338 | 152 |
+| Capped SO, 408 without fallback ports | 0.000 d | +0.0043 d (Antwerp-Bruges, critical, 0.25) | 33 (8.1%) | 244 | 131 |
+| Uncapped SO, all 528 | 0.000 d | **+2.542 d** (Durban, low, 1.0) | **198 (37.5%)** | 166 | 164 |
+| Uncapped SO, 408 without fallback ports | 0.000 d | +0.738 d (Singapore, low, 0.5) | 148 (36.3%) | 129 | 131 |
+
+- SupplyPulse **loses to uncapped SO in 37.5% of scenarios**, by up to 2.54 days. In those scenarios uncapped SO's
+  plan overloads on average 59.5% of the ports it uses (planned overload 0.595); SupplyPulse's never does.
+- Against capped SO (also no overload) the difference is tiny both ways: at most 0.0095 d slower, at most 0.037 d
+  faster.
+- SupplyPulse has the lowest travel time of all eight strategies in 57.0% of scenarios, zero planned overload in
+  100%, and the lowest mean travel time at 27 of 44 ports.
+
+**3-port fallback:** 120 scenarios (10 ports) use the nearest-port fallback (fewer than 3 cargo ports within
+1,500 nm, ASSUMPTION): Brisbane, Callao, Cape Town, Colon, Durban, Lagos (Apapa), Melbourne, New York-New Jersey,
+Santos, Sydney (Botany). Without them (408 scenarios): SupplyPulse 2.172 d, capped SO 2.174 d, uncapped SO 2.213 d
+(overload 0.342), nearest port 3.620 d.
+
+**Where SupplyPulse does worst (mean over the port's 12 scenarios):** Durban 4.378 d vs nearest port 3.630 d (overload
+0.667); Brisbane 3.348 d vs uncapped SO 2.786 d (0.684); Melbourne 3.040 d vs 2.634 d (0.522); Santos 8.024 d vs
+7.716 d (0.885); Seattle-Tacoma 1.487 d vs nearest 1.406 d (0.333); Los Angeles 1.764 d vs uncapped SO 1.695 d
+(0.624). The first four are fallback ports.
+
+**By closure share and duration** (SupplyPulse vs uncapped SO, travel days; uncapped SO overload):
+- closure 1.0: 3.114 vs 3.078 (0.522); 0.5: 2.555 vs 2.551 (0.405); 0.25: 2.272 vs 2.275 (0.127).
+- 144 h: 2.695 vs 2.957; 72 h: 2.650 vs 2.647; 36 h: 2.624 vs 2.492; 12 h: 2.619 vs 2.442 (overload 0.34-0.36).
+  Uncapped SO is faster on short closures because it can overload ports; it is slower on the longest ones.
+
+**Canals and straits, separate table (not in the main summary), 36 scenarios:** Suez, Panama, Malacca with
+PortWatch chokepoint demand. Every strategy except two gives 7.772 d with no overload (free-capacity split 7.776 d);
+nearest port 10.060 d (overload 0.333).
+
+### PortWatch history check (8 Dec 2026, for the case studies; nothing built)
+
+One test download (`Daily_Ports_Data`, `Daily_Chokepoints_Data`, IMF PortWatch ArcGIS services) for 20 Mar - 5 Apr
+2021: all 17 days present for Rotterdam, Singapore, Shanghai (port calls) and the Suez Canal (transits, `n_total`).
+Earliest date in both services, and for each of these four ids: **1 Jan 2019**. Suez transits drop from 54 (20 Mar)
+to 2 (25 Mar) and recover to 88 (3 Apr), which matches the Ever Given blockage. During the check the service was
+being refreshed (row count and last date changed between two runs; Singapore was missing in the first run and
+present in the second), so a case study must save the downloaded rows with a checksum.
+
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
 Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.py`) with the **extra-delay baseline of
