@@ -311,3 +311,24 @@ Read-only Python on 6 Dec 2026 (project venv):
 - **Where those labels go:** `merge_gdelt.py` copies them into `dataset/master/real_data.csv`, which only the old
   `split_dataset.py` reads. The dashboard's `disruption_type` comes from `dataset/scenarios/sample_scenarios.json`,
   not from this file. So nothing current uses the wrong labels.
+
+## 9. One severity label: versioned files and the held-out set (Phase 1b, 8 Dec 2026)
+
+- `make_dataset_v2.py` writes a **new** development file, `training_set_v2_<label>.parquet`, plus a manifest. In it,
+  `duration_hours`, `freight_impact_pct`, `vessels_affected` and the `decision_*` columns all follow one chosen label,
+  recomputed with `agents/enrichment_rules.py`. The label is either `original` (assign_severity) or `stored`
+  (fix_severity.py). It drops `decision_estimated_cost_usd` and adds `severity_rule`. The existing Parquet files are
+  only read. A built-in check, run on all 435,889 development rows, confirms that the shared rules give exactly the
+  stored derived values when used with the original label. **Not applied yet:** nothing reads a v2 file by default
+  until Tanisha chooses the label.
+- **The held-out file is not touched and not rebuilt.** It holds both labels: `severity` (the fix_severity.py label)
+  and the original label, which can be read back from `duration_hours` (144 / 72 / 36 / 12 h, one value per label).
+- **Which label the final evaluation uses:**
+  - The gate scores (the primary detection result in `experiments/labelling_kit.py`) do not use severity, so the
+    label choice does not affect them.
+  - The severity baseline ("critical or high" as a detector, and the severity × label crosstab) will use **the label
+    Tanisha chooses in Phase 1b**:
+    - `stored`: the `severity` column, as `labelling_kit.py` reads it today.
+    - `original`: read back from `duration_hours` with the same mapping as `make_dataset_v2.original_label`, without
+      changing the file.
+  - Status: **pending Tanisha's choice**. This section is updated when the label is chosen.
