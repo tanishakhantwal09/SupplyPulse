@@ -150,6 +150,12 @@ Each gap is tied to a cited paper and a measurable before/after.
   labelling_kit.py for the final evaluation.
 - Never run Groq experiments on a day Tanisha says she has a demo or interview; never above 180K tokens a day.
 - Run tests with `./venv/bin/python -m pytest` (venv_old/ is broken).
+- **A failing test stops the command (Tanisha, 8 Dec 2026).** Before any commit or push, check pytest's own exit code
+  (`./venv/bin/python -m pytest || exit 1`, or `set -o pipefail` when the output goes through `tail`/`grep`). A pipe
+  such as `pytest | tail -1 && git commit` hides a failure: on 8 Dec this let a commit and push through with 1 failed
+  test (51d5a17). A failure is diagnosed, never rerun until it passes, and never fixed by loosening the test.
+- **Keep each file's line endings** (some tracked files are CRLF; `tests/test_line_endings.py` checks it). Python's
+  `read_text()` / `write_text()` turn CRLF into LF: edit with `open(path, newline="")` or bytes instead.
 - Give complete files, not diffs.
 - Her setup: macOS, zsh, venv, python3/pip3. Never pass low_memory to read_parquet.
 - Fix push rejections with `git pull origin <branch> --rebase` (never force-push).
