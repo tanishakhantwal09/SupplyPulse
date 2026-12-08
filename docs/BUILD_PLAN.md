@@ -14,22 +14,25 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
 - **Done:** Stage 1 (honesty fixes), the audit (docs/AUDIT.md), Stage 2a (no-LLM experiments, calibrated, run in
   full on the development set), the cost model (1 Dec 2026), Stage 4 (API, live map, results page, replays; tag
   `v0.9-demo`) and Phase 1 (docs/DATA_PIPELINE.md, 8 Dec 2026). See Section 4a and docs/EXPERIMENTS.md.
-- **Finishing plan (Tanisha, 8 Dec 2026). Phases in this order; before each, a short list and Tanisha's "yes"; after
-  each, tests + dashboard build, small commits, push, BUILD_PLAN and OPEN_ITEMS updated, report:**
-  1. Data pipeline documentation (docs/DATA_PIPELINE.md). **Done 8 Dec 2026.**
-  1b. Severity consistency: one severity label for every derived field (OPEN_ITEMS B18). Preview first.
-  2. Stage 2b LLM experiments (Section 4a), with a token estimate shown and approved before each day's Groq run.
-  3. Relevance (data-noise) experiment: an optional filter before the gate, tuned on the development set only; a new
-     sensitivity run, not a replacement (B2, B19).
-  4. `experiments/make_figures.py`: every figure and table from promoted result files only.
-  5. PostgreSQL (SQLAlchemy + Alembic), in-memory fallback without DATABASE_URL; Run History page.
-  6. Retire the old port-5001 dev server (keep the file until Tanisha says it can be deleted).
-  7. Live feed on the shared enrichment rules (B17), after 1b.
-  8. Docker (API, dashboard, Postgres); replay mode inside Docker.
-  9. Deployment preparation (Vercel, Render, Neon/Supabase); no sign-ups; Tanisha does the account steps.
-  10. Waiting on Tanisha: Hummels & Schaur (2013) for r (B1, E12); the 100 held-out labels → kappa and gate
-      precision/recall/F1 with and without the relevance filter.
-  Not in this plan: the 100-event labelling (Tanisha and Mirza, later) and the research paper.
+- **Plan to the paper (Tanisha, 8 Dec 2026; replaces the earlier 10-phase list of the same day):**
+  - The paper goes to a **Scopus-indexed conference**. **Code freeze: 20 Dec 2026.**
+  - Order (each step: a short list first, then Tanisha's "yes"; after it, tests + dashboard build, small commits,
+    push, BUILD_PLAN and OPEN_ITEMS updated, report):
+    1. Data pipeline documentation (docs/DATA_PIPELINE.md). **Done 8 Dec 2026.**
+    2. Phase 1b: one severity label (B18; decided 8 Dec 2026: the ORIGINAL label, assign_severity), then the live
+       feed on the shared rules (B17).
+    3. Relevance stage + labelling files (B2, B19).
+    4. Scenario sweep.
+    5. Case studies.
+    6. LLM-vs-code experiment only (`experiments/llm_vs_code_decision.py`, Section 4a), token estimate approved
+       before each day's Groq run.
+    7. Code freeze (20 Dec 2026).
+    8. Held-out evaluation (labelling kit; the 100 labels by Tanisha and Mirza).
+    9. Figures (`experiments/make_figures.py`, from promoted result files only).
+  - **Future work, not built:** the architecture benchmark (`agents/architectures.py`,
+    `experiments/architecture_benchmark.py`).
+  - **After paper submission:** PostgreSQL, Docker, deployment, retiring the old port-5001 dev server.
+  - Waiting on Tanisha: Hummels & Schaur (2013) for r (B1, E12).
 - Before building anything large, first list what is done and what is left, and wait for Tanisha's "yes".
 - History rewritten on 5 Dec 2026 to remove co-author lines; old→new commit map in docs/commit_map.txt. (A one-off,
   approved by Tanisha for this task only; the never-force-push rule below still holds. Older clones must re-clone.)
@@ -48,7 +51,8 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
   - **Financial Auditor:** costs the plan and the single-port options, including EU ETS carbon.
 - **Research claim:** existing work monitors OR reroutes; SupplyPulse does both in one coordinated multi-agent LLM
   pipeline, validated on real data. Always word it "in our search", never "none exist".
-- **Target venue:** IEEE Access or Springer Nature Computer Science. IEEE two-column A4 format is applied last.
+- **Target venue:** a Scopus-indexed conference (Tanisha, 8 Dec 2026; earlier: IEEE Access or Springer Nature
+  Computer Science). The conference format is applied last.
 
 ## 2. Decisions already made (do not reopen)
 
