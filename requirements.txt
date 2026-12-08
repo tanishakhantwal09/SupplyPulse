@@ -26,5 +26,10 @@ websockets==17.4          # WebSocket support for uvicorn (Stage 4 run stream)
 pydantic==2.14.4          # FastAPI request models
 httpx==0.29.0             # FastAPI TestClient (tests)
 
+# Relevance stage (agents/relevance.py): zero-shot facebook/bart-large-mnli, CPU, offline after the first
+# download (about 1.6 GB to the Hugging Face cache, outside the repo; revision pinned in the code)
+torch==2.15.0
+transformers==5.27.0
+
 # Tests
 pytest==9.2.0
