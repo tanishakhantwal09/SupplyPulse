@@ -234,6 +234,13 @@ Daily_Chokepoints_Data; zero days missing), **demand** = PortWatch mean daily ca
 no sampling, static utilisation, no LLM. All 15 result files: commit c012d19, `git_dirty: false` (written to
 `experiments/runs/`, then promoted). The earlier calibrated run with severity-rule demand is in git history (commit fd21191).
 
+Severity relabelled to the original rule (8 Dec): all strategy summaries unchanged; only case groupings and the gate split by severity changed.
+(Phase 1b, B18. The 12 gap-ablation files, `scenario_tables` and `published_comparison` were rerun on
+`training_set_v2_original.parquet` at commit 0a2625f, `git_dirty: false`, and promoted; each gap-ablation file records
+`dev_file` and its sha256. Of 1,632 summary numbers, 1,604 are bit-for-bit equal and 28 differ only in the 16th
+significant digit (summation order); the Shanghai/Suez tables are identical. `validation_sun2026` does not read the
+dataset and still comes from c012d19. The previous files are in git history.)
+
 **Metrics:** *planned overload share* = share of ships the plan itself sends to a port above C_i at allocation;
 *queued share* = share of ships that wait (Newell queue at C_i), event-weighted like the other means; the
 ship-weighted share of waiting ships is shown next to it.
@@ -302,7 +309,7 @@ closure share, capacity source and percentile, radius, RHO_MAX, p_i, SCV, CO2 pe
 zero-call days per port. Bypass-route events (Lombok 1,467, Cape of Good Hope 63, Cape Horn 38 in the development set)
 use the labelled FALLBACK demand.
 
-**Run 1, gate enforced: 13,272 events, 852 distinct cases** (demand: 13,237 events PortWatch, 35 FALLBACK).
+**Run 1, gate enforced: 13,272 events, 706 distinct cases** (852 with the old fix_severity label: severity is part of the case key) (demand: 13,237 events PortWatch, 35 FALLBACK).
 
 | Strategy | Planned overload share | Queued share | Waiting ships, ship-weighted | Avg wait of waiting ships | Avg travel time, all ships | Avg port time | M/G/1 wait (stable ports) | Unstable M/G/1 share | Own excess demand | Max offered V/C | CO2 (t) | EU ETS (USD) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -315,7 +322,7 @@ use the labelled FALLBACK demand.
 | capped SO | 0.000 | 0.054 | 0.116 | 2.830 d | 3.527 d | 1.064 d | 0.864 d | 0.147 | 0.069 | 0.98 | 50,319 | 47,086 |
 | BPR without split | 0.693 | 0.372 | 0.456 | 7.475 d | 4.974 d | 1.089 d | 0.626 d | 0.693 | 0.000 | 1.39 | 44,138 | 18,483 |
 
-**Run 2, gate off: 435,889 events, 3,221 distinct cases** (demand: 434,321 events PortWatch, 1,568 FALLBACK).
+**Run 2, gate off: 435,889 events, 1,466 distinct cases** (3,221 with the old label) (demand: 434,321 events PortWatch, 1,568 FALLBACK).
 
 | Strategy | Planned overload share | Queued share | Waiting ships, ship-weighted | Avg wait of waiting ships | Avg travel time, all ships | Avg port time | M/G/1 wait (stable ports) | Unstable M/G/1 share | Own excess demand | Max offered V/C | CO2 (t) | EU ETS (USD) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -327,6 +334,20 @@ use the labelled FALLBACK demand.
 | uncapped SO | 0.418 | 0.168 | 0.246 | 1.721 d | 3.303 d | 1.061 d | 0.822 d | 0.418 | 0.000 | 1.12 | 24,157 | 19,977 |
 | capped SO | 0.000 | 0.046 | 0.098 | 1.519 d | 3.466 d | 1.052 d | 0.889 d | 0.143 | 0.064 | 0.97 | 28,143 | 24,241 |
 | BPR without split | 0.682 | 0.372 | 0.484 | 3.921 d | 3.991 d | 1.076 d | 0.534 d | 0.682 | 0.000 | 1.39 | 23,112 | 10,542 |
+
+**Gate split by severity** (development set, 435,889 events; severity = original `assign_severity` label since 8 Dec 2026):
+
+| Severity | PROCEED | MONITOR_AND_HOLD | REJECTED | With the old fix_severity label: PROCEED |
+|---|---|---|---|---|
+| critical | 516 | 4 | 0 | 12,680 |
+| high | 12,122 | 49,101 | 0 | 450 |
+| medium | 576 | 55,499 | 74,980 | 142 |
+| low | 58 | 40,419 | 202,614 | 0 |
+| total | 13,272 | 145,023 | 277,594 | 13,272 |
+
+The gate and `assign_severity` read the same inputs (mentions, Goldstein, tone), so their agreement (516 of 520 critical
+events reach PROCEED) is not evidence of detection quality; detection is reported only against the human labels
+(OPEN_ITEMS D14, E6).
 
 **Sensitivity (SupplyPulse = capped UE, gate enforced):**
 

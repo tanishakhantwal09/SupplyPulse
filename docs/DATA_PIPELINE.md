@@ -209,7 +209,8 @@ Where the other event sources stand:
 - **OPEN_ITEMS B17**: it plans to switch the live feed to `assign_severity`. That would make the live feed match the
   dataset's duration, freight and vessel columns, but no longer its stored `severity`.
 
-This disagreement is not yet listed in docs/OPEN_ITEMS.md.
+This disagreement is OPEN_ITEMS B18. **Resolved 8 Dec 2026** (section 9): the development file now uses the
+original label, so `severity` and every derived column agree.
 
 ### 6.2 No event-type filter
 
@@ -319,16 +320,31 @@ Read-only Python on 6 Dec 2026 (project venv):
   recomputed with `agents/enrichment_rules.py`. The label is either `original` (assign_severity) or `stored`
   (fix_severity.py). It drops `decision_estimated_cost_usd` and adds `severity_rule`. The existing Parquet files are
   only read. A built-in check, run on all 435,889 development rows, confirms that the shared rules give exactly the
-  stored derived values when used with the original label. **Not applied yet:** nothing reads a v2 file by default
-  until Tanisha chooses the label.
+  stored derived values when used with the original label.
+- **Decision (Tanisha, 8 Dec 2026): the ORIGINAL label** (`assign_severity`, read back from `duration_hours`). Reasons:
+  1. every derived field (`duration_hours`, `freight_impact_pct`, `vessels_affected`, all `decision_*`) already
+     follows it;
+  2. `fix_severity.py` has no source and no ASSUMPTION label;
+  3. `fix_severity.py` marks 26% of candidate events critical (113,082 of 435,889 development events), against 520
+     (0.1%) with the original rule.
+  `assign_severity` itself is also a hand-set rule with no source (ASSUMPTION, OPEN_ITEMS C-section).
+- **Applied (8 Dec 2026):** `dataset/final/training_set_v2_original.parquet` (435,889 rows; critical 520, high 61,223,
+  medium 131,055, low 243,091; 330,982 labels differ from the stored `severity`; every derived field unchanged) is the
+  development file. Every loader reads it through `agents/reference_data.DEV_FILE` (`SUPPLYPULSE_DEV_FILE` may name
+  another development file); a missing file is an error that says how to build it, with no fallback to the old file.
+  Its manifest (row count, label rule, sha256 of the input and output files) is in
+  `data/dataset_versions/training_set_v2_original.parquet.manifest.json`. `training_set.parquet` is unchanged.
+- **Effect on the results:** all strategy summaries are unchanged (docs/EXPERIMENTS.md); only the number of distinct
+  cases (severity is part of the case key) and the gate split by severity changed.
 - **The held-out file is not touched and not rebuilt.** It holds both labels: `severity` (the fix_severity.py label)
   and the original label, which can be read back from `duration_hours` (144 / 72 / 36 / 12 h, one value per label).
 - **Which label the final evaluation uses:**
   - The gate scores (the primary detection result in `experiments/labelling_kit.py`) do not use severity, so the
     label choice does not affect them.
-  - The severity baseline ("critical or high" as a detector, and the severity × label crosstab) will use **the label
-    Tanisha chooses in Phase 1b**:
-    - `stored`: the `severity` column, as `labelling_kit.py` reads it today.
-    - `original`: read back from `duration_hours` with the same mapping as `make_dataset_v2.original_label`, without
-      changing the file.
-  - Status: **pending Tanisha's choice**. This section is updated when the label is chosen.
+  - The severity baseline ("critical or high" as a detector, and the severity × label crosstab) uses **the original
+    label**, read back from `duration_hours` with the same mapping as `make_dataset_v2.original_label`, without
+    changing the file (`labelling_kit.with_original_severity`). `labelling_kit.py` reads one more held-out column,
+    `duration_hours`, at the final evaluation only (Tanisha approved, 8 Dec 2026). The result file records
+    `severity_label`.
+  - The gate and `assign_severity` share their inputs (mentions, Goldstein, tone), so their agreement is not evidence
+    of detection quality; detection is reported only against the human labels (OPEN_ITEMS D14).

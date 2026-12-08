@@ -231,7 +231,8 @@ The complete list (open items, every ASSUMPTION constant, limitations, planned s
    (Hummels & Schaur 2013, PDF to be added); until then no single total.
 2. **Enrichment noise (B2):** irrelevant news tagged critical (e.g. a Multan crime story); experiment planned.
 3. **Live-feed distance limit (B3):** the live demo maps an event to the nearest port with no limit (Kuwait → Genoa).
-4. **Gate passes few events (B4):** 3% of development events reach PROCEED (11% of critical); score against the labels.
+4. **Gate passes few events (B4):** 3% of development events reach PROCEED (516 of 520 critical with the original
+   severity label, not evidence of detection quality since both read the same inputs, OPEN_ITEMS D14); score against the labels.
 5. **Constants still ASSUMPTION:** p_i = 1.0 d, RHO_MAX 0.95, radius 1,500 nm, severity → duration, REROUTE rule,
    closure share, FALLBACK counts, EUR → USD 1.08 and others (OPEN_ITEMS C1–C42).
 6. **Limitations for the paper:** great-circle distances, canal closure as one diversion leg, event footprint, M/G/1
