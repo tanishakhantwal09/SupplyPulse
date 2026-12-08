@@ -9,9 +9,9 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
   must be correct and every result defensible. Interviews matter less. Paper writing is ON HOLD until the project is
   complete.
 - **Code:** the lost major-project code was rebuilt from Section 4a on branch `major-project`
-  (github.com/tanishakhantwal09/SupplyPulse), committed in small steps and pushed after each. `main` was fast-forwarded
-  to `major-project` on 5 Dec 2026 (c3384f3) and has not been moved since: `major-project` is ahead of it and is the
-  branch to work on.
+  (github.com/tanishakhantwal09/SupplyPulse), committed in small steps and pushed after each. `main` is fast-forwarded
+  to `major-project` at milestones (5 Dec 2026; again 8 Dec 2026 after Phase 1b); `major-project` is the branch to
+  work on.
 - **Done:** Stage 1 (honesty fixes), the audit (docs/AUDIT.md), Stage 2a (no-LLM experiments, calibrated, run in
   full on the development set), the cost model (1 Dec 2026), Stage 4 (API, live map, results page, replays; tag
   `v0.9-demo`), Phase 1 (docs/DATA_PIPELINE.md, 8 Dec 2026) and Phase 1b (one severity label and the live feed on the
@@ -172,8 +172,9 @@ Each gap is tied to a cited paper and a measurable before/after.
 
 ## 4. Code status
 
-- **Branch `major-project`** holds all the rebuilt work, Stage 4 included. `main` was fast-forwarded to it on
-  5 Dec 2026 (c3384f3); the old minor-project code (becae87, 26 Sep 2026) is in its history.
+- **Branch `major-project`** holds all the rebuilt work, Stage 4 included. `main` is fast-forwarded to it at
+  milestones (5 Dec and 8 Dec 2026; never merged or forced); the old minor-project code (becae87, 26 Sep 2026) is in
+  its history.
 - **History:** the original Stages 1–4 commits (a8770bf, 5ff2581, f583b0b, 3 Nov 2026) were lost with a reset cloud
   workspace; they were never on GitHub. On 26 Nov 2026 Tanisha's local edits were saved (branch `my-local-edits`),
   main was audited (docs/AUDIT.md) and the stages are being rebuilt from Section 4a.
