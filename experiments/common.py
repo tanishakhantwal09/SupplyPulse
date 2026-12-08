@@ -7,7 +7,9 @@ Rules enforced here (BUILD_PLAN sections 2 and 6):
   the gate setting (which must be given explicitly), model and key constants.
 """
 import gzip
+import hashlib
 import json
+import os
 import platform
 import subprocess
 from datetime import datetime, timezone
@@ -20,8 +22,11 @@ from agents import route_optimization_agent as route
 from agents.reference_data import DATA_DIR, ROOT
 
 SEED = 42  # Fixed seed for every sample (BUILD_PLAN 6, item 7). Same seed as the 70/30 split.
-DEV_FILE = DATA_DIR / "training_set.parquet"
 HELD_OUT_FILE = DATA_DIR / "validation_set_REAL_ONLY.parquet"
+# Development file. SUPPLYPULSE_DEV_FILE may name another DEVELOPMENT file, e.g. a versioned file written by
+# make_dataset_v2.py for a preview run (8 Dec 2026, B18). Every result records which file was used (dev_file,
+# dev_file_sha256). It can never name the held-out file (load_dev checks).
+DEV_FILE = Path(os.environ.get("SUPPLYPULSE_DEV_FILE") or (DATA_DIR / "training_set.parquet"))
 RESULTS_DIR = ROOT / "experiments" / "results"   # tracked: only experiments/promote_results.py writes here
 RUNS_DIR = ROOT / "experiments" / "runs"         # git-ignored: every run writes here, so a run never
                                                  # changes a tracked file (that made git_dirty true before)
@@ -36,8 +41,30 @@ class GateSettingError(ValueError):
     """An experiment did not state the gate setting explicitly."""
 
 
+def _check_dev_file(path):
+    path = Path(path)
+    if path.resolve() == HELD_OUT_FILE.resolve() or "validation" in path.name.lower():
+        raise HeldOutAccessError(f"{path.name} looks like the held-out file; it cannot be used as the development set")
+    return path
+
+
 def load_dev(columns=None):
-    return pd.read_parquet(DEV_FILE, columns=columns)
+    return pd.read_parquet(_check_dev_file(DEV_FILE), columns=columns)
+
+
+_DEV_SHA = {}
+
+
+def dev_file_info():
+    """{dev_file, dev_file_sha256} of the development file in use (hash computed once per file)."""
+    path = _check_dev_file(DEV_FILE)
+    if path not in _DEV_SHA:
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        _DEV_SHA[path] = h.hexdigest()
+    return {"dev_file": path.name, "dev_file_sha256": _DEV_SHA[path]}
 
 
 def load_held_out(columns=None, *, purpose=None):
@@ -126,8 +153,10 @@ def run_metadata(config):
     if config.get("dataset_split") not in ("development", "held_out_final_evaluation", "none"):
         raise ValueError("config['dataset_split'] must be 'development', 'held_out_final_evaluation' or 'none'")
     git = capture_git_state()
+    dev = dev_file_info() if config.get("dataset_split") == "development" and Path(DEV_FILE).exists() else {}
     return {
         **config,
+        **dev,
         "seed": config.get("seed", SEED),
         "git_commit": git["commit"],
         "git_dirty": git["dirty"],

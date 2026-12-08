@@ -111,3 +111,40 @@ def assign_severity(goldstein, tone, mentions):
     elif score >= 4: return 'high'
     elif score >= 2: return 'medium'
     else:            return 'low'
+
+
+def decision_fields(port, severity, affected_routes, freight_impact):
+    """The dataset's decision_* columns for one severity label (added 8 Dec 2026 for the versioned dataset, B18).
+
+    The same rules as enrich_gdelt.generate_agent_decision, without its random decision_estimated_cost_usd (dropped
+    from the versioned files) and its retired confidence. ASSUMPTION: REROUTE and inventory reallocation if critical
+    or high, delay if medium, financial alert if freight impact > 20 %; no source. make_dataset_v2.py checks that
+    these rules reproduce every stored decision_* value when given the original severity label."""
+    reroute = severity in ('critical', 'high')
+    alt_port_name = None
+    alt_ids = port.get('alternate_ports', [])
+    if alt_ids:
+        alt = next((p for p in ports() if p['port_id'] == alt_ids[0]), None)
+        if alt:
+            alt_port_name = alt['name']
+    alt_route = None
+    add_transit_days = 0
+    primary = next((r for r in routes() if r['route_id'] == affected_routes[0]), None) if affected_routes else None
+    if primary:
+        alt_route_id = primary.get('alternate_route')
+        if alt_route_id:
+            alt_r = next((r for r in routes() if r['route_id'] == alt_route_id), None)
+            if alt_r:
+                alt_route = alt_r['name']
+        if reroute:
+            # defaults 20 / 30 days as in enrich_gdelt.py (ASSUMPTION; every route in routes.json has both fields)
+            add_transit_days = max(0, primary.get('alternate_transit_days', 30) - primary.get('avg_transit_days', 20))
+    return {
+        "decision_reroute": reroute,
+        "decision_alternate_port": alt_port_name,
+        "decision_alternate_route": alt_route,
+        "decision_transit_days_added": add_transit_days,
+        "decision_inventory_realloc": reroute,
+        "decision_financial_alert": freight_impact > 20,
+        "decision_delay_recommended": severity == 'medium',
+    }
