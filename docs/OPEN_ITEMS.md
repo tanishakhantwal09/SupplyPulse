@@ -12,7 +12,7 @@ the held-out set (186,810 events) has not been used.
 | A. Build and correctness items | 31 | 0 | – |
 | B. Open items and decisions | 7 done | 15 | – |
 | C. Constants still labelled ASSUMPTION | 7 done | 38 | – |
-| D. Limitations (to state in the paper) | – | 13 | – |
+| D. Limitations (to state in the paper) | – | 14 | – |
 | E. Planned stages | – | – | 12 |
 
 Most important before results are reported: **B18 severity consistency** (Phase 1b, next), **B1 r for the trade-delay
@@ -147,6 +147,7 @@ cost**, **B2/B19 enrichment noise and candidate events** (Phase 3), and the **AS
 | D11 | "Real-time" only where the live GDELT / PortWatch feed is used; experiments are on historical events | open | BUILD_PLAN 2 | Wording rule in the paper. |
 | D12 | Detection accuracy not yet measured (labels not done); old F1 is circular | open | BUILD_PLAN 2; RETIRED.md | E6. |
 | D13 | Vessel day rate is a container-ship rate (Sun R. et al. 2026), while the PortWatch demand counts all vessel types | open | agents/costs.py | Day rates for bulk carriers and tankers from a source, weighted by the port's call mix. |
+| D14 | **Paper note (Tanisha, 8 Dec 2026):** the signal gate and `assign_severity` share inputs (mentions, Goldstein, tone), so "516 of 520 critical events reach PROCEED" is not evidence of detection quality: the two rules agree because they read the same numbers. Detection quality is reported only against the human labels (E6). | open | docs/DATA_PIPELINE.md 9; B18 | Wording rule in the paper. |
 
 ## E. Planned stages
 
