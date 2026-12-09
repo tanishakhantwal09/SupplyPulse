@@ -1207,3 +1207,47 @@ Reading:
 
 `agents/architectures.py`, `experiments/architecture_benchmark.py`, `experiments/llm_vs_code_decision.py`.
 Groq budget: a confirmation run used 3,047 tokens (2,068 in, 979 out); the free tier is 200K tokens per day.
+
+### LLM vs code decision: protocol (fixed 9 Dec 2026, BEFORE any Groq call; BUILD_PLAN 4a, approved 1 Dec)
+
+Question (Jannelli et al. 2025, journal version, printed p. 29, Appendix 4 Table 1): does an LLM make the routing
+decision as well as the code, alone or with the solver as a tool? `experiments/llm_vs_code_decision.py`.
+
+**Arms.** (A) code: SupplyPulse's capped user equilibrium, whole ships by largest-remainder rounding (0 tokens).
+(B) LLM alone: the prompt gives the event (disrupted node, severity, duration, ships in total and per day) and the
+candidate table the code uses (name, type, distance, sailing time, port time, capacity, current use, room below 95%
+per day; for a canal's wait option the expected closure and μ); the LLM returns a JSON allocation of whole ships.
+(C) LLM + solver tool: the same prompt plus one tool, `solve_allocation`, which returns arm A's allocation and travel
+times; the LLM may call it, then returns the same JSON. At most 3 LLM calls per run in arm C.
+
+**Settings (the same for B and C):** openai/gpt-oss-20b, temperature 0.1, reasoning_effort "low" (agents/llm_utils.py),
+max_tokens 600 per call (ASSUMPTION: room for low reasoning plus a JSON answer; not tuned).
+
+**Events.** 50 distinct development cases (gap-ablation case keys: port, severity, ships, duration, year), stratified
+by severity: 13 critical, 13 high, 12 medium, 12 low, sampled with seed 42. Gate setting explicit: **off** (with the
+gate on, 516 of the 520 PROCEED events are critical, so the sample could not be stratified). PortWatch demand, static
+utilisation. Cases with no candidates are skipped and the next sampled case is used. 2 repeats per case for arms B
+and C (arm A is deterministic: once per case).
+
+**Metrics.** Each with a 95% bootstrap confidence interval (percentile, 2,000 resamples, seed 42; cases are resampled
+with both repeats, because repeats of one case are not independent).
+- Invalid rate, over ALL runs: broken JSON (or no answer after retries), unknown option name, wrong ship total, a
+  port above 95% of capacity or above capacity (per day, with its current use). Each invalid plan is a failure.
+- On valid plans only, with n stated: agreement with the code (same option with the most ships; share of ships at
+  the same options = Σ min(code share, LLM share)); **fair-evaluator travel time** of each plan
+  (`agents/evaluation.py`, the same evaluator as the gap ablation; added 9 Dec 2026, before any run).
+- Number errors in the LLM's one-sentence reason (`experiments/llm_number_check.py`).
+- Arm C: whether the solver tool was called, per run, and the tool-call rate.
+- Tokens per run (input, cached input, output, reasoning) and the list-price cost (BUILD_PLAN 4a prices).
+
+**Pilot rule.** The first 4 case-repeats (arms B and C) are a pilot, run first. If the prompt or the parser changes
+after the pilot, the pilot runs are excluded from the results; if nothing changes, they count. This is checked from
+the prompt-template hash and parser hash stored in every run record. No prompt change after the main runs start.
+
+**Records.** Every run record and result file holds the model, temperature, reasoning_effort, max_tokens, the
+prompt-template hash, the parser hash, the SHA-256 of the exact prompt, the git commit and git_dirty (Groq calls are
+refused on a dirty tree). Runs are saved one by one, so a day can stop and the next day resumes.
+
+**Token budget.** Never above 180K tokens a day: the script stops before a run that would take the day's total
+(this experiment's runs that day plus tokens declared used elsewhere that day) past 175K. `--dry-run` prints the
+estimate without any call; the estimate is shown to Tanisha before each day's run.
