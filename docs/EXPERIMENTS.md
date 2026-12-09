@@ -960,6 +960,12 @@ unshifted); the capacity measure does not change this.
   (to and from Red Sea ports), which the model does not include. The model's demand comes from the Suez loss only.
 - The predicted ÷ observed ratio below 1 in the perfect-foresight run therefore does not mean the model diverts too
   few of the ships it was given: it diverts all of them.
+- Under perfect foresight the model sends 100% of its input (22.12 ships/day) to the Cape. The 0.58 ratio reflects
+  the observed Cape excess (37.83/day) being larger than the Suez loss given to the model (22.12/day; 1.71 times).
+- Observed Cape excess ÷ Bab el-Mandeb loss (descriptive only): Bab el-Mandeb lost 31.31 transits/day against the
+  one-year-earlier baseline (71.50 → 40.19), so 37.83 ÷ 31.31 = 1.21 (1.11 with the unshifted Cape window; 1.02
+  against the flagged 28-day baseline, loss 36.92/day). Even the larger Bab el-Mandeb loss does not account for all
+  of the Cape excess.
 
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
