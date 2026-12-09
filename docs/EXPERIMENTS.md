@@ -967,6 +967,34 @@ unshifted); the capacity measure does not change this.
   against the flagged 28-day baseline, loss 36.92/day). Even the larger Bab el-Mandeb loss does not account for all
   of the Cape excess.
 
+### Case studies: verdict definitions (fixed 9 Dec 2026, AFTER E1, E2 and E5 were reported, BEFORE E3 and E4 run)
+
+Written by Tanisha on 9 Dec 2026. E1, E2 and E5 were already known when these were written; E3 and E4 had not been
+run. The verdict is for SupplyPulse (capped UE), the system's own plan.
+
+- **"supports"**: the main run matches the observed direction.
+  - Port events: Spearman > 0 AND the direction agrees at a majority (more than half) of candidate ports, against the
+    primary baseline. E3 has no primary: it is judged against each baseline and both verdicts are reported.
+  - Canal events: predicted waiting share within 15 percentage points of the observed one, OR the same wait/divert
+    majority (both above 0.5 or both below 0.5).
+- **"bracketed"**: the observed value lies between the main run and a pre-registered sensitivity run (perfect
+  foresight, stated capacity, or both).
+- **"direction only with true duration"**: the main run is wrong, and the perfect-foresight run (p95) passes the
+  "supports" test.
+- **"not supported"**: none of the above.
+
+Details fixed now (not in the wording above):
+- Order: the checks are made in the order listed; the first that holds is the verdict.
+- Canal quantity: waiting share = waiting ships ÷ (waiting ships + Cape/bypass ships), as in the E1 descriptive table.
+  Observed: E1 0.868 (PortWatch backlog and shifted Cape excess); E5 0 (no reopening, no queue: the missing
+  transits did not wait, protocol). E4 has no observed bypass node and no backlog (Cape Horn has no PortWatch
+  chokepoint; the protocol makes E4 descriptive), so its observed waiting share is not measured and its verdict is
+  **"not assessable"**.
+- "Between" is strict: an observed value equal to one run's value is not between (that run matches it, and is
+  judged by its own test).
+- "Bracketed" needs one scalar, so it applies to canal events only; for port events the verdict is "supports",
+  "direction only with true duration" or "not supported".
+
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
 Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.py`) with the **extra-delay baseline of
