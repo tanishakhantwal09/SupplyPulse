@@ -1,0 +1,809 @@
+date,id,name,value
+2020-03-23,port311,Durban,11
+2020-03-24,port311,Durban,10
+2020-03-25,port311,Durban,5
+2020-03-26,port311,Durban,1
+2020-03-27,port311,Durban,5
+2020-03-28,port311,Durban,1
+2020-03-29,port311,Durban,6
+2020-03-30,port311,Durban,5
+2020-03-31,port311,Durban,5
+2020-04-01,port311,Durban,5
+2020-04-02,port311,Durban,3
+2020-04-03,port311,Durban,5
+2020-04-04,port311,Durban,4
+2020-04-05,port311,Durban,4
+2020-04-06,port311,Durban,6
+2020-04-07,port311,Durban,7
+2020-04-08,port311,Durban,6
+2020-04-09,port311,Durban,7
+2020-04-10,port311,Durban,5
+2020-04-11,port311,Durban,6
+2020-04-12,port311,Durban,3
+2020-04-13,port311,Durban,7
+2020-04-14,port311,Durban,3
+2020-04-15,port311,Durban,8
+2020-04-16,port311,Durban,7
+2020-04-17,port311,Durban,5
+2020-04-18,port311,Durban,13
+2020-04-19,port311,Durban,8
+2020-04-20,port311,Durban,7
+2020-04-21,port311,Durban,5
+2020-04-22,port311,Durban,3
+2020-04-23,port311,Durban,2
+2020-04-24,port311,Durban,7
+2020-04-25,port311,Durban,5
+2020-04-26,port311,Durban,10
+2020-04-27,port311,Durban,4
+2020-04-28,port311,Durban,3
+2020-04-29,port311,Durban,7
+2020-04-30,port311,Durban,7
+2020-05-01,port311,Durban,5
+2020-05-02,port311,Durban,6
+2020-05-03,port311,Durban,7
+2020-05-04,port311,Durban,8
+2020-05-05,port311,Durban,9
+2020-05-06,port311,Durban,5
+2020-05-07,port311,Durban,4
+2020-05-08,port311,Durban,9
+2020-05-09,port311,Durban,5
+2020-05-10,port311,Durban,6
+2020-05-11,port311,Durban,5
+2020-05-12,port311,Durban,6
+2020-05-13,port311,Durban,9
+2020-05-14,port311,Durban,4
+2020-05-15,port311,Durban,6
+2020-05-16,port311,Durban,4
+2020-05-17,port311,Durban,6
+2020-05-18,port311,Durban,13
+2020-05-19,port311,Durban,4
+2020-05-20,port311,Durban,7
+2020-05-21,port311,Durban,2
+2020-05-22,port311,Durban,8
+2020-05-23,port311,Durban,10
+2020-05-24,port311,Durban,7
+2020-05-25,port311,Durban,10
+2020-05-26,port311,Durban,3
+2020-05-27,port311,Durban,5
+2020-05-28,port311,Durban,9
+2020-05-29,port311,Durban,8
+2020-05-30,port311,Durban,4
+2020-05-31,port311,Durban,3
+2020-06-01,port311,Durban,7
+2020-06-02,port311,Durban,6
+2020-06-03,port311,Durban,9
+2020-06-04,port311,Durban,8
+2020-06-05,port311,Durban,2
+2020-06-06,port311,Durban,11
+2020-06-07,port311,Durban,3
+2020-06-08,port311,Durban,9
+2020-06-09,port311,Durban,7
+2020-06-10,port311,Durban,6
+2020-06-11,port311,Durban,6
+2020-06-12,port311,Durban,8
+2020-06-13,port311,Durban,2
+2020-06-14,port311,Durban,3
+2020-06-15,port311,Durban,10
+2020-06-16,port311,Durban,3
+2020-06-17,port311,Durban,6
+2020-06-18,port311,Durban,9
+2020-06-19,port311,Durban,7
+2020-06-20,port311,Durban,3
+2020-06-21,port311,Durban,7
+2020-06-22,port311,Durban,7
+2020-06-23,port311,Durban,8
+2020-06-24,port311,Durban,4
+2020-06-25,port311,Durban,8
+2020-06-26,port311,Durban,6
+2020-06-27,port311,Durban,11
+2020-06-28,port311,Durban,8
+2020-06-29,port311,Durban,4
+2020-06-30,port311,Durban,8
+2020-07-01,port311,Durban,5
+2020-07-02,port311,Durban,12
+2020-07-03,port311,Durban,2
+2020-07-04,port311,Durban,6
+2020-07-05,port311,Durban,6
+2020-07-06,port311,Durban,5
+2020-07-07,port311,Durban,5
+2020-07-08,port311,Durban,6
+2020-07-09,port311,Durban,6
+2020-07-10,port311,Durban,5
+2020-07-11,port311,Durban,4
+2020-07-12,port311,Durban,5
+2020-07-13,port311,Durban,7
+2020-07-14,port311,Durban,4
+2020-07-15,port311,Durban,7
+2020-07-16,port311,Durban,4
+2020-07-17,port311,Durban,5
+2020-07-18,port311,Durban,9
+2020-07-19,port311,Durban,9
+2020-07-20,port311,Durban,7
+2020-07-21,port311,Durban,10
+2020-07-22,port311,Durban,3
+2020-07-23,port311,Durban,5
+2020-07-24,port311,Durban,5
+2020-07-25,port311,Durban,7
+2020-07-26,port311,Durban,9
+2020-07-27,port311,Durban,9
+2020-07-28,port311,Durban,8
+2020-07-29,port311,Durban,5
+2020-07-30,port311,Durban,9
+2020-07-31,port311,Durban,5
+2020-08-01,port311,Durban,12
+2020-08-02,port311,Durban,6
+2020-08-03,port311,Durban,10
+2020-08-04,port311,Durban,8
+2020-08-05,port311,Durban,9
+2020-08-06,port311,Durban,7
+2020-08-07,port311,Durban,8
+2020-08-08,port311,Durban,2
+2020-08-09,port311,Durban,7
+2020-08-10,port311,Durban,10
+2020-08-11,port311,Durban,4
+2020-08-12,port311,Durban,8
+2020-08-13,port311,Durban,6
+2020-08-14,port311,Durban,9
+2020-08-15,port311,Durban,6
+2020-08-16,port311,Durban,10
+2020-08-17,port311,Durban,1
+2020-08-18,port311,Durban,10
+2020-08-19,port311,Durban,3
+2020-08-20,port311,Durban,6
+2020-08-21,port311,Durban,6
+2020-08-22,port311,Durban,6
+2020-08-23,port311,Durban,4
+2020-08-24,port311,Durban,8
+2020-08-25,port311,Durban,7
+2020-08-26,port311,Durban,8
+2020-08-27,port311,Durban,4
+2020-08-28,port311,Durban,8
+2020-08-29,port311,Durban,8
+2020-08-30,port311,Durban,8
+2020-08-31,port311,Durban,7
+2020-09-01,port311,Durban,5
+2020-09-02,port311,Durban,2
+2020-09-03,port311,Durban,10
+2020-09-04,port311,Durban,8
+2020-09-05,port311,Durban,9
+2020-09-06,port311,Durban,14
+2020-09-07,port311,Durban,11
+2020-09-08,port311,Durban,6
+2020-09-09,port311,Durban,8
+2020-09-10,port311,Durban,6
+2020-09-11,port311,Durban,8
+2020-09-12,port311,Durban,6
+2020-09-13,port311,Durban,7
+2020-09-14,port311,Durban,9
+2020-09-15,port311,Durban,3
+2020-09-16,port311,Durban,9
+2020-09-17,port311,Durban,6
+2020-09-18,port311,Durban,6
+2020-09-19,port311,Durban,7
+2020-09-20,port311,Durban,9
+2020-09-21,port311,Durban,4
+2020-09-22,port311,Durban,12
+2020-09-23,port311,Durban,3
+2020-09-24,port311,Durban,6
+2020-09-25,port311,Durban,7
+2020-09-26,port311,Durban,6
+2020-09-27,port311,Durban,8
+2020-09-28,port311,Durban,14
+2020-09-29,port311,Durban,8
+2020-09-30,port311,Durban,1
+2020-10-01,port311,Durban,5
+2020-10-02,port311,Durban,11
+2020-10-03,port311,Durban,5
+2020-10-04,port311,Durban,9
+2020-10-05,port311,Durban,8
+2020-10-06,port311,Durban,6
+2020-10-07,port311,Durban,10
+2020-10-08,port311,Durban,9
+2020-10-09,port311,Durban,10
+2020-10-10,port311,Durban,3
+2020-10-11,port311,Durban,7
+2020-10-12,port311,Durban,7
+2020-10-13,port311,Durban,8
+2020-10-14,port311,Durban,8
+2020-10-15,port311,Durban,12
+2020-10-16,port311,Durban,6
+2020-10-17,port311,Durban,5
+2020-10-18,port311,Durban,4
+2020-10-19,port311,Durban,7
+2020-10-20,port311,Durban,7
+2020-10-21,port311,Durban,6
+2020-10-22,port311,Durban,8
+2020-10-23,port311,Durban,4
+2020-10-24,port311,Durban,11
+2020-10-25,port311,Durban,7
+2020-10-26,port311,Durban,11
+2020-10-27,port311,Durban,6
+2020-10-28,port311,Durban,3
+2020-10-29,port311,Durban,9
+2020-10-30,port311,Durban,6
+2020-10-31,port311,Durban,9
+2020-11-01,port311,Durban,6
+2020-11-02,port311,Durban,5
+2020-11-03,port311,Durban,10
+2020-11-04,port311,Durban,9
+2020-11-05,port311,Durban,6
+2020-11-06,port311,Durban,8
+2020-11-07,port311,Durban,9
+2020-11-08,port311,Durban,5
+2020-11-09,port311,Durban,5
+2020-11-10,port311,Durban,6
+2020-11-11,port311,Durban,4
+2020-11-12,port311,Durban,4
+2020-11-13,port311,Durban,7
+2020-11-14,port311,Durban,8
+2020-11-15,port311,Durban,8
+2020-11-16,port311,Durban,8
+2020-11-17,port311,Durban,4
+2020-11-18,port311,Durban,7
+2020-11-19,port311,Durban,9
+2020-11-20,port311,Durban,7
+2020-11-21,port311,Durban,5
+2020-11-22,port311,Durban,6
+2020-11-23,port311,Durban,8
+2020-11-24,port311,Durban,4
+2020-11-25,port311,Durban,6
+2020-11-26,port311,Durban,9
+2020-11-27,port311,Durban,12
+2020-11-28,port311,Durban,4
+2020-11-29,port311,Durban,8
+2020-11-30,port311,Durban,8
+2020-12-01,port311,Durban,4
+2020-12-02,port311,Durban,11
+2020-12-03,port311,Durban,3
+2020-12-04,port311,Durban,4
+2020-12-05,port311,Durban,4
+2020-12-06,port311,Durban,7
+2020-12-07,port311,Durban,6
+2020-12-08,port311,Durban,3
+2020-12-09,port311,Durban,5
+2020-12-10,port311,Durban,12
+2020-12-11,port311,Durban,6
+2020-12-12,port311,Durban,4
+2020-12-13,port311,Durban,5
+2020-12-14,port311,Durban,5
+2020-12-15,port311,Durban,6
+2020-12-16,port311,Durban,9
+2020-12-17,port311,Durban,6
+2020-12-18,port311,Durban,3
+2020-12-19,port311,Durban,4
+2020-12-20,port311,Durban,8
+2020-12-21,port311,Durban,8
+2020-12-22,port311,Durban,5
+2020-12-23,port311,Durban,4
+2020-12-24,port311,Durban,4
+2020-12-25,port311,Durban,0
+2020-12-26,port311,Durban,4
+2020-12-27,port311,Durban,4
+2020-12-28,port311,Durban,6
+2020-12-29,port311,Durban,7
+2020-12-30,port311,Durban,6
+2020-12-31,port311,Durban,2
+2021-01-01,port311,Durban,6
+2021-01-02,port311,Durban,7
+2021-01-03,port311,Durban,2
+2021-01-04,port311,Durban,8
+2021-01-05,port311,Durban,10
+2021-01-06,port311,Durban,4
+2021-01-07,port311,Durban,3
+2021-01-08,port311,Durban,7
+2021-01-09,port311,Durban,5
+2021-01-10,port311,Durban,6
+2021-01-11,port311,Durban,7
+2021-01-12,port311,Durban,6
+2021-01-13,port311,Durban,6
+2021-01-14,port311,Durban,5
+2021-01-15,port311,Durban,3
+2021-01-16,port311,Durban,8
+2021-01-17,port311,Durban,3
+2021-01-18,port311,Durban,7
+2021-01-19,port311,Durban,4
+2021-01-20,port311,Durban,10
+2021-01-21,port311,Durban,8
+2021-01-22,port311,Durban,5
+2021-01-23,port311,Durban,7
+2021-01-24,port311,Durban,4
+2021-01-25,port311,Durban,4
+2021-01-26,port311,Durban,5
+2021-01-27,port311,Durban,6
+2021-01-28,port311,Durban,8
+2021-01-29,port311,Durban,6
+2021-01-30,port311,Durban,6
+2021-01-31,port311,Durban,6
+2021-02-01,port311,Durban,2
+2021-02-02,port311,Durban,7
+2021-02-03,port311,Durban,9
+2021-02-04,port311,Durban,6
+2021-02-05,port311,Durban,5
+2021-02-06,port311,Durban,8
+2021-02-07,port311,Durban,7
+2021-02-08,port311,Durban,3
+2021-02-09,port311,Durban,8
+2021-02-10,port311,Durban,4
+2021-02-11,port311,Durban,5
+2021-02-12,port311,Durban,6
+2021-02-13,port311,Durban,4
+2021-02-14,port311,Durban,9
+2021-02-15,port311,Durban,6
+2021-02-16,port311,Durban,6
+2021-02-17,port311,Durban,7
+2021-02-18,port311,Durban,5
+2021-02-19,port311,Durban,2
+2021-02-20,port311,Durban,6
+2021-02-21,port311,Durban,9
+2021-02-22,port311,Durban,7
+2021-02-23,port311,Durban,7
+2021-02-24,port311,Durban,7
+2021-02-25,port311,Durban,4
+2021-02-26,port311,Durban,3
+2021-02-27,port311,Durban,3
+2021-02-28,port311,Durban,9
+2021-03-01,port311,Durban,5
+2021-03-02,port311,Durban,4
+2021-03-03,port311,Durban,9
+2021-03-04,port311,Durban,10
+2021-03-05,port311,Durban,6
+2021-03-06,port311,Durban,6
+2021-03-07,port311,Durban,12
+2021-03-08,port311,Durban,6
+2021-03-09,port311,Durban,5
+2021-03-10,port311,Durban,6
+2021-03-11,port311,Durban,4
+2021-03-12,port311,Durban,8
+2021-03-13,port311,Durban,8
+2021-03-14,port311,Durban,5
+2021-03-15,port311,Durban,8
+2021-03-16,port311,Durban,9
+2021-03-17,port311,Durban,9
+2021-03-18,port311,Durban,12
+2021-03-19,port311,Durban,6
+2021-03-20,port311,Durban,5
+2021-03-21,port311,Durban,9
+2021-03-22,port311,Durban,9
+2021-03-23,port311,Durban,7
+2021-03-24,port311,Durban,7
+2021-03-25,port311,Durban,3
+2021-03-26,port311,Durban,7
+2021-03-27,port311,Durban,7
+2021-03-28,port311,Durban,10
+2021-03-29,port311,Durban,6
+2021-03-30,port311,Durban,4
+2021-03-31,port311,Durban,10
+2021-04-01,port311,Durban,8
+2021-04-02,port311,Durban,3
+2021-04-03,port311,Durban,5
+2021-04-04,port311,Durban,10
+2021-04-05,port311,Durban,13
+2021-04-06,port311,Durban,6
+2021-04-07,port311,Durban,3
+2021-04-08,port311,Durban,6
+2021-04-09,port311,Durban,9
+2021-04-10,port311,Durban,9
+2021-04-11,port311,Durban,5
+2021-04-12,port311,Durban,6
+2021-04-13,port311,Durban,8
+2021-04-14,port311,Durban,0
+2021-04-15,port311,Durban,9
+2021-04-16,port311,Durban,3
+2021-04-17,port311,Durban,10
+2021-04-18,port311,Durban,4
+2021-04-19,port311,Durban,7
+2021-04-20,port311,Durban,7
+2021-04-21,port311,Durban,7
+2021-04-22,port311,Durban,5
+2021-04-23,port311,Durban,8
+2021-04-24,port311,Durban,10
+2021-04-25,port311,Durban,6
+2021-04-26,port311,Durban,7
+2021-04-27,port311,Durban,6
+2021-04-28,port311,Durban,7
+2021-04-29,port311,Durban,6
+2021-04-30,port311,Durban,6
+2020-03-23,port215,Cape Town,3
+2020-03-24,port215,Cape Town,3
+2020-03-25,port215,Cape Town,3
+2020-03-26,port215,Cape Town,2
+2020-03-27,port215,Cape Town,1
+2020-03-28,port215,Cape Town,2
+2020-03-29,port215,Cape Town,2
+2020-03-30,port215,Cape Town,1
+2020-03-31,port215,Cape Town,3
+2020-04-01,port215,Cape Town,1
+2020-04-02,port215,Cape Town,3
+2020-04-03,port215,Cape Town,1
+2020-04-04,port215,Cape Town,1
+2020-04-05,port215,Cape Town,3
+2020-04-06,port215,Cape Town,3
+2020-04-07,port215,Cape Town,3
+2020-04-08,port215,Cape Town,2
+2020-04-09,port215,Cape Town,3
+2020-04-10,port215,Cape Town,3
+2020-04-11,port215,Cape Town,1
+2020-04-12,port215,Cape Town,2
+2020-04-13,port215,Cape Town,3
+2020-04-14,port215,Cape Town,0
+2020-04-15,port215,Cape Town,5
+2020-04-16,port215,Cape Town,3
+2020-04-17,port215,Cape Town,4
+2020-04-18,port215,Cape Town,2
+2020-04-19,port215,Cape Town,2
+2020-04-20,port215,Cape Town,4
+2020-04-21,port215,Cape Town,2
+2020-04-22,port215,Cape Town,4
+2020-04-23,port215,Cape Town,4
+2020-04-24,port215,Cape Town,4
+2020-04-25,port215,Cape Town,4
+2020-04-26,port215,Cape Town,4
+2020-04-27,port215,Cape Town,2
+2020-04-28,port215,Cape Town,7
+2020-04-29,port215,Cape Town,2
+2020-04-30,port215,Cape Town,5
+2020-05-01,port215,Cape Town,1
+2020-05-02,port215,Cape Town,1
+2020-05-03,port215,Cape Town,1
+2020-05-04,port215,Cape Town,1
+2020-05-05,port215,Cape Town,2
+2020-05-06,port215,Cape Town,3
+2020-05-07,port215,Cape Town,2
+2020-05-08,port215,Cape Town,2
+2020-05-09,port215,Cape Town,2
+2020-05-10,port215,Cape Town,2
+2020-05-11,port215,Cape Town,2
+2020-05-12,port215,Cape Town,2
+2020-05-13,port215,Cape Town,2
+2020-05-14,port215,Cape Town,3
+2020-05-15,port215,Cape Town,2
+2020-05-16,port215,Cape Town,4
+2020-05-17,port215,Cape Town,2
+2020-05-18,port215,Cape Town,4
+2020-05-19,port215,Cape Town,2
+2020-05-20,port215,Cape Town,3
+2020-05-21,port215,Cape Town,4
+2020-05-22,port215,Cape Town,2
+2020-05-23,port215,Cape Town,1
+2020-05-24,port215,Cape Town,4
+2020-05-25,port215,Cape Town,0
+2020-05-26,port215,Cape Town,5
+2020-05-27,port215,Cape Town,0
+2020-05-28,port215,Cape Town,2
+2020-05-29,port215,Cape Town,5
+2020-05-30,port215,Cape Town,1
+2020-05-31,port215,Cape Town,4
+2020-06-01,port215,Cape Town,3
+2020-06-02,port215,Cape Town,1
+2020-06-03,port215,Cape Town,3
+2020-06-04,port215,Cape Town,3
+2020-06-05,port215,Cape Town,5
+2020-06-06,port215,Cape Town,0
+2020-06-07,port215,Cape Town,2
+2020-06-08,port215,Cape Town,0
+2020-06-09,port215,Cape Town,3
+2020-06-10,port215,Cape Town,0
+2020-06-11,port215,Cape Town,2
+2020-06-12,port215,Cape Town,2
+2020-06-13,port215,Cape Town,0
+2020-06-14,port215,Cape Town,2
+2020-06-15,port215,Cape Town,4
+2020-06-16,port215,Cape Town,3
+2020-06-17,port215,Cape Town,1
+2020-06-18,port215,Cape Town,5
+2020-06-19,port215,Cape Town,2
+2020-06-20,port215,Cape Town,1
+2020-06-21,port215,Cape Town,3
+2020-06-22,port215,Cape Town,2
+2020-06-23,port215,Cape Town,2
+2020-06-24,port215,Cape Town,1
+2020-06-25,port215,Cape Town,5
+2020-06-26,port215,Cape Town,4
+2020-06-27,port215,Cape Town,1
+2020-06-28,port215,Cape Town,1
+2020-06-29,port215,Cape Town,6
+2020-06-30,port215,Cape Town,3
+2020-07-01,port215,Cape Town,0
+2020-07-02,port215,Cape Town,4
+2020-07-03,port215,Cape Town,3
+2020-07-04,port215,Cape Town,3
+2020-07-05,port215,Cape Town,5
+2020-07-06,port215,Cape Town,1
+2020-07-07,port215,Cape Town,1
+2020-07-08,port215,Cape Town,2
+2020-07-09,port215,Cape Town,0
+2020-07-10,port215,Cape Town,3
+2020-07-11,port215,Cape Town,2
+2020-07-12,port215,Cape Town,2
+2020-07-13,port215,Cape Town,1
+2020-07-14,port215,Cape Town,0
+2020-07-15,port215,Cape Town,5
+2020-07-16,port215,Cape Town,4
+2020-07-17,port215,Cape Town,7
+2020-07-18,port215,Cape Town,1
+2020-07-19,port215,Cape Town,3
+2020-07-20,port215,Cape Town,5
+2020-07-21,port215,Cape Town,5
+2020-07-22,port215,Cape Town,4
+2020-07-23,port215,Cape Town,1
+2020-07-24,port215,Cape Town,3
+2020-07-25,port215,Cape Town,4
+2020-07-26,port215,Cape Town,2
+2020-07-27,port215,Cape Town,2
+2020-07-28,port215,Cape Town,2
+2020-07-29,port215,Cape Town,3
+2020-07-30,port215,Cape Town,3
+2020-07-31,port215,Cape Town,2
+2020-08-01,port215,Cape Town,0
+2020-08-02,port215,Cape Town,4
+2020-08-03,port215,Cape Town,4
+2020-08-04,port215,Cape Town,3
+2020-08-05,port215,Cape Town,1
+2020-08-06,port215,Cape Town,1
+2020-08-07,port215,Cape Town,4
+2020-08-08,port215,Cape Town,3
+2020-08-09,port215,Cape Town,2
+2020-08-10,port215,Cape Town,4
+2020-08-11,port215,Cape Town,4
+2020-08-12,port215,Cape Town,2
+2020-08-13,port215,Cape Town,2
+2020-08-14,port215,Cape Town,0
+2020-08-15,port215,Cape Town,3
+2020-08-16,port215,Cape Town,1
+2020-08-17,port215,Cape Town,2
+2020-08-18,port215,Cape Town,2
+2020-08-19,port215,Cape Town,5
+2020-08-20,port215,Cape Town,2
+2020-08-21,port215,Cape Town,3
+2020-08-22,port215,Cape Town,3
+2020-08-23,port215,Cape Town,5
+2020-08-24,port215,Cape Town,2
+2020-08-25,port215,Cape Town,4
+2020-08-26,port215,Cape Town,3
+2020-08-27,port215,Cape Town,4
+2020-08-28,port215,Cape Town,2
+2020-08-29,port215,Cape Town,1
+2020-08-30,port215,Cape Town,5
+2020-08-31,port215,Cape Town,3
+2020-09-01,port215,Cape Town,2
+2020-09-02,port215,Cape Town,1
+2020-09-03,port215,Cape Town,4
+2020-09-04,port215,Cape Town,6
+2020-09-05,port215,Cape Town,0
+2020-09-06,port215,Cape Town,2
+2020-09-07,port215,Cape Town,6
+2020-09-08,port215,Cape Town,2
+2020-09-09,port215,Cape Town,0
+2020-09-10,port215,Cape Town,2
+2020-09-11,port215,Cape Town,3
+2020-09-12,port215,Cape Town,3
+2020-09-13,port215,Cape Town,0
+2020-09-14,port215,Cape Town,2
+2020-09-15,port215,Cape Town,2
+2020-09-16,port215,Cape Town,0
+2020-09-17,port215,Cape Town,4
+2020-09-18,port215,Cape Town,3
+2020-09-19,port215,Cape Town,4
+2020-09-20,port215,Cape Town,5
+2020-09-21,port215,Cape Town,3
+2020-09-22,port215,Cape Town,3
+2020-09-23,port215,Cape Town,3
+2020-09-24,port215,Cape Town,5
+2020-09-25,port215,Cape Town,3
+2020-09-26,port215,Cape Town,4
+2020-09-27,port215,Cape Town,2
+2020-09-28,port215,Cape Town,2
+2020-09-29,port215,Cape Town,3
+2020-09-30,port215,Cape Town,4
+2020-10-01,port215,Cape Town,0
+2020-10-02,port215,Cape Town,2
+2020-10-03,port215,Cape Town,1
+2020-10-04,port215,Cape Town,3
+2020-10-05,port215,Cape Town,1
+2020-10-06,port215,Cape Town,3
+2020-10-07,port215,Cape Town,4
+2020-10-08,port215,Cape Town,1
+2020-10-09,port215,Cape Town,4
+2020-10-10,port215,Cape Town,3
+2020-10-11,port215,Cape Town,4
+2020-10-12,port215,Cape Town,5
+2020-10-13,port215,Cape Town,3
+2020-10-14,port215,Cape Town,1
+2020-10-15,port215,Cape Town,3
+2020-10-16,port215,Cape Town,4
+2020-10-17,port215,Cape Town,2
+2020-10-18,port215,Cape Town,2
+2020-10-19,port215,Cape Town,3
+2020-10-20,port215,Cape Town,6
+2020-10-21,port215,Cape Town,5
+2020-10-22,port215,Cape Town,2
+2020-10-23,port215,Cape Town,1
+2020-10-24,port215,Cape Town,2
+2020-10-25,port215,Cape Town,2
+2020-10-26,port215,Cape Town,1
+2020-10-27,port215,Cape Town,4
+2020-10-28,port215,Cape Town,3
+2020-10-29,port215,Cape Town,1
+2020-10-30,port215,Cape Town,3
+2020-10-31,port215,Cape Town,0
+2020-11-01,port215,Cape Town,5
+2020-11-02,port215,Cape Town,2
+2020-11-03,port215,Cape Town,1
+2020-11-04,port215,Cape Town,2
+2020-11-05,port215,Cape Town,3
+2020-11-06,port215,Cape Town,0
+2020-11-07,port215,Cape Town,4
+2020-11-08,port215,Cape Town,2
+2020-11-09,port215,Cape Town,2
+2020-11-10,port215,Cape Town,2
+2020-11-11,port215,Cape Town,1
+2020-11-12,port215,Cape Town,5
+2020-11-13,port215,Cape Town,1
+2020-11-14,port215,Cape Town,3
+2020-11-15,port215,Cape Town,4
+2020-11-16,port215,Cape Town,1
+2020-11-17,port215,Cape Town,3
+2020-11-18,port215,Cape Town,0
+2020-11-19,port215,Cape Town,2
+2020-11-20,port215,Cape Town,6
+2020-11-21,port215,Cape Town,1
+2020-11-22,port215,Cape Town,3
+2020-11-23,port215,Cape Town,5
+2020-11-24,port215,Cape Town,2
+2020-11-25,port215,Cape Town,2
+2020-11-26,port215,Cape Town,1
+2020-11-27,port215,Cape Town,4
+2020-11-28,port215,Cape Town,0
+2020-11-29,port215,Cape Town,1
+2020-11-30,port215,Cape Town,3
+2020-12-01,port215,Cape Town,5
+2020-12-02,port215,Cape Town,0
+2020-12-03,port215,Cape Town,0
+2020-12-04,port215,Cape Town,4
+2020-12-05,port215,Cape Town,1
+2020-12-06,port215,Cape Town,4
+2020-12-07,port215,Cape Town,4
+2020-12-08,port215,Cape Town,4
+2020-12-09,port215,Cape Town,4
+2020-12-10,port215,Cape Town,2
+2020-12-11,port215,Cape Town,2
+2020-12-12,port215,Cape Town,3
+2020-12-13,port215,Cape Town,3
+2020-12-14,port215,Cape Town,6
+2020-12-15,port215,Cape Town,0
+2020-12-16,port215,Cape Town,2
+2020-12-17,port215,Cape Town,2
+2020-12-18,port215,Cape Town,2
+2020-12-19,port215,Cape Town,3
+2020-12-20,port215,Cape Town,1
+2020-12-21,port215,Cape Town,1
+2020-12-22,port215,Cape Town,3
+2020-12-23,port215,Cape Town,2
+2020-12-24,port215,Cape Town,6
+2020-12-25,port215,Cape Town,0
+2020-12-26,port215,Cape Town,1
+2020-12-27,port215,Cape Town,1
+2020-12-28,port215,Cape Town,3
+2020-12-29,port215,Cape Town,4
+2020-12-30,port215,Cape Town,3
+2020-12-31,port215,Cape Town,1
+2021-01-01,port215,Cape Town,0
+2021-01-02,port215,Cape Town,3
+2021-01-03,port215,Cape Town,2
+2021-01-04,port215,Cape Town,1
+2021-01-05,port215,Cape Town,2
+2021-01-06,port215,Cape Town,5
+2021-01-07,port215,Cape Town,1
+2021-01-08,port215,Cape Town,3
+2021-01-09,port215,Cape Town,3
+2021-01-10,port215,Cape Town,2
+2021-01-11,port215,Cape Town,4
+2021-01-12,port215,Cape Town,0
+2021-01-13,port215,Cape Town,3
+2021-01-14,port215,Cape Town,4
+2021-01-15,port215,Cape Town,2
+2021-01-16,port215,Cape Town,6
+2021-01-17,port215,Cape Town,2
+2021-01-18,port215,Cape Town,0
+2021-01-19,port215,Cape Town,2
+2021-01-20,port215,Cape Town,2
+2021-01-21,port215,Cape Town,1
+2021-01-22,port215,Cape Town,4
+2021-01-23,port215,Cape Town,2
+2021-01-24,port215,Cape Town,2
+2021-01-25,port215,Cape Town,1
+2021-01-26,port215,Cape Town,5
+2021-01-27,port215,Cape Town,2
+2021-01-28,port215,Cape Town,4
+2021-01-29,port215,Cape Town,2
+2021-01-30,port215,Cape Town,5
+2021-01-31,port215,Cape Town,2
+2021-02-01,port215,Cape Town,0
+2021-02-02,port215,Cape Town,1
+2021-02-03,port215,Cape Town,1
+2021-02-04,port215,Cape Town,4
+2021-02-05,port215,Cape Town,5
+2021-02-06,port215,Cape Town,0
+2021-02-07,port215,Cape Town,5
+2021-02-08,port215,Cape Town,2
+2021-02-09,port215,Cape Town,0
+2021-02-10,port215,Cape Town,4
+2021-02-11,port215,Cape Town,3
+2021-02-12,port215,Cape Town,1
+2021-02-13,port215,Cape Town,3
+2021-02-14,port215,Cape Town,4
+2021-02-15,port215,Cape Town,2
+2021-02-16,port215,Cape Town,4
+2021-02-17,port215,Cape Town,3
+2021-02-18,port215,Cape Town,0
+2021-02-19,port215,Cape Town,3
+2021-02-20,port215,Cape Town,1
+2021-02-21,port215,Cape Town,1
+2021-02-22,port215,Cape Town,3
+2021-02-23,port215,Cape Town,1
+2021-02-24,port215,Cape Town,3
+2021-02-25,port215,Cape Town,1
+2021-02-26,port215,Cape Town,1
+2021-02-27,port215,Cape Town,3
+2021-02-28,port215,Cape Town,4
+2021-03-01,port215,Cape Town,2
+2021-03-02,port215,Cape Town,2
+2021-03-03,port215,Cape Town,2
+2021-03-04,port215,Cape Town,2
+2021-03-05,port215,Cape Town,4
+2021-03-06,port215,Cape Town,4
+2021-03-07,port215,Cape Town,2
+2021-03-08,port215,Cape Town,3
+2021-03-09,port215,Cape Town,2
+2021-03-10,port215,Cape Town,2
+2021-03-11,port215,Cape Town,6
+2021-03-12,port215,Cape Town,2
+2021-03-13,port215,Cape Town,3
+2021-03-14,port215,Cape Town,3
+2021-03-15,port215,Cape Town,1
+2021-03-16,port215,Cape Town,2
+2021-03-17,port215,Cape Town,2
+2021-03-18,port215,Cape Town,4
+2021-03-19,port215,Cape Town,2
+2021-03-20,port215,Cape Town,1
+2021-03-21,port215,Cape Town,2
+2021-03-22,port215,Cape Town,1
+2021-03-23,port215,Cape Town,2
+2021-03-24,port215,Cape Town,3
+2021-03-25,port215,Cape Town,3
+2021-03-26,port215,Cape Town,3
+2021-03-27,port215,Cape Town,0
+2021-03-28,port215,Cape Town,4
+2021-03-29,port215,Cape Town,5
+2021-03-30,port215,Cape Town,3
+2021-03-31,port215,Cape Town,5
+2021-04-01,port215,Cape Town,1
+2021-04-02,port215,Cape Town,2
+2021-04-03,port215,Cape Town,3
+2021-04-04,port215,Cape Town,1
+2021-04-05,port215,Cape Town,5
+2021-04-06,port215,Cape Town,2
+2021-04-07,port215,Cape Town,2
+2021-04-08,port215,Cape Town,2
+2021-04-09,port215,Cape Town,2
+2021-04-10,port215,Cape Town,2
+2021-04-11,port215,Cape Town,2
+2021-04-12,port215,Cape Town,5
+2021-04-13,port215,Cape Town,5
+2021-04-14,port215,Cape Town,1
+2021-04-15,port215,Cape Town,2
+2021-04-16,port215,Cape Town,3
+2021-04-17,port215,Cape Town,3
+2021-04-18,port215,Cape Town,2
+2021-04-19,port215,Cape Town,1
+2021-04-20,port215,Cape Town,2
+2021-04-21,port215,Cape Town,3
+2021-04-22,port215,Cape Town,1
+2021-04-23,port215,Cape Town,3
+2021-04-24,port215,Cape Town,3
+2021-04-25,port215,Cape Town,2
+2021-04-26,port215,Cape Town,2
+2021-04-27,port215,Cape Town,4
+2021-04-28,port215,Cape Town,4
+2021-04-29,port215,Cape Town,2
+2021-04-30,port215,Cape Town,4

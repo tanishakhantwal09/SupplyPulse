@@ -1,0 +1,1462 @@
+date,id,name,value
+2022-12-15,chokepoint1,Suez Canal,77
+2022-12-16,chokepoint1,Suez Canal,53
+2022-12-17,chokepoint1,Suez Canal,76
+2022-12-18,chokepoint1,Suez Canal,59
+2022-12-19,chokepoint1,Suez Canal,75
+2022-12-20,chokepoint1,Suez Canal,71
+2022-12-21,chokepoint1,Suez Canal,69
+2022-12-22,chokepoint1,Suez Canal,74
+2022-12-23,chokepoint1,Suez Canal,71
+2022-12-24,chokepoint1,Suez Canal,81
+2022-12-25,chokepoint1,Suez Canal,70
+2022-12-26,chokepoint1,Suez Canal,76
+2022-12-27,chokepoint1,Suez Canal,71
+2022-12-28,chokepoint1,Suez Canal,57
+2022-12-29,chokepoint1,Suez Canal,69
+2022-12-30,chokepoint1,Suez Canal,75
+2022-12-31,chokepoint1,Suez Canal,77
+2023-01-01,chokepoint1,Suez Canal,64
+2023-01-02,chokepoint1,Suez Canal,63
+2023-01-03,chokepoint1,Suez Canal,81
+2023-01-04,chokepoint1,Suez Canal,59
+2023-01-05,chokepoint1,Suez Canal,87
+2023-01-06,chokepoint1,Suez Canal,71
+2023-01-07,chokepoint1,Suez Canal,74
+2023-01-08,chokepoint1,Suez Canal,64
+2023-01-09,chokepoint1,Suez Canal,43
+2023-01-10,chokepoint1,Suez Canal,93
+2023-01-11,chokepoint1,Suez Canal,75
+2023-01-12,chokepoint1,Suez Canal,67
+2023-01-13,chokepoint1,Suez Canal,81
+2023-01-14,chokepoint1,Suez Canal,64
+2023-01-15,chokepoint1,Suez Canal,67
+2023-01-16,chokepoint1,Suez Canal,78
+2023-01-17,chokepoint1,Suez Canal,61
+2023-01-18,chokepoint1,Suez Canal,75
+2023-01-19,chokepoint1,Suez Canal,81
+2023-01-20,chokepoint1,Suez Canal,64
+2023-01-21,chokepoint1,Suez Canal,86
+2023-01-22,chokepoint1,Suez Canal,67
+2023-01-23,chokepoint1,Suez Canal,67
+2023-01-24,chokepoint1,Suez Canal,56
+2023-01-25,chokepoint1,Suez Canal,80
+2023-01-26,chokepoint1,Suez Canal,85
+2023-01-27,chokepoint1,Suez Canal,74
+2023-01-28,chokepoint1,Suez Canal,69
+2023-01-29,chokepoint1,Suez Canal,66
+2023-01-30,chokepoint1,Suez Canal,70
+2023-01-31,chokepoint1,Suez Canal,68
+2023-02-01,chokepoint1,Suez Canal,51
+2023-02-02,chokepoint1,Suez Canal,77
+2023-02-03,chokepoint1,Suez Canal,75
+2023-02-04,chokepoint1,Suez Canal,78
+2023-02-05,chokepoint1,Suez Canal,67
+2023-02-06,chokepoint1,Suez Canal,56
+2023-02-07,chokepoint1,Suez Canal,70
+2023-02-08,chokepoint1,Suez Canal,60
+2023-02-09,chokepoint1,Suez Canal,76
+2023-02-10,chokepoint1,Suez Canal,86
+2023-02-11,chokepoint1,Suez Canal,68
+2023-02-12,chokepoint1,Suez Canal,76
+2023-02-13,chokepoint1,Suez Canal,60
+2023-02-14,chokepoint1,Suez Canal,90
+2023-02-15,chokepoint1,Suez Canal,73
+2023-02-16,chokepoint1,Suez Canal,74
+2023-02-17,chokepoint1,Suez Canal,53
+2023-02-18,chokepoint1,Suez Canal,72
+2023-02-19,chokepoint1,Suez Canal,61
+2023-02-20,chokepoint1,Suez Canal,80
+2023-02-21,chokepoint1,Suez Canal,74
+2023-02-22,chokepoint1,Suez Canal,66
+2023-02-23,chokepoint1,Suez Canal,78
+2023-02-24,chokepoint1,Suez Canal,69
+2023-02-25,chokepoint1,Suez Canal,59
+2023-02-26,chokepoint1,Suez Canal,83
+2023-02-27,chokepoint1,Suez Canal,56
+2023-02-28,chokepoint1,Suez Canal,74
+2023-03-01,chokepoint1,Suez Canal,73
+2023-03-02,chokepoint1,Suez Canal,53
+2023-03-03,chokepoint1,Suez Canal,70
+2023-03-04,chokepoint1,Suez Canal,64
+2023-03-05,chokepoint1,Suez Canal,60
+2023-03-06,chokepoint1,Suez Canal,87
+2023-03-07,chokepoint1,Suez Canal,91
+2023-03-08,chokepoint1,Suez Canal,61
+2023-03-09,chokepoint1,Suez Canal,70
+2023-03-10,chokepoint1,Suez Canal,80
+2023-03-11,chokepoint1,Suez Canal,66
+2023-03-12,chokepoint1,Suez Canal,86
+2023-03-13,chokepoint1,Suez Canal,70
+2023-03-14,chokepoint1,Suez Canal,84
+2023-03-15,chokepoint1,Suez Canal,76
+2023-03-16,chokepoint1,Suez Canal,73
+2023-03-17,chokepoint1,Suez Canal,71
+2023-03-18,chokepoint1,Suez Canal,67
+2023-03-19,chokepoint1,Suez Canal,82
+2023-03-20,chokepoint1,Suez Canal,72
+2023-03-21,chokepoint1,Suez Canal,69
+2023-03-22,chokepoint1,Suez Canal,92
+2023-03-23,chokepoint1,Suez Canal,58
+2023-03-24,chokepoint1,Suez Canal,78
+2023-03-25,chokepoint1,Suez Canal,66
+2023-03-26,chokepoint1,Suez Canal,56
+2023-03-27,chokepoint1,Suez Canal,82
+2023-03-28,chokepoint1,Suez Canal,80
+2023-03-29,chokepoint1,Suez Canal,62
+2023-03-30,chokepoint1,Suez Canal,62
+2023-03-31,chokepoint1,Suez Canal,64
+2023-04-01,chokepoint1,Suez Canal,89
+2023-04-02,chokepoint1,Suez Canal,61
+2023-04-03,chokepoint1,Suez Canal,88
+2023-04-04,chokepoint1,Suez Canal,55
+2023-04-05,chokepoint1,Suez Canal,94
+2023-04-06,chokepoint1,Suez Canal,63
+2023-04-07,chokepoint1,Suez Canal,79
+2023-04-08,chokepoint1,Suez Canal,81
+2023-04-09,chokepoint1,Suez Canal,70
+2023-04-10,chokepoint1,Suez Canal,85
+2023-04-11,chokepoint1,Suez Canal,66
+2023-04-12,chokepoint1,Suez Canal,89
+2023-04-13,chokepoint1,Suez Canal,71
+2023-04-14,chokepoint1,Suez Canal,80
+2023-04-15,chokepoint1,Suez Canal,71
+2023-04-16,chokepoint1,Suez Canal,76
+2023-04-17,chokepoint1,Suez Canal,75
+2023-04-18,chokepoint1,Suez Canal,75
+2023-04-19,chokepoint1,Suez Canal,81
+2023-04-20,chokepoint1,Suez Canal,93
+2023-04-21,chokepoint1,Suez Canal,71
+2023-04-22,chokepoint1,Suez Canal,72
+2023-04-23,chokepoint1,Suez Canal,86
+2023-04-24,chokepoint1,Suez Canal,73
+2023-04-25,chokepoint1,Suez Canal,77
+2023-04-26,chokepoint1,Suez Canal,77
+2023-04-27,chokepoint1,Suez Canal,87
+2023-04-28,chokepoint1,Suez Canal,78
+2023-04-29,chokepoint1,Suez Canal,71
+2023-04-30,chokepoint1,Suez Canal,85
+2023-05-01,chokepoint1,Suez Canal,73
+2023-05-02,chokepoint1,Suez Canal,99
+2023-05-03,chokepoint1,Suez Canal,68
+2023-05-04,chokepoint1,Suez Canal,87
+2023-05-05,chokepoint1,Suez Canal,82
+2023-05-06,chokepoint1,Suez Canal,76
+2023-05-07,chokepoint1,Suez Canal,81
+2023-05-08,chokepoint1,Suez Canal,76
+2023-05-09,chokepoint1,Suez Canal,76
+2023-05-10,chokepoint1,Suez Canal,72
+2023-05-11,chokepoint1,Suez Canal,82
+2023-05-12,chokepoint1,Suez Canal,70
+2023-05-13,chokepoint1,Suez Canal,70
+2023-05-14,chokepoint1,Suez Canal,72
+2023-05-15,chokepoint1,Suez Canal,85
+2023-05-16,chokepoint1,Suez Canal,76
+2023-05-17,chokepoint1,Suez Canal,80
+2023-05-18,chokepoint1,Suez Canal,94
+2023-05-19,chokepoint1,Suez Canal,72
+2023-05-20,chokepoint1,Suez Canal,83
+2023-05-21,chokepoint1,Suez Canal,68
+2023-05-22,chokepoint1,Suez Canal,66
+2023-05-23,chokepoint1,Suez Canal,95
+2023-05-24,chokepoint1,Suez Canal,73
+2023-05-25,chokepoint1,Suez Canal,49
+2023-05-26,chokepoint1,Suez Canal,88
+2023-05-27,chokepoint1,Suez Canal,70
+2023-05-28,chokepoint1,Suez Canal,89
+2023-05-29,chokepoint1,Suez Canal,69
+2023-05-30,chokepoint1,Suez Canal,89
+2023-05-31,chokepoint1,Suez Canal,70
+2023-06-01,chokepoint1,Suez Canal,64
+2023-06-02,chokepoint1,Suez Canal,90
+2023-06-03,chokepoint1,Suez Canal,64
+2023-06-04,chokepoint1,Suez Canal,62
+2023-06-05,chokepoint1,Suez Canal,72
+2023-06-06,chokepoint1,Suez Canal,73
+2023-06-07,chokepoint1,Suez Canal,89
+2023-06-08,chokepoint1,Suez Canal,84
+2023-06-09,chokepoint1,Suez Canal,74
+2023-06-10,chokepoint1,Suez Canal,80
+2023-06-11,chokepoint1,Suez Canal,74
+2023-06-12,chokepoint1,Suez Canal,76
+2023-06-13,chokepoint1,Suez Canal,70
+2023-06-14,chokepoint1,Suez Canal,77
+2023-06-15,chokepoint1,Suez Canal,67
+2023-06-16,chokepoint1,Suez Canal,77
+2023-06-17,chokepoint1,Suez Canal,66
+2023-06-18,chokepoint1,Suez Canal,84
+2023-06-19,chokepoint1,Suez Canal,69
+2023-06-20,chokepoint1,Suez Canal,57
+2023-06-21,chokepoint1,Suez Canal,73
+2023-06-22,chokepoint1,Suez Canal,99
+2023-06-23,chokepoint1,Suez Canal,72
+2023-06-24,chokepoint1,Suez Canal,96
+2023-06-25,chokepoint1,Suez Canal,89
+2023-06-26,chokepoint1,Suez Canal,60
+2023-06-27,chokepoint1,Suez Canal,79
+2023-06-28,chokepoint1,Suez Canal,86
+2023-06-29,chokepoint1,Suez Canal,51
+2023-06-30,chokepoint1,Suez Canal,84
+2023-07-01,chokepoint1,Suez Canal,73
+2023-07-02,chokepoint1,Suez Canal,80
+2023-07-03,chokepoint1,Suez Canal,65
+2023-07-04,chokepoint1,Suez Canal,61
+2023-07-05,chokepoint1,Suez Canal,84
+2023-07-06,chokepoint1,Suez Canal,64
+2023-07-07,chokepoint1,Suez Canal,68
+2023-07-08,chokepoint1,Suez Canal,79
+2023-07-09,chokepoint1,Suez Canal,70
+2023-07-10,chokepoint1,Suez Canal,89
+2023-07-11,chokepoint1,Suez Canal,56
+2023-07-12,chokepoint1,Suez Canal,54
+2023-07-13,chokepoint1,Suez Canal,74
+2023-07-14,chokepoint1,Suez Canal,84
+2023-07-15,chokepoint1,Suez Canal,81
+2023-07-16,chokepoint1,Suez Canal,73
+2023-07-17,chokepoint1,Suez Canal,55
+2023-07-18,chokepoint1,Suez Canal,83
+2023-07-19,chokepoint1,Suez Canal,77
+2023-07-20,chokepoint1,Suez Canal,78
+2023-07-21,chokepoint1,Suez Canal,72
+2023-07-22,chokepoint1,Suez Canal,74
+2023-07-23,chokepoint1,Suez Canal,72
+2023-07-24,chokepoint1,Suez Canal,66
+2023-07-25,chokepoint1,Suez Canal,68
+2023-07-26,chokepoint1,Suez Canal,75
+2023-07-27,chokepoint1,Suez Canal,68
+2023-07-28,chokepoint1,Suez Canal,69
+2023-07-29,chokepoint1,Suez Canal,66
+2023-07-30,chokepoint1,Suez Canal,66
+2023-07-31,chokepoint1,Suez Canal,68
+2023-08-01,chokepoint1,Suez Canal,61
+2023-08-02,chokepoint1,Suez Canal,83
+2023-08-03,chokepoint1,Suez Canal,58
+2023-08-04,chokepoint1,Suez Canal,78
+2023-08-05,chokepoint1,Suez Canal,60
+2023-08-06,chokepoint1,Suez Canal,53
+2023-08-07,chokepoint1,Suez Canal,80
+2023-08-08,chokepoint1,Suez Canal,73
+2023-08-09,chokepoint1,Suez Canal,74
+2023-08-10,chokepoint1,Suez Canal,66
+2023-08-11,chokepoint1,Suez Canal,72
+2023-08-12,chokepoint1,Suez Canal,60
+2023-08-13,chokepoint1,Suez Canal,83
+2023-08-14,chokepoint1,Suez Canal,73
+2023-08-15,chokepoint1,Suez Canal,61
+2023-08-16,chokepoint1,Suez Canal,80
+2023-08-17,chokepoint1,Suez Canal,71
+2023-08-18,chokepoint1,Suez Canal,84
+2023-08-19,chokepoint1,Suez Canal,86
+2023-08-20,chokepoint1,Suez Canal,79
+2023-08-21,chokepoint1,Suez Canal,67
+2023-08-22,chokepoint1,Suez Canal,70
+2023-08-23,chokepoint1,Suez Canal,65
+2023-08-24,chokepoint1,Suez Canal,84
+2023-08-25,chokepoint1,Suez Canal,66
+2023-08-26,chokepoint1,Suez Canal,68
+2023-08-27,chokepoint1,Suez Canal,70
+2023-08-28,chokepoint1,Suez Canal,83
+2023-08-29,chokepoint1,Suez Canal,67
+2023-08-30,chokepoint1,Suez Canal,71
+2023-08-31,chokepoint1,Suez Canal,72
+2023-09-01,chokepoint1,Suez Canal,70
+2023-09-02,chokepoint1,Suez Canal,75
+2023-09-03,chokepoint1,Suez Canal,69
+2023-09-04,chokepoint1,Suez Canal,67
+2023-09-05,chokepoint1,Suez Canal,55
+2023-09-06,chokepoint1,Suez Canal,87
+2023-09-07,chokepoint1,Suez Canal,85
+2023-09-08,chokepoint1,Suez Canal,81
+2023-09-09,chokepoint1,Suez Canal,74
+2023-09-10,chokepoint1,Suez Canal,78
+2023-09-11,chokepoint1,Suez Canal,94
+2023-09-12,chokepoint1,Suez Canal,70
+2023-09-13,chokepoint1,Suez Canal,79
+2023-09-14,chokepoint1,Suez Canal,72
+2023-09-15,chokepoint1,Suez Canal,75
+2023-09-16,chokepoint1,Suez Canal,60
+2023-09-17,chokepoint1,Suez Canal,77
+2023-09-18,chokepoint1,Suez Canal,72
+2023-09-19,chokepoint1,Suez Canal,69
+2023-09-20,chokepoint1,Suez Canal,79
+2023-09-21,chokepoint1,Suez Canal,76
+2023-09-22,chokepoint1,Suez Canal,59
+2023-09-23,chokepoint1,Suez Canal,78
+2023-09-24,chokepoint1,Suez Canal,68
+2023-09-25,chokepoint1,Suez Canal,67
+2023-09-26,chokepoint1,Suez Canal,79
+2023-09-27,chokepoint1,Suez Canal,71
+2023-09-28,chokepoint1,Suez Canal,82
+2023-09-29,chokepoint1,Suez Canal,84
+2023-09-30,chokepoint1,Suez Canal,75
+2023-10-01,chokepoint1,Suez Canal,82
+2023-10-02,chokepoint1,Suez Canal,71
+2023-10-03,chokepoint1,Suez Canal,65
+2023-10-04,chokepoint1,Suez Canal,63
+2023-10-05,chokepoint1,Suez Canal,82
+2023-10-06,chokepoint1,Suez Canal,75
+2023-10-07,chokepoint1,Suez Canal,77
+2023-10-08,chokepoint1,Suez Canal,91
+2023-10-09,chokepoint1,Suez Canal,84
+2023-10-10,chokepoint1,Suez Canal,77
+2023-10-11,chokepoint1,Suez Canal,72
+2023-10-12,chokepoint1,Suez Canal,79
+2023-10-13,chokepoint1,Suez Canal,80
+2023-10-14,chokepoint1,Suez Canal,81
+2023-10-15,chokepoint1,Suez Canal,80
+2023-10-16,chokepoint1,Suez Canal,85
+2023-10-17,chokepoint1,Suez Canal,69
+2023-10-18,chokepoint1,Suez Canal,59
+2023-10-19,chokepoint1,Suez Canal,79
+2023-10-20,chokepoint1,Suez Canal,86
+2023-10-21,chokepoint1,Suez Canal,58
+2023-10-22,chokepoint1,Suez Canal,85
+2023-10-23,chokepoint1,Suez Canal,78
+2023-10-24,chokepoint1,Suez Canal,83
+2023-10-25,chokepoint1,Suez Canal,79
+2023-10-26,chokepoint1,Suez Canal,76
+2023-10-27,chokepoint1,Suez Canal,74
+2023-10-28,chokepoint1,Suez Canal,89
+2023-10-29,chokepoint1,Suez Canal,64
+2023-10-30,chokepoint1,Suez Canal,73
+2023-10-31,chokepoint1,Suez Canal,67
+2023-11-01,chokepoint1,Suez Canal,76
+2023-11-02,chokepoint1,Suez Canal,80
+2023-11-03,chokepoint1,Suez Canal,74
+2023-11-04,chokepoint1,Suez Canal,82
+2023-11-05,chokepoint1,Suez Canal,80
+2023-11-06,chokepoint1,Suez Canal,77
+2023-11-07,chokepoint1,Suez Canal,67
+2023-11-08,chokepoint1,Suez Canal,87
+2023-11-09,chokepoint1,Suez Canal,76
+2023-11-10,chokepoint1,Suez Canal,76
+2023-11-11,chokepoint1,Suez Canal,71
+2023-11-12,chokepoint1,Suez Canal,72
+2023-11-13,chokepoint1,Suez Canal,83
+2023-11-14,chokepoint1,Suez Canal,79
+2023-11-15,chokepoint1,Suez Canal,87
+2023-11-16,chokepoint1,Suez Canal,74
+2023-11-17,chokepoint1,Suez Canal,95
+2023-11-18,chokepoint1,Suez Canal,71
+2023-11-19,chokepoint1,Suez Canal,66
+2023-11-20,chokepoint1,Suez Canal,70
+2023-11-21,chokepoint1,Suez Canal,70
+2023-11-22,chokepoint1,Suez Canal,85
+2023-11-23,chokepoint1,Suez Canal,63
+2023-11-24,chokepoint1,Suez Canal,86
+2023-11-25,chokepoint1,Suez Canal,77
+2023-11-26,chokepoint1,Suez Canal,80
+2023-11-27,chokepoint1,Suez Canal,70
+2023-11-28,chokepoint1,Suez Canal,77
+2023-11-29,chokepoint1,Suez Canal,71
+2023-11-30,chokepoint1,Suez Canal,75
+2023-12-01,chokepoint1,Suez Canal,79
+2023-12-02,chokepoint1,Suez Canal,71
+2023-12-03,chokepoint1,Suez Canal,82
+2023-12-04,chokepoint1,Suez Canal,70
+2023-12-05,chokepoint1,Suez Canal,76
+2023-12-06,chokepoint1,Suez Canal,67
+2023-12-07,chokepoint1,Suez Canal,67
+2023-12-08,chokepoint1,Suez Canal,88
+2023-12-09,chokepoint1,Suez Canal,77
+2023-12-10,chokepoint1,Suez Canal,71
+2023-12-11,chokepoint1,Suez Canal,76
+2023-12-12,chokepoint1,Suez Canal,84
+2023-12-13,chokepoint1,Suez Canal,83
+2023-12-14,chokepoint1,Suez Canal,73
+2023-12-15,chokepoint1,Suez Canal,72
+2023-12-16,chokepoint1,Suez Canal,69
+2023-12-17,chokepoint1,Suez Canal,91
+2023-12-18,chokepoint1,Suez Canal,75
+2023-12-19,chokepoint1,Suez Canal,76
+2023-12-20,chokepoint1,Suez Canal,79
+2023-12-21,chokepoint1,Suez Canal,78
+2023-12-22,chokepoint1,Suez Canal,72
+2023-12-23,chokepoint1,Suez Canal,56
+2023-12-24,chokepoint1,Suez Canal,60
+2023-12-25,chokepoint1,Suez Canal,58
+2023-12-26,chokepoint1,Suez Canal,58
+2023-12-27,chokepoint1,Suez Canal,54
+2023-12-28,chokepoint1,Suez Canal,71
+2023-12-29,chokepoint1,Suez Canal,61
+2023-12-30,chokepoint1,Suez Canal,68
+2023-12-31,chokepoint1,Suez Canal,52
+2024-01-01,chokepoint1,Suez Canal,45
+2024-01-02,chokepoint1,Suez Canal,61
+2024-01-03,chokepoint1,Suez Canal,53
+2024-01-04,chokepoint1,Suez Canal,60
+2024-01-05,chokepoint1,Suez Canal,49
+2024-01-06,chokepoint1,Suez Canal,53
+2024-01-07,chokepoint1,Suez Canal,57
+2024-01-08,chokepoint1,Suez Canal,63
+2024-01-09,chokepoint1,Suez Canal,54
+2024-01-10,chokepoint1,Suez Canal,48
+2024-01-11,chokepoint1,Suez Canal,50
+2024-01-12,chokepoint1,Suez Canal,36
+2024-01-13,chokepoint1,Suez Canal,47
+2024-01-14,chokepoint1,Suez Canal,49
+2024-01-15,chokepoint1,Suez Canal,53
+2024-01-16,chokepoint1,Suez Canal,48
+2024-01-17,chokepoint1,Suez Canal,58
+2024-01-18,chokepoint1,Suez Canal,61
+2024-01-19,chokepoint1,Suez Canal,47
+2024-01-20,chokepoint1,Suez Canal,37
+2024-01-21,chokepoint1,Suez Canal,51
+2024-01-22,chokepoint1,Suez Canal,46
+2024-01-23,chokepoint1,Suez Canal,39
+2024-01-24,chokepoint1,Suez Canal,41
+2024-01-25,chokepoint1,Suez Canal,44
+2024-01-26,chokepoint1,Suez Canal,40
+2024-01-27,chokepoint1,Suez Canal,35
+2024-01-28,chokepoint1,Suez Canal,54
+2024-01-29,chokepoint1,Suez Canal,36
+2024-01-30,chokepoint1,Suez Canal,34
+2024-01-31,chokepoint1,Suez Canal,40
+2024-02-01,chokepoint1,Suez Canal,38
+2024-02-02,chokepoint1,Suez Canal,37
+2024-02-03,chokepoint1,Suez Canal,43
+2024-02-04,chokepoint1,Suez Canal,45
+2024-02-05,chokepoint1,Suez Canal,42
+2024-02-06,chokepoint1,Suez Canal,40
+2024-02-07,chokepoint1,Suez Canal,46
+2024-02-08,chokepoint1,Suez Canal,47
+2024-02-09,chokepoint1,Suez Canal,43
+2024-02-10,chokepoint1,Suez Canal,47
+2024-02-11,chokepoint1,Suez Canal,33
+2024-02-12,chokepoint1,Suez Canal,47
+2024-02-13,chokepoint1,Suez Canal,53
+2024-02-14,chokepoint1,Suez Canal,38
+2024-02-15,chokepoint1,Suez Canal,28
+2024-02-16,chokepoint1,Suez Canal,43
+2024-02-17,chokepoint1,Suez Canal,34
+2024-02-18,chokepoint1,Suez Canal,36
+2024-02-19,chokepoint1,Suez Canal,48
+2024-02-20,chokepoint1,Suez Canal,37
+2024-02-21,chokepoint1,Suez Canal,41
+2024-02-22,chokepoint1,Suez Canal,46
+2024-02-23,chokepoint1,Suez Canal,46
+2024-02-24,chokepoint1,Suez Canal,51
+2024-02-25,chokepoint1,Suez Canal,43
+2024-02-26,chokepoint1,Suez Canal,47
+2024-02-27,chokepoint1,Suez Canal,42
+2024-02-28,chokepoint1,Suez Canal,40
+2024-02-29,chokepoint1,Suez Canal,48
+2024-03-01,chokepoint1,Suez Canal,35
+2024-03-02,chokepoint1,Suez Canal,43
+2024-03-03,chokepoint1,Suez Canal,32
+2024-03-04,chokepoint1,Suez Canal,28
+2024-03-05,chokepoint1,Suez Canal,36
+2024-03-06,chokepoint1,Suez Canal,33
+2024-03-07,chokepoint1,Suez Canal,44
+2024-03-08,chokepoint1,Suez Canal,53
+2024-03-09,chokepoint1,Suez Canal,50
+2024-03-10,chokepoint1,Suez Canal,42
+2024-03-11,chokepoint1,Suez Canal,37
+2024-03-12,chokepoint1,Suez Canal,44
+2024-03-13,chokepoint1,Suez Canal,42
+2024-03-14,chokepoint1,Suez Canal,36
+2024-03-15,chokepoint1,Suez Canal,35
+2024-03-16,chokepoint1,Suez Canal,39
+2024-03-17,chokepoint1,Suez Canal,36
+2024-03-18,chokepoint1,Suez Canal,40
+2024-03-19,chokepoint1,Suez Canal,39
+2024-03-20,chokepoint1,Suez Canal,36
+2024-03-21,chokepoint1,Suez Canal,39
+2024-03-22,chokepoint1,Suez Canal,35
+2024-03-23,chokepoint1,Suez Canal,45
+2024-03-24,chokepoint1,Suez Canal,37
+2024-03-25,chokepoint1,Suez Canal,47
+2024-03-26,chokepoint1,Suez Canal,38
+2024-03-27,chokepoint1,Suez Canal,44
+2024-03-28,chokepoint1,Suez Canal,31
+2024-03-29,chokepoint1,Suez Canal,34
+2024-03-30,chokepoint1,Suez Canal,41
+2024-03-31,chokepoint1,Suez Canal,34
+2024-04-01,chokepoint1,Suez Canal,43
+2024-04-02,chokepoint1,Suez Canal,49
+2024-04-03,chokepoint1,Suez Canal,37
+2024-04-04,chokepoint1,Suez Canal,46
+2024-04-05,chokepoint1,Suez Canal,37
+2024-04-06,chokepoint1,Suez Canal,39
+2024-04-07,chokepoint1,Suez Canal,42
+2024-04-08,chokepoint1,Suez Canal,46
+2024-04-09,chokepoint1,Suez Canal,33
+2024-04-10,chokepoint1,Suez Canal,33
+2024-04-11,chokepoint1,Suez Canal,49
+2024-04-12,chokepoint1,Suez Canal,41
+2024-04-13,chokepoint1,Suez Canal,38
+2024-04-14,chokepoint1,Suez Canal,33
+2022-12-15,chokepoint7,Cape of Good Hope,34
+2022-12-16,chokepoint7,Cape of Good Hope,38
+2022-12-17,chokepoint7,Cape of Good Hope,44
+2022-12-18,chokepoint7,Cape of Good Hope,44
+2022-12-19,chokepoint7,Cape of Good Hope,40
+2022-12-20,chokepoint7,Cape of Good Hope,31
+2022-12-21,chokepoint7,Cape of Good Hope,41
+2022-12-22,chokepoint7,Cape of Good Hope,33
+2022-12-23,chokepoint7,Cape of Good Hope,41
+2022-12-24,chokepoint7,Cape of Good Hope,48
+2022-12-25,chokepoint7,Cape of Good Hope,43
+2022-12-26,chokepoint7,Cape of Good Hope,42
+2022-12-27,chokepoint7,Cape of Good Hope,35
+2022-12-28,chokepoint7,Cape of Good Hope,30
+2022-12-29,chokepoint7,Cape of Good Hope,38
+2022-12-30,chokepoint7,Cape of Good Hope,40
+2022-12-31,chokepoint7,Cape of Good Hope,37
+2023-01-01,chokepoint7,Cape of Good Hope,47
+2023-01-02,chokepoint7,Cape of Good Hope,45
+2023-01-03,chokepoint7,Cape of Good Hope,39
+2023-01-04,chokepoint7,Cape of Good Hope,52
+2023-01-05,chokepoint7,Cape of Good Hope,34
+2023-01-06,chokepoint7,Cape of Good Hope,41
+2023-01-07,chokepoint7,Cape of Good Hope,43
+2023-01-08,chokepoint7,Cape of Good Hope,37
+2023-01-09,chokepoint7,Cape of Good Hope,32
+2023-01-10,chokepoint7,Cape of Good Hope,59
+2023-01-11,chokepoint7,Cape of Good Hope,46
+2023-01-12,chokepoint7,Cape of Good Hope,52
+2023-01-13,chokepoint7,Cape of Good Hope,48
+2023-01-14,chokepoint7,Cape of Good Hope,38
+2023-01-15,chokepoint7,Cape of Good Hope,51
+2023-01-16,chokepoint7,Cape of Good Hope,49
+2023-01-17,chokepoint7,Cape of Good Hope,42
+2023-01-18,chokepoint7,Cape of Good Hope,34
+2023-01-19,chokepoint7,Cape of Good Hope,25
+2023-01-20,chokepoint7,Cape of Good Hope,39
+2023-01-21,chokepoint7,Cape of Good Hope,43
+2023-01-22,chokepoint7,Cape of Good Hope,41
+2023-01-23,chokepoint7,Cape of Good Hope,35
+2023-01-24,chokepoint7,Cape of Good Hope,37
+2023-01-25,chokepoint7,Cape of Good Hope,38
+2023-01-26,chokepoint7,Cape of Good Hope,44
+2023-01-27,chokepoint7,Cape of Good Hope,48
+2023-01-28,chokepoint7,Cape of Good Hope,39
+2023-01-29,chokepoint7,Cape of Good Hope,38
+2023-01-30,chokepoint7,Cape of Good Hope,59
+2023-01-31,chokepoint7,Cape of Good Hope,36
+2023-02-01,chokepoint7,Cape of Good Hope,44
+2023-02-02,chokepoint7,Cape of Good Hope,33
+2023-02-03,chokepoint7,Cape of Good Hope,50
+2023-02-04,chokepoint7,Cape of Good Hope,56
+2023-02-05,chokepoint7,Cape of Good Hope,49
+2023-02-06,chokepoint7,Cape of Good Hope,44
+2023-02-07,chokepoint7,Cape of Good Hope,44
+2023-02-08,chokepoint7,Cape of Good Hope,45
+2023-02-09,chokepoint7,Cape of Good Hope,38
+2023-02-10,chokepoint7,Cape of Good Hope,43
+2023-02-11,chokepoint7,Cape of Good Hope,43
+2023-02-12,chokepoint7,Cape of Good Hope,37
+2023-02-13,chokepoint7,Cape of Good Hope,49
+2023-02-14,chokepoint7,Cape of Good Hope,37
+2023-02-15,chokepoint7,Cape of Good Hope,47
+2023-02-16,chokepoint7,Cape of Good Hope,40
+2023-02-17,chokepoint7,Cape of Good Hope,37
+2023-02-18,chokepoint7,Cape of Good Hope,35
+2023-02-19,chokepoint7,Cape of Good Hope,44
+2023-02-20,chokepoint7,Cape of Good Hope,34
+2023-02-21,chokepoint7,Cape of Good Hope,38
+2023-02-22,chokepoint7,Cape of Good Hope,40
+2023-02-23,chokepoint7,Cape of Good Hope,49
+2023-02-24,chokepoint7,Cape of Good Hope,36
+2023-02-25,chokepoint7,Cape of Good Hope,40
+2023-02-26,chokepoint7,Cape of Good Hope,46
+2023-02-27,chokepoint7,Cape of Good Hope,46
+2023-02-28,chokepoint7,Cape of Good Hope,31
+2023-03-01,chokepoint7,Cape of Good Hope,45
+2023-03-02,chokepoint7,Cape of Good Hope,35
+2023-03-03,chokepoint7,Cape of Good Hope,38
+2023-03-04,chokepoint7,Cape of Good Hope,40
+2023-03-05,chokepoint7,Cape of Good Hope,33
+2023-03-06,chokepoint7,Cape of Good Hope,44
+2023-03-07,chokepoint7,Cape of Good Hope,47
+2023-03-08,chokepoint7,Cape of Good Hope,41
+2023-03-09,chokepoint7,Cape of Good Hope,62
+2023-03-10,chokepoint7,Cape of Good Hope,36
+2023-03-11,chokepoint7,Cape of Good Hope,38
+2023-03-12,chokepoint7,Cape of Good Hope,39
+2023-03-13,chokepoint7,Cape of Good Hope,42
+2023-03-14,chokepoint7,Cape of Good Hope,49
+2023-03-15,chokepoint7,Cape of Good Hope,49
+2023-03-16,chokepoint7,Cape of Good Hope,39
+2023-03-17,chokepoint7,Cape of Good Hope,59
+2023-03-18,chokepoint7,Cape of Good Hope,49
+2023-03-19,chokepoint7,Cape of Good Hope,51
+2023-03-20,chokepoint7,Cape of Good Hope,48
+2023-03-21,chokepoint7,Cape of Good Hope,39
+2023-03-22,chokepoint7,Cape of Good Hope,39
+2023-03-23,chokepoint7,Cape of Good Hope,34
+2023-03-24,chokepoint7,Cape of Good Hope,45
+2023-03-25,chokepoint7,Cape of Good Hope,54
+2023-03-26,chokepoint7,Cape of Good Hope,53
+2023-03-27,chokepoint7,Cape of Good Hope,45
+2023-03-28,chokepoint7,Cape of Good Hope,34
+2023-03-29,chokepoint7,Cape of Good Hope,49
+2023-03-30,chokepoint7,Cape of Good Hope,36
+2023-03-31,chokepoint7,Cape of Good Hope,26
+2023-04-01,chokepoint7,Cape of Good Hope,37
+2023-04-02,chokepoint7,Cape of Good Hope,48
+2023-04-03,chokepoint7,Cape of Good Hope,50
+2023-04-04,chokepoint7,Cape of Good Hope,54
+2023-04-05,chokepoint7,Cape of Good Hope,47
+2023-04-06,chokepoint7,Cape of Good Hope,46
+2023-04-07,chokepoint7,Cape of Good Hope,41
+2023-04-08,chokepoint7,Cape of Good Hope,35
+2023-04-09,chokepoint7,Cape of Good Hope,38
+2023-04-10,chokepoint7,Cape of Good Hope,28
+2023-04-11,chokepoint7,Cape of Good Hope,49
+2023-04-12,chokepoint7,Cape of Good Hope,48
+2023-04-13,chokepoint7,Cape of Good Hope,45
+2023-04-14,chokepoint7,Cape of Good Hope,51
+2023-04-15,chokepoint7,Cape of Good Hope,39
+2023-04-16,chokepoint7,Cape of Good Hope,38
+2023-04-17,chokepoint7,Cape of Good Hope,49
+2023-04-18,chokepoint7,Cape of Good Hope,66
+2023-04-19,chokepoint7,Cape of Good Hope,58
+2023-04-20,chokepoint7,Cape of Good Hope,42
+2023-04-21,chokepoint7,Cape of Good Hope,35
+2023-04-22,chokepoint7,Cape of Good Hope,52
+2023-04-23,chokepoint7,Cape of Good Hope,47
+2023-04-24,chokepoint7,Cape of Good Hope,55
+2023-04-25,chokepoint7,Cape of Good Hope,46
+2023-04-26,chokepoint7,Cape of Good Hope,58
+2023-04-27,chokepoint7,Cape of Good Hope,33
+2023-04-28,chokepoint7,Cape of Good Hope,36
+2023-04-29,chokepoint7,Cape of Good Hope,42
+2023-04-30,chokepoint7,Cape of Good Hope,41
+2023-05-01,chokepoint7,Cape of Good Hope,44
+2023-05-02,chokepoint7,Cape of Good Hope,39
+2023-05-03,chokepoint7,Cape of Good Hope,47
+2023-05-04,chokepoint7,Cape of Good Hope,51
+2023-05-05,chokepoint7,Cape of Good Hope,41
+2023-05-06,chokepoint7,Cape of Good Hope,40
+2023-05-07,chokepoint7,Cape of Good Hope,45
+2023-05-08,chokepoint7,Cape of Good Hope,64
+2023-05-09,chokepoint7,Cape of Good Hope,70
+2023-05-10,chokepoint7,Cape of Good Hope,54
+2023-05-11,chokepoint7,Cape of Good Hope,41
+2023-05-12,chokepoint7,Cape of Good Hope,39
+2023-05-13,chokepoint7,Cape of Good Hope,48
+2023-05-14,chokepoint7,Cape of Good Hope,48
+2023-05-15,chokepoint7,Cape of Good Hope,49
+2023-05-16,chokepoint7,Cape of Good Hope,52
+2023-05-17,chokepoint7,Cape of Good Hope,55
+2023-05-18,chokepoint7,Cape of Good Hope,49
+2023-05-19,chokepoint7,Cape of Good Hope,60
+2023-05-20,chokepoint7,Cape of Good Hope,46
+2023-05-21,chokepoint7,Cape of Good Hope,31
+2023-05-22,chokepoint7,Cape of Good Hope,53
+2023-05-23,chokepoint7,Cape of Good Hope,62
+2023-05-24,chokepoint7,Cape of Good Hope,50
+2023-05-25,chokepoint7,Cape of Good Hope,55
+2023-05-26,chokepoint7,Cape of Good Hope,42
+2023-05-27,chokepoint7,Cape of Good Hope,50
+2023-05-28,chokepoint7,Cape of Good Hope,35
+2023-05-29,chokepoint7,Cape of Good Hope,53
+2023-05-30,chokepoint7,Cape of Good Hope,60
+2023-05-31,chokepoint7,Cape of Good Hope,51
+2023-06-01,chokepoint7,Cape of Good Hope,74
+2023-06-02,chokepoint7,Cape of Good Hope,64
+2023-06-03,chokepoint7,Cape of Good Hope,44
+2023-06-04,chokepoint7,Cape of Good Hope,35
+2023-06-05,chokepoint7,Cape of Good Hope,45
+2023-06-06,chokepoint7,Cape of Good Hope,68
+2023-06-07,chokepoint7,Cape of Good Hope,49
+2023-06-08,chokepoint7,Cape of Good Hope,50
+2023-06-09,chokepoint7,Cape of Good Hope,46
+2023-06-10,chokepoint7,Cape of Good Hope,48
+2023-06-11,chokepoint7,Cape of Good Hope,50
+2023-06-12,chokepoint7,Cape of Good Hope,58
+2023-06-13,chokepoint7,Cape of Good Hope,45
+2023-06-14,chokepoint7,Cape of Good Hope,30
+2023-06-15,chokepoint7,Cape of Good Hope,54
+2023-06-16,chokepoint7,Cape of Good Hope,66
+2023-06-17,chokepoint7,Cape of Good Hope,53
+2023-06-18,chokepoint7,Cape of Good Hope,40
+2023-06-19,chokepoint7,Cape of Good Hope,18
+2023-06-20,chokepoint7,Cape of Good Hope,38
+2023-06-21,chokepoint7,Cape of Good Hope,69
+2023-06-22,chokepoint7,Cape of Good Hope,82
+2023-06-23,chokepoint7,Cape of Good Hope,84
+2023-06-24,chokepoint7,Cape of Good Hope,65
+2023-06-25,chokepoint7,Cape of Good Hope,55
+2023-06-26,chokepoint7,Cape of Good Hope,32
+2023-06-27,chokepoint7,Cape of Good Hope,50
+2023-06-28,chokepoint7,Cape of Good Hope,42
+2023-06-29,chokepoint7,Cape of Good Hope,42
+2023-06-30,chokepoint7,Cape of Good Hope,51
+2023-07-01,chokepoint7,Cape of Good Hope,60
+2023-07-02,chokepoint7,Cape of Good Hope,57
+2023-07-03,chokepoint7,Cape of Good Hope,64
+2023-07-04,chokepoint7,Cape of Good Hope,49
+2023-07-05,chokepoint7,Cape of Good Hope,44
+2023-07-06,chokepoint7,Cape of Good Hope,54
+2023-07-07,chokepoint7,Cape of Good Hope,60
+2023-07-08,chokepoint7,Cape of Good Hope,25
+2023-07-09,chokepoint7,Cape of Good Hope,34
+2023-07-10,chokepoint7,Cape of Good Hope,63
+2023-07-11,chokepoint7,Cape of Good Hope,63
+2023-07-12,chokepoint7,Cape of Good Hope,61
+2023-07-13,chokepoint7,Cape of Good Hope,38
+2023-07-14,chokepoint7,Cape of Good Hope,60
+2023-07-15,chokepoint7,Cape of Good Hope,51
+2023-07-16,chokepoint7,Cape of Good Hope,45
+2023-07-17,chokepoint7,Cape of Good Hope,57
+2023-07-18,chokepoint7,Cape of Good Hope,59
+2023-07-19,chokepoint7,Cape of Good Hope,39
+2023-07-20,chokepoint7,Cape of Good Hope,59
+2023-07-21,chokepoint7,Cape of Good Hope,62
+2023-07-22,chokepoint7,Cape of Good Hope,64
+2023-07-23,chokepoint7,Cape of Good Hope,53
+2023-07-24,chokepoint7,Cape of Good Hope,61
+2023-07-25,chokepoint7,Cape of Good Hope,70
+2023-07-26,chokepoint7,Cape of Good Hope,61
+2023-07-27,chokepoint7,Cape of Good Hope,53
+2023-07-28,chokepoint7,Cape of Good Hope,44
+2023-07-29,chokepoint7,Cape of Good Hope,31
+2023-07-30,chokepoint7,Cape of Good Hope,43
+2023-07-31,chokepoint7,Cape of Good Hope,36
+2023-08-01,chokepoint7,Cape of Good Hope,53
+2023-08-02,chokepoint7,Cape of Good Hope,69
+2023-08-03,chokepoint7,Cape of Good Hope,88
+2023-08-04,chokepoint7,Cape of Good Hope,60
+2023-08-05,chokepoint7,Cape of Good Hope,60
+2023-08-06,chokepoint7,Cape of Good Hope,50
+2023-08-07,chokepoint7,Cape of Good Hope,66
+2023-08-08,chokepoint7,Cape of Good Hope,46
+2023-08-09,chokepoint7,Cape of Good Hope,47
+2023-08-10,chokepoint7,Cape of Good Hope,51
+2023-08-11,chokepoint7,Cape of Good Hope,55
+2023-08-12,chokepoint7,Cape of Good Hope,57
+2023-08-13,chokepoint7,Cape of Good Hope,63
+2023-08-14,chokepoint7,Cape of Good Hope,50
+2023-08-15,chokepoint7,Cape of Good Hope,60
+2023-08-16,chokepoint7,Cape of Good Hope,50
+2023-08-17,chokepoint7,Cape of Good Hope,38
+2023-08-18,chokepoint7,Cape of Good Hope,42
+2023-08-19,chokepoint7,Cape of Good Hope,62
+2023-08-20,chokepoint7,Cape of Good Hope,75
+2023-08-21,chokepoint7,Cape of Good Hope,40
+2023-08-22,chokepoint7,Cape of Good Hope,42
+2023-08-23,chokepoint7,Cape of Good Hope,48
+2023-08-24,chokepoint7,Cape of Good Hope,60
+2023-08-25,chokepoint7,Cape of Good Hope,39
+2023-08-26,chokepoint7,Cape of Good Hope,47
+2023-08-27,chokepoint7,Cape of Good Hope,66
+2023-08-28,chokepoint7,Cape of Good Hope,74
+2023-08-29,chokepoint7,Cape of Good Hope,71
+2023-08-30,chokepoint7,Cape of Good Hope,69
+2023-08-31,chokepoint7,Cape of Good Hope,54
+2023-09-01,chokepoint7,Cape of Good Hope,53
+2023-09-02,chokepoint7,Cape of Good Hope,53
+2023-09-03,chokepoint7,Cape of Good Hope,56
+2023-09-04,chokepoint7,Cape of Good Hope,60
+2023-09-05,chokepoint7,Cape of Good Hope,54
+2023-09-06,chokepoint7,Cape of Good Hope,49
+2023-09-07,chokepoint7,Cape of Good Hope,56
+2023-09-08,chokepoint7,Cape of Good Hope,65
+2023-09-09,chokepoint7,Cape of Good Hope,48
+2023-09-10,chokepoint7,Cape of Good Hope,32
+2023-09-11,chokepoint7,Cape of Good Hope,44
+2023-09-12,chokepoint7,Cape of Good Hope,60
+2023-09-13,chokepoint7,Cape of Good Hope,80
+2023-09-14,chokepoint7,Cape of Good Hope,55
+2023-09-15,chokepoint7,Cape of Good Hope,19
+2023-09-16,chokepoint7,Cape of Good Hope,3
+2023-09-17,chokepoint7,Cape of Good Hope,33
+2023-09-18,chokepoint7,Cape of Good Hope,77
+2023-09-19,chokepoint7,Cape of Good Hope,121
+2023-09-20,chokepoint7,Cape of Good Hope,80
+2023-09-21,chokepoint7,Cape of Good Hope,61
+2023-09-22,chokepoint7,Cape of Good Hope,72
+2023-09-23,chokepoint7,Cape of Good Hope,72
+2023-09-24,chokepoint7,Cape of Good Hope,45
+2023-09-25,chokepoint7,Cape of Good Hope,52
+2023-09-26,chokepoint7,Cape of Good Hope,67
+2023-09-27,chokepoint7,Cape of Good Hope,44
+2023-09-28,chokepoint7,Cape of Good Hope,55
+2023-09-29,chokepoint7,Cape of Good Hope,59
+2023-09-30,chokepoint7,Cape of Good Hope,48
+2023-10-01,chokepoint7,Cape of Good Hope,62
+2023-10-02,chokepoint7,Cape of Good Hope,68
+2023-10-03,chokepoint7,Cape of Good Hope,61
+2023-10-04,chokepoint7,Cape of Good Hope,52
+2023-10-05,chokepoint7,Cape of Good Hope,49
+2023-10-06,chokepoint7,Cape of Good Hope,36
+2023-10-07,chokepoint7,Cape of Good Hope,42
+2023-10-08,chokepoint7,Cape of Good Hope,47
+2023-10-09,chokepoint7,Cape of Good Hope,52
+2023-10-10,chokepoint7,Cape of Good Hope,45
+2023-10-11,chokepoint7,Cape of Good Hope,49
+2023-10-12,chokepoint7,Cape of Good Hope,57
+2023-10-13,chokepoint7,Cape of Good Hope,63
+2023-10-14,chokepoint7,Cape of Good Hope,51
+2023-10-15,chokepoint7,Cape of Good Hope,39
+2023-10-16,chokepoint7,Cape of Good Hope,66
+2023-10-17,chokepoint7,Cape of Good Hope,55
+2023-10-18,chokepoint7,Cape of Good Hope,49
+2023-10-19,chokepoint7,Cape of Good Hope,52
+2023-10-20,chokepoint7,Cape of Good Hope,58
+2023-10-21,chokepoint7,Cape of Good Hope,43
+2023-10-22,chokepoint7,Cape of Good Hope,47
+2023-10-23,chokepoint7,Cape of Good Hope,48
+2023-10-24,chokepoint7,Cape of Good Hope,51
+2023-10-25,chokepoint7,Cape of Good Hope,51
+2023-10-26,chokepoint7,Cape of Good Hope,64
+2023-10-27,chokepoint7,Cape of Good Hope,42
+2023-10-28,chokepoint7,Cape of Good Hope,46
+2023-10-29,chokepoint7,Cape of Good Hope,28
+2023-10-30,chokepoint7,Cape of Good Hope,37
+2023-10-31,chokepoint7,Cape of Good Hope,51
+2023-11-01,chokepoint7,Cape of Good Hope,58
+2023-11-02,chokepoint7,Cape of Good Hope,57
+2023-11-03,chokepoint7,Cape of Good Hope,48
+2023-11-04,chokepoint7,Cape of Good Hope,47
+2023-11-05,chokepoint7,Cape of Good Hope,42
+2023-11-06,chokepoint7,Cape of Good Hope,54
+2023-11-07,chokepoint7,Cape of Good Hope,53
+2023-11-08,chokepoint7,Cape of Good Hope,42
+2023-11-09,chokepoint7,Cape of Good Hope,48
+2023-11-10,chokepoint7,Cape of Good Hope,47
+2023-11-11,chokepoint7,Cape of Good Hope,46
+2023-11-12,chokepoint7,Cape of Good Hope,35
+2023-11-13,chokepoint7,Cape of Good Hope,53
+2023-11-14,chokepoint7,Cape of Good Hope,55
+2023-11-15,chokepoint7,Cape of Good Hope,60
+2023-11-16,chokepoint7,Cape of Good Hope,44
+2023-11-17,chokepoint7,Cape of Good Hope,46
+2023-11-18,chokepoint7,Cape of Good Hope,58
+2023-11-19,chokepoint7,Cape of Good Hope,44
+2023-11-20,chokepoint7,Cape of Good Hope,63
+2023-11-21,chokepoint7,Cape of Good Hope,44
+2023-11-22,chokepoint7,Cape of Good Hope,51
+2023-11-23,chokepoint7,Cape of Good Hope,55
+2023-11-24,chokepoint7,Cape of Good Hope,48
+2023-11-25,chokepoint7,Cape of Good Hope,49
+2023-11-26,chokepoint7,Cape of Good Hope,50
+2023-11-27,chokepoint7,Cape of Good Hope,45
+2023-11-28,chokepoint7,Cape of Good Hope,46
+2023-11-29,chokepoint7,Cape of Good Hope,39
+2023-11-30,chokepoint7,Cape of Good Hope,51
+2023-12-01,chokepoint7,Cape of Good Hope,52
+2023-12-02,chokepoint7,Cape of Good Hope,50
+2023-12-03,chokepoint7,Cape of Good Hope,35
+2023-12-04,chokepoint7,Cape of Good Hope,49
+2023-12-05,chokepoint7,Cape of Good Hope,43
+2023-12-06,chokepoint7,Cape of Good Hope,52
+2023-12-07,chokepoint7,Cape of Good Hope,40
+2023-12-08,chokepoint7,Cape of Good Hope,49
+2023-12-09,chokepoint7,Cape of Good Hope,36
+2023-12-10,chokepoint7,Cape of Good Hope,49
+2023-12-11,chokepoint7,Cape of Good Hope,54
+2023-12-12,chokepoint7,Cape of Good Hope,48
+2023-12-13,chokepoint7,Cape of Good Hope,62
+2023-12-14,chokepoint7,Cape of Good Hope,45
+2023-12-15,chokepoint7,Cape of Good Hope,50
+2023-12-16,chokepoint7,Cape of Good Hope,57
+2023-12-17,chokepoint7,Cape of Good Hope,57
+2023-12-18,chokepoint7,Cape of Good Hope,59
+2023-12-19,chokepoint7,Cape of Good Hope,44
+2023-12-20,chokepoint7,Cape of Good Hope,48
+2023-12-21,chokepoint7,Cape of Good Hope,54
+2023-12-22,chokepoint7,Cape of Good Hope,43
+2023-12-23,chokepoint7,Cape of Good Hope,48
+2023-12-24,chokepoint7,Cape of Good Hope,51
+2023-12-25,chokepoint7,Cape of Good Hope,50
+2023-12-26,chokepoint7,Cape of Good Hope,54
+2023-12-27,chokepoint7,Cape of Good Hope,54
+2023-12-28,chokepoint7,Cape of Good Hope,58
+2023-12-29,chokepoint7,Cape of Good Hope,76
+2023-12-30,chokepoint7,Cape of Good Hope,65
+2023-12-31,chokepoint7,Cape of Good Hope,61
+2024-01-01,chokepoint7,Cape of Good Hope,65
+2024-01-02,chokepoint7,Cape of Good Hope,82
+2024-01-03,chokepoint7,Cape of Good Hope,87
+2024-01-04,chokepoint7,Cape of Good Hope,69
+2024-01-05,chokepoint7,Cape of Good Hope,70
+2024-01-06,chokepoint7,Cape of Good Hope,70
+2024-01-07,chokepoint7,Cape of Good Hope,64
+2024-01-08,chokepoint7,Cape of Good Hope,79
+2024-01-09,chokepoint7,Cape of Good Hope,66
+2024-01-10,chokepoint7,Cape of Good Hope,72
+2024-01-11,chokepoint7,Cape of Good Hope,74
+2024-01-12,chokepoint7,Cape of Good Hope,83
+2024-01-13,chokepoint7,Cape of Good Hope,82
+2024-01-14,chokepoint7,Cape of Good Hope,52
+2024-01-15,chokepoint7,Cape of Good Hope,73
+2024-01-16,chokepoint7,Cape of Good Hope,63
+2024-01-17,chokepoint7,Cape of Good Hope,64
+2024-01-18,chokepoint7,Cape of Good Hope,70
+2024-01-19,chokepoint7,Cape of Good Hope,73
+2024-01-20,chokepoint7,Cape of Good Hope,61
+2024-01-21,chokepoint7,Cape of Good Hope,87
+2024-01-22,chokepoint7,Cape of Good Hope,48
+2024-01-23,chokepoint7,Cape of Good Hope,71
+2024-01-24,chokepoint7,Cape of Good Hope,66
+2024-01-25,chokepoint7,Cape of Good Hope,85
+2024-01-26,chokepoint7,Cape of Good Hope,84
+2024-01-27,chokepoint7,Cape of Good Hope,72
+2024-01-28,chokepoint7,Cape of Good Hope,85
+2024-01-29,chokepoint7,Cape of Good Hope,69
+2024-01-30,chokepoint7,Cape of Good Hope,84
+2024-01-31,chokepoint7,Cape of Good Hope,68
+2024-02-01,chokepoint7,Cape of Good Hope,87
+2024-02-02,chokepoint7,Cape of Good Hope,80
+2024-02-03,chokepoint7,Cape of Good Hope,91
+2024-02-04,chokepoint7,Cape of Good Hope,82
+2024-02-05,chokepoint7,Cape of Good Hope,84
+2024-02-06,chokepoint7,Cape of Good Hope,85
+2024-02-07,chokepoint7,Cape of Good Hope,75
+2024-02-08,chokepoint7,Cape of Good Hope,74
+2024-02-09,chokepoint7,Cape of Good Hope,71
+2024-02-10,chokepoint7,Cape of Good Hope,93
+2024-02-11,chokepoint7,Cape of Good Hope,70
+2024-02-12,chokepoint7,Cape of Good Hope,102
+2024-02-13,chokepoint7,Cape of Good Hope,89
+2024-02-14,chokepoint7,Cape of Good Hope,75
+2024-02-15,chokepoint7,Cape of Good Hope,98
+2024-02-16,chokepoint7,Cape of Good Hope,62
+2024-02-17,chokepoint7,Cape of Good Hope,109
+2024-02-18,chokepoint7,Cape of Good Hope,104
+2024-02-19,chokepoint7,Cape of Good Hope,83
+2024-02-20,chokepoint7,Cape of Good Hope,91
+2024-02-21,chokepoint7,Cape of Good Hope,96
+2024-02-22,chokepoint7,Cape of Good Hope,85
+2024-02-23,chokepoint7,Cape of Good Hope,105
+2024-02-24,chokepoint7,Cape of Good Hope,86
+2024-02-25,chokepoint7,Cape of Good Hope,66
+2024-02-26,chokepoint7,Cape of Good Hope,87
+2024-02-27,chokepoint7,Cape of Good Hope,70
+2024-02-28,chokepoint7,Cape of Good Hope,84
+2024-02-29,chokepoint7,Cape of Good Hope,103
+2024-03-01,chokepoint7,Cape of Good Hope,101
+2024-03-02,chokepoint7,Cape of Good Hope,106
+2024-03-03,chokepoint7,Cape of Good Hope,102
+2024-03-04,chokepoint7,Cape of Good Hope,91
+2024-03-05,chokepoint7,Cape of Good Hope,85
+2024-03-06,chokepoint7,Cape of Good Hope,90
+2024-03-07,chokepoint7,Cape of Good Hope,107
+2024-03-08,chokepoint7,Cape of Good Hope,84
+2024-03-09,chokepoint7,Cape of Good Hope,84
+2024-03-10,chokepoint7,Cape of Good Hope,100
+2024-03-11,chokepoint7,Cape of Good Hope,89
+2024-03-12,chokepoint7,Cape of Good Hope,75
+2024-03-13,chokepoint7,Cape of Good Hope,97
+2024-03-14,chokepoint7,Cape of Good Hope,84
+2024-03-15,chokepoint7,Cape of Good Hope,87
+2024-03-16,chokepoint7,Cape of Good Hope,81
+2024-03-17,chokepoint7,Cape of Good Hope,66
+2024-03-18,chokepoint7,Cape of Good Hope,95
+2024-03-19,chokepoint7,Cape of Good Hope,66
+2024-03-20,chokepoint7,Cape of Good Hope,75
+2024-03-21,chokepoint7,Cape of Good Hope,84
+2024-03-22,chokepoint7,Cape of Good Hope,80
+2024-03-23,chokepoint7,Cape of Good Hope,67
+2024-03-24,chokepoint7,Cape of Good Hope,88
+2024-03-25,chokepoint7,Cape of Good Hope,78
+2024-03-26,chokepoint7,Cape of Good Hope,91
+2024-03-27,chokepoint7,Cape of Good Hope,68
+2024-03-28,chokepoint7,Cape of Good Hope,85
+2024-03-29,chokepoint7,Cape of Good Hope,74
+2024-03-30,chokepoint7,Cape of Good Hope,89
+2024-03-31,chokepoint7,Cape of Good Hope,95
+2024-04-01,chokepoint7,Cape of Good Hope,70
+2024-04-02,chokepoint7,Cape of Good Hope,83
+2024-04-03,chokepoint7,Cape of Good Hope,86
+2024-04-04,chokepoint7,Cape of Good Hope,94
+2024-04-05,chokepoint7,Cape of Good Hope,75
+2024-04-06,chokepoint7,Cape of Good Hope,70
+2024-04-07,chokepoint7,Cape of Good Hope,66
+2024-04-08,chokepoint7,Cape of Good Hope,65
+2024-04-09,chokepoint7,Cape of Good Hope,109
+2024-04-10,chokepoint7,Cape of Good Hope,72
+2024-04-11,chokepoint7,Cape of Good Hope,67
+2024-04-12,chokepoint7,Cape of Good Hope,89
+2024-04-13,chokepoint7,Cape of Good Hope,83
+2024-04-14,chokepoint7,Cape of Good Hope,103
+2022-12-15,chokepoint4,Bab el-Mandeb Strait,71
+2022-12-16,chokepoint4,Bab el-Mandeb Strait,77
+2022-12-17,chokepoint4,Bab el-Mandeb Strait,71
+2022-12-18,chokepoint4,Bab el-Mandeb Strait,75
+2022-12-19,chokepoint4,Bab el-Mandeb Strait,64
+2022-12-20,chokepoint4,Bab el-Mandeb Strait,74
+2022-12-21,chokepoint4,Bab el-Mandeb Strait,73
+2022-12-22,chokepoint4,Bab el-Mandeb Strait,62
+2022-12-23,chokepoint4,Bab el-Mandeb Strait,73
+2022-12-24,chokepoint4,Bab el-Mandeb Strait,76
+2022-12-25,chokepoint4,Bab el-Mandeb Strait,82
+2022-12-26,chokepoint4,Bab el-Mandeb Strait,61
+2022-12-27,chokepoint4,Bab el-Mandeb Strait,85
+2022-12-28,chokepoint4,Bab el-Mandeb Strait,73
+2022-12-29,chokepoint4,Bab el-Mandeb Strait,78
+2022-12-30,chokepoint4,Bab el-Mandeb Strait,65
+2022-12-31,chokepoint4,Bab el-Mandeb Strait,84
+2023-01-01,chokepoint4,Bab el-Mandeb Strait,77
+2023-01-02,chokepoint4,Bab el-Mandeb Strait,81
+2023-01-03,chokepoint4,Bab el-Mandeb Strait,63
+2023-01-04,chokepoint4,Bab el-Mandeb Strait,76
+2023-01-05,chokepoint4,Bab el-Mandeb Strait,78
+2023-01-06,chokepoint4,Bab el-Mandeb Strait,94
+2023-01-07,chokepoint4,Bab el-Mandeb Strait,76
+2023-01-08,chokepoint4,Bab el-Mandeb Strait,63
+2023-01-09,chokepoint4,Bab el-Mandeb Strait,77
+2023-01-10,chokepoint4,Bab el-Mandeb Strait,60
+2023-01-11,chokepoint4,Bab el-Mandeb Strait,70
+2023-01-12,chokepoint4,Bab el-Mandeb Strait,64
+2023-01-13,chokepoint4,Bab el-Mandeb Strait,57
+2023-01-14,chokepoint4,Bab el-Mandeb Strait,75
+2023-01-15,chokepoint4,Bab el-Mandeb Strait,83
+2023-01-16,chokepoint4,Bab el-Mandeb Strait,87
+2023-01-17,chokepoint4,Bab el-Mandeb Strait,68
+2023-01-18,chokepoint4,Bab el-Mandeb Strait,72
+2023-01-19,chokepoint4,Bab el-Mandeb Strait,72
+2023-01-20,chokepoint4,Bab el-Mandeb Strait,74
+2023-01-21,chokepoint4,Bab el-Mandeb Strait,72
+2023-01-22,chokepoint4,Bab el-Mandeb Strait,78
+2023-01-23,chokepoint4,Bab el-Mandeb Strait,67
+2023-01-24,chokepoint4,Bab el-Mandeb Strait,63
+2023-01-25,chokepoint4,Bab el-Mandeb Strait,72
+2023-01-26,chokepoint4,Bab el-Mandeb Strait,73
+2023-01-27,chokepoint4,Bab el-Mandeb Strait,57
+2023-01-28,chokepoint4,Bab el-Mandeb Strait,69
+2023-01-29,chokepoint4,Bab el-Mandeb Strait,76
+2023-01-30,chokepoint4,Bab el-Mandeb Strait,56
+2023-01-31,chokepoint4,Bab el-Mandeb Strait,69
+2023-02-01,chokepoint4,Bab el-Mandeb Strait,79
+2023-02-02,chokepoint4,Bab el-Mandeb Strait,93
+2023-02-03,chokepoint4,Bab el-Mandeb Strait,68
+2023-02-04,chokepoint4,Bab el-Mandeb Strait,69
+2023-02-05,chokepoint4,Bab el-Mandeb Strait,87
+2023-02-06,chokepoint4,Bab el-Mandeb Strait,67
+2023-02-07,chokepoint4,Bab el-Mandeb Strait,75
+2023-02-08,chokepoint4,Bab el-Mandeb Strait,73
+2023-02-09,chokepoint4,Bab el-Mandeb Strait,67
+2023-02-10,chokepoint4,Bab el-Mandeb Strait,54
+2023-02-11,chokepoint4,Bab el-Mandeb Strait,60
+2023-02-12,chokepoint4,Bab el-Mandeb Strait,64
+2023-02-13,chokepoint4,Bab el-Mandeb Strait,68
+2023-02-14,chokepoint4,Bab el-Mandeb Strait,69
+2023-02-15,chokepoint4,Bab el-Mandeb Strait,72
+2023-02-16,chokepoint4,Bab el-Mandeb Strait,73
+2023-02-17,chokepoint4,Bab el-Mandeb Strait,60
+2023-02-18,chokepoint4,Bab el-Mandeb Strait,67
+2023-02-19,chokepoint4,Bab el-Mandeb Strait,64
+2023-02-20,chokepoint4,Bab el-Mandeb Strait,88
+2023-02-21,chokepoint4,Bab el-Mandeb Strait,73
+2023-02-22,chokepoint4,Bab el-Mandeb Strait,79
+2023-02-23,chokepoint4,Bab el-Mandeb Strait,77
+2023-02-24,chokepoint4,Bab el-Mandeb Strait,62
+2023-02-25,chokepoint4,Bab el-Mandeb Strait,60
+2023-02-26,chokepoint4,Bab el-Mandeb Strait,63
+2023-02-27,chokepoint4,Bab el-Mandeb Strait,71
+2023-02-28,chokepoint4,Bab el-Mandeb Strait,73
+2023-03-01,chokepoint4,Bab el-Mandeb Strait,81
+2023-03-02,chokepoint4,Bab el-Mandeb Strait,82
+2023-03-03,chokepoint4,Bab el-Mandeb Strait,67
+2023-03-04,chokepoint4,Bab el-Mandeb Strait,72
+2023-03-05,chokepoint4,Bab el-Mandeb Strait,72
+2023-03-06,chokepoint4,Bab el-Mandeb Strait,51
+2023-03-07,chokepoint4,Bab el-Mandeb Strait,73
+2023-03-08,chokepoint4,Bab el-Mandeb Strait,66
+2023-03-09,chokepoint4,Bab el-Mandeb Strait,87
+2023-03-10,chokepoint4,Bab el-Mandeb Strait,69
+2023-03-11,chokepoint4,Bab el-Mandeb Strait,65
+2023-03-12,chokepoint4,Bab el-Mandeb Strait,70
+2023-03-13,chokepoint4,Bab el-Mandeb Strait,70
+2023-03-14,chokepoint4,Bab el-Mandeb Strait,72
+2023-03-15,chokepoint4,Bab el-Mandeb Strait,63
+2023-03-16,chokepoint4,Bab el-Mandeb Strait,74
+2023-03-17,chokepoint4,Bab el-Mandeb Strait,93
+2023-03-18,chokepoint4,Bab el-Mandeb Strait,79
+2023-03-19,chokepoint4,Bab el-Mandeb Strait,84
+2023-03-20,chokepoint4,Bab el-Mandeb Strait,78
+2023-03-21,chokepoint4,Bab el-Mandeb Strait,75
+2023-03-22,chokepoint4,Bab el-Mandeb Strait,68
+2023-03-23,chokepoint4,Bab el-Mandeb Strait,65
+2023-03-24,chokepoint4,Bab el-Mandeb Strait,82
+2023-03-25,chokepoint4,Bab el-Mandeb Strait,62
+2023-03-26,chokepoint4,Bab el-Mandeb Strait,62
+2023-03-27,chokepoint4,Bab el-Mandeb Strait,78
+2023-03-28,chokepoint4,Bab el-Mandeb Strait,88
+2023-03-29,chokepoint4,Bab el-Mandeb Strait,80
+2023-03-30,chokepoint4,Bab el-Mandeb Strait,71
+2023-03-31,chokepoint4,Bab el-Mandeb Strait,76
+2023-04-01,chokepoint4,Bab el-Mandeb Strait,68
+2023-04-02,chokepoint4,Bab el-Mandeb Strait,68
+2023-04-03,chokepoint4,Bab el-Mandeb Strait,72
+2023-04-04,chokepoint4,Bab el-Mandeb Strait,59
+2023-04-05,chokepoint4,Bab el-Mandeb Strait,83
+2023-04-06,chokepoint4,Bab el-Mandeb Strait,83
+2023-04-07,chokepoint4,Bab el-Mandeb Strait,80
+2023-04-08,chokepoint4,Bab el-Mandeb Strait,68
+2023-04-09,chokepoint4,Bab el-Mandeb Strait,60
+2023-04-10,chokepoint4,Bab el-Mandeb Strait,62
+2023-04-11,chokepoint4,Bab el-Mandeb Strait,79
+2023-04-12,chokepoint4,Bab el-Mandeb Strait,64
+2023-04-13,chokepoint4,Bab el-Mandeb Strait,76
+2023-04-14,chokepoint4,Bab el-Mandeb Strait,80
+2023-04-15,chokepoint4,Bab el-Mandeb Strait,74
+2023-04-16,chokepoint4,Bab el-Mandeb Strait,74
+2023-04-17,chokepoint4,Bab el-Mandeb Strait,89
+2023-04-18,chokepoint4,Bab el-Mandeb Strait,72
+2023-04-19,chokepoint4,Bab el-Mandeb Strait,91
+2023-04-20,chokepoint4,Bab el-Mandeb Strait,63
+2023-04-21,chokepoint4,Bab el-Mandeb Strait,79
+2023-04-22,chokepoint4,Bab el-Mandeb Strait,81
+2023-04-23,chokepoint4,Bab el-Mandeb Strait,62
+2023-04-24,chokepoint4,Bab el-Mandeb Strait,82
+2023-04-25,chokepoint4,Bab el-Mandeb Strait,76
+2023-04-26,chokepoint4,Bab el-Mandeb Strait,95
+2023-04-27,chokepoint4,Bab el-Mandeb Strait,74
+2023-04-28,chokepoint4,Bab el-Mandeb Strait,78
+2023-04-29,chokepoint4,Bab el-Mandeb Strait,81
+2023-04-30,chokepoint4,Bab el-Mandeb Strait,70
+2023-05-01,chokepoint4,Bab el-Mandeb Strait,92
+2023-05-02,chokepoint4,Bab el-Mandeb Strait,64
+2023-05-03,chokepoint4,Bab el-Mandeb Strait,78
+2023-05-04,chokepoint4,Bab el-Mandeb Strait,72
+2023-05-05,chokepoint4,Bab el-Mandeb Strait,73
+2023-05-06,chokepoint4,Bab el-Mandeb Strait,77
+2023-05-07,chokepoint4,Bab el-Mandeb Strait,73
+2023-05-08,chokepoint4,Bab el-Mandeb Strait,88
+2023-05-09,chokepoint4,Bab el-Mandeb Strait,72
+2023-05-10,chokepoint4,Bab el-Mandeb Strait,76
+2023-05-11,chokepoint4,Bab el-Mandeb Strait,92
+2023-05-12,chokepoint4,Bab el-Mandeb Strait,71
+2023-05-13,chokepoint4,Bab el-Mandeb Strait,82
+2023-05-14,chokepoint4,Bab el-Mandeb Strait,77
+2023-05-15,chokepoint4,Bab el-Mandeb Strait,75
+2023-05-16,chokepoint4,Bab el-Mandeb Strait,80
+2023-05-17,chokepoint4,Bab el-Mandeb Strait,75
+2023-05-18,chokepoint4,Bab el-Mandeb Strait,82
+2023-05-19,chokepoint4,Bab el-Mandeb Strait,83
+2023-05-20,chokepoint4,Bab el-Mandeb Strait,69
+2023-05-21,chokepoint4,Bab el-Mandeb Strait,82
+2023-05-22,chokepoint4,Bab el-Mandeb Strait,91
+2023-05-23,chokepoint4,Bab el-Mandeb Strait,94
+2023-05-24,chokepoint4,Bab el-Mandeb Strait,81
+2023-05-25,chokepoint4,Bab el-Mandeb Strait,64
+2023-05-26,chokepoint4,Bab el-Mandeb Strait,74
+2023-05-27,chokepoint4,Bab el-Mandeb Strait,73
+2023-05-28,chokepoint4,Bab el-Mandeb Strait,75
+2023-05-29,chokepoint4,Bab el-Mandeb Strait,75
+2023-05-30,chokepoint4,Bab el-Mandeb Strait,84
+2023-05-31,chokepoint4,Bab el-Mandeb Strait,61
+2023-06-01,chokepoint4,Bab el-Mandeb Strait,76
+2023-06-02,chokepoint4,Bab el-Mandeb Strait,99
+2023-06-03,chokepoint4,Bab el-Mandeb Strait,74
+2023-06-04,chokepoint4,Bab el-Mandeb Strait,96
+2023-06-05,chokepoint4,Bab el-Mandeb Strait,78
+2023-06-06,chokepoint4,Bab el-Mandeb Strait,73
+2023-06-07,chokepoint4,Bab el-Mandeb Strait,60
+2023-06-08,chokepoint4,Bab el-Mandeb Strait,81
+2023-06-09,chokepoint4,Bab el-Mandeb Strait,86
+2023-06-10,chokepoint4,Bab el-Mandeb Strait,65
+2023-06-11,chokepoint4,Bab el-Mandeb Strait,71
+2023-06-12,chokepoint4,Bab el-Mandeb Strait,62
+2023-06-13,chokepoint4,Bab el-Mandeb Strait,69
+2023-06-14,chokepoint4,Bab el-Mandeb Strait,68
+2023-06-15,chokepoint4,Bab el-Mandeb Strait,67
+2023-06-16,chokepoint4,Bab el-Mandeb Strait,77
+2023-06-17,chokepoint4,Bab el-Mandeb Strait,77
+2023-06-18,chokepoint4,Bab el-Mandeb Strait,92
+2023-06-19,chokepoint4,Bab el-Mandeb Strait,82
+2023-06-20,chokepoint4,Bab el-Mandeb Strait,79
+2023-06-21,chokepoint4,Bab el-Mandeb Strait,84
+2023-06-22,chokepoint4,Bab el-Mandeb Strait,77
+2023-06-23,chokepoint4,Bab el-Mandeb Strait,84
+2023-06-24,chokepoint4,Bab el-Mandeb Strait,68
+2023-06-25,chokepoint4,Bab el-Mandeb Strait,84
+2023-06-26,chokepoint4,Bab el-Mandeb Strait,82
+2023-06-27,chokepoint4,Bab el-Mandeb Strait,87
+2023-06-28,chokepoint4,Bab el-Mandeb Strait,62
+2023-06-29,chokepoint4,Bab el-Mandeb Strait,72
+2023-06-30,chokepoint4,Bab el-Mandeb Strait,64
+2023-07-01,chokepoint4,Bab el-Mandeb Strait,78
+2023-07-02,chokepoint4,Bab el-Mandeb Strait,74
+2023-07-03,chokepoint4,Bab el-Mandeb Strait,71
+2023-07-04,chokepoint4,Bab el-Mandeb Strait,86
+2023-07-05,chokepoint4,Bab el-Mandeb Strait,83
+2023-07-06,chokepoint4,Bab el-Mandeb Strait,71
+2023-07-07,chokepoint4,Bab el-Mandeb Strait,79
+2023-07-08,chokepoint4,Bab el-Mandeb Strait,63
+2023-07-09,chokepoint4,Bab el-Mandeb Strait,63
+2023-07-10,chokepoint4,Bab el-Mandeb Strait,63
+2023-07-11,chokepoint4,Bab el-Mandeb Strait,72
+2023-07-12,chokepoint4,Bab el-Mandeb Strait,82
+2023-07-13,chokepoint4,Bab el-Mandeb Strait,70
+2023-07-14,chokepoint4,Bab el-Mandeb Strait,68
+2023-07-15,chokepoint4,Bab el-Mandeb Strait,82
+2023-07-16,chokepoint4,Bab el-Mandeb Strait,80
+2023-07-17,chokepoint4,Bab el-Mandeb Strait,83
+2023-07-18,chokepoint4,Bab el-Mandeb Strait,89
+2023-07-19,chokepoint4,Bab el-Mandeb Strait,60
+2023-07-20,chokepoint4,Bab el-Mandeb Strait,68
+2023-07-21,chokepoint4,Bab el-Mandeb Strait,80
+2023-07-22,chokepoint4,Bab el-Mandeb Strait,68
+2023-07-23,chokepoint4,Bab el-Mandeb Strait,69
+2023-07-24,chokepoint4,Bab el-Mandeb Strait,77
+2023-07-25,chokepoint4,Bab el-Mandeb Strait,70
+2023-07-26,chokepoint4,Bab el-Mandeb Strait,67
+2023-07-27,chokepoint4,Bab el-Mandeb Strait,75
+2023-07-28,chokepoint4,Bab el-Mandeb Strait,60
+2023-07-29,chokepoint4,Bab el-Mandeb Strait,81
+2023-07-30,chokepoint4,Bab el-Mandeb Strait,78
+2023-07-31,chokepoint4,Bab el-Mandeb Strait,87
+2023-08-01,chokepoint4,Bab el-Mandeb Strait,71
+2023-08-02,chokepoint4,Bab el-Mandeb Strait,76
+2023-08-03,chokepoint4,Bab el-Mandeb Strait,76
+2023-08-04,chokepoint4,Bab el-Mandeb Strait,68
+2023-08-05,chokepoint4,Bab el-Mandeb Strait,71
+2023-08-06,chokepoint4,Bab el-Mandeb Strait,71
+2023-08-07,chokepoint4,Bab el-Mandeb Strait,68
+2023-08-08,chokepoint4,Bab el-Mandeb Strait,60
+2023-08-09,chokepoint4,Bab el-Mandeb Strait,82
+2023-08-10,chokepoint4,Bab el-Mandeb Strait,61
+2023-08-11,chokepoint4,Bab el-Mandeb Strait,72
+2023-08-12,chokepoint4,Bab el-Mandeb Strait,72
+2023-08-13,chokepoint4,Bab el-Mandeb Strait,94
+2023-08-14,chokepoint4,Bab el-Mandeb Strait,88
+2023-08-15,chokepoint4,Bab el-Mandeb Strait,63
+2023-08-16,chokepoint4,Bab el-Mandeb Strait,73
+2023-08-17,chokepoint4,Bab el-Mandeb Strait,74
+2023-08-18,chokepoint4,Bab el-Mandeb Strait,74
+2023-08-19,chokepoint4,Bab el-Mandeb Strait,75
+2023-08-20,chokepoint4,Bab el-Mandeb Strait,77
+2023-08-21,chokepoint4,Bab el-Mandeb Strait,72
+2023-08-22,chokepoint4,Bab el-Mandeb Strait,80
+2023-08-23,chokepoint4,Bab el-Mandeb Strait,74
+2023-08-24,chokepoint4,Bab el-Mandeb Strait,77
+2023-08-25,chokepoint4,Bab el-Mandeb Strait,68
+2023-08-26,chokepoint4,Bab el-Mandeb Strait,46
+2023-08-27,chokepoint4,Bab el-Mandeb Strait,64
+2023-08-28,chokepoint4,Bab el-Mandeb Strait,74
+2023-08-29,chokepoint4,Bab el-Mandeb Strait,75
+2023-08-30,chokepoint4,Bab el-Mandeb Strait,84
+2023-08-31,chokepoint4,Bab el-Mandeb Strait,83
+2023-09-01,chokepoint4,Bab el-Mandeb Strait,68
+2023-09-02,chokepoint4,Bab el-Mandeb Strait,83
+2023-09-03,chokepoint4,Bab el-Mandeb Strait,78
+2023-09-04,chokepoint4,Bab el-Mandeb Strait,75
+2023-09-05,chokepoint4,Bab el-Mandeb Strait,82
+2023-09-06,chokepoint4,Bab el-Mandeb Strait,80
+2023-09-07,chokepoint4,Bab el-Mandeb Strait,70
+2023-09-08,chokepoint4,Bab el-Mandeb Strait,73
+2023-09-09,chokepoint4,Bab el-Mandeb Strait,73
+2023-09-10,chokepoint4,Bab el-Mandeb Strait,69
+2023-09-11,chokepoint4,Bab el-Mandeb Strait,83
+2023-09-12,chokepoint4,Bab el-Mandeb Strait,74
+2023-09-13,chokepoint4,Bab el-Mandeb Strait,71
+2023-09-14,chokepoint4,Bab el-Mandeb Strait,97
+2023-09-15,chokepoint4,Bab el-Mandeb Strait,70
+2023-09-16,chokepoint4,Bab el-Mandeb Strait,71
+2023-09-17,chokepoint4,Bab el-Mandeb Strait,69
+2023-09-18,chokepoint4,Bab el-Mandeb Strait,76
+2023-09-19,chokepoint4,Bab el-Mandeb Strait,80
+2023-09-20,chokepoint4,Bab el-Mandeb Strait,75
+2023-09-21,chokepoint4,Bab el-Mandeb Strait,65
+2023-09-22,chokepoint4,Bab el-Mandeb Strait,80
+2023-09-23,chokepoint4,Bab el-Mandeb Strait,83
+2023-09-24,chokepoint4,Bab el-Mandeb Strait,79
+2023-09-25,chokepoint4,Bab el-Mandeb Strait,63
+2023-09-26,chokepoint4,Bab el-Mandeb Strait,72
+2023-09-27,chokepoint4,Bab el-Mandeb Strait,67
+2023-09-28,chokepoint4,Bab el-Mandeb Strait,80
+2023-09-29,chokepoint4,Bab el-Mandeb Strait,76
+2023-09-30,chokepoint4,Bab el-Mandeb Strait,81
+2023-10-01,chokepoint4,Bab el-Mandeb Strait,83
+2023-10-02,chokepoint4,Bab el-Mandeb Strait,72
+2023-10-03,chokepoint4,Bab el-Mandeb Strait,77
+2023-10-04,chokepoint4,Bab el-Mandeb Strait,74
+2023-10-05,chokepoint4,Bab el-Mandeb Strait,80
+2023-10-06,chokepoint4,Bab el-Mandeb Strait,90
+2023-10-07,chokepoint4,Bab el-Mandeb Strait,78
+2023-10-08,chokepoint4,Bab el-Mandeb Strait,71
+2023-10-09,chokepoint4,Bab el-Mandeb Strait,71
+2023-10-10,chokepoint4,Bab el-Mandeb Strait,73
+2023-10-11,chokepoint4,Bab el-Mandeb Strait,86
+2023-10-12,chokepoint4,Bab el-Mandeb Strait,80
+2023-10-13,chokepoint4,Bab el-Mandeb Strait,78
+2023-10-14,chokepoint4,Bab el-Mandeb Strait,88
+2023-10-15,chokepoint4,Bab el-Mandeb Strait,77
+2023-10-16,chokepoint4,Bab el-Mandeb Strait,86
+2023-10-17,chokepoint4,Bab el-Mandeb Strait,82
+2023-10-18,chokepoint4,Bab el-Mandeb Strait,77
+2023-10-19,chokepoint4,Bab el-Mandeb Strait,84
+2023-10-20,chokepoint4,Bab el-Mandeb Strait,87
+2023-10-21,chokepoint4,Bab el-Mandeb Strait,87
+2023-10-22,chokepoint4,Bab el-Mandeb Strait,75
+2023-10-23,chokepoint4,Bab el-Mandeb Strait,62
+2023-10-24,chokepoint4,Bab el-Mandeb Strait,71
+2023-10-25,chokepoint4,Bab el-Mandeb Strait,86
+2023-10-26,chokepoint4,Bab el-Mandeb Strait,62
+2023-10-27,chokepoint4,Bab el-Mandeb Strait,95
+2023-10-28,chokepoint4,Bab el-Mandeb Strait,83
+2023-10-29,chokepoint4,Bab el-Mandeb Strait,62
+2023-10-30,chokepoint4,Bab el-Mandeb Strait,84
+2023-10-31,chokepoint4,Bab el-Mandeb Strait,77
+2023-11-01,chokepoint4,Bab el-Mandeb Strait,61
+2023-11-02,chokepoint4,Bab el-Mandeb Strait,94
+2023-11-03,chokepoint4,Bab el-Mandeb Strait,87
+2023-11-04,chokepoint4,Bab el-Mandeb Strait,85
+2023-11-05,chokepoint4,Bab el-Mandeb Strait,69
+2023-11-06,chokepoint4,Bab el-Mandeb Strait,65
+2023-11-07,chokepoint4,Bab el-Mandeb Strait,67
+2023-11-08,chokepoint4,Bab el-Mandeb Strait,77
+2023-11-09,chokepoint4,Bab el-Mandeb Strait,84
+2023-11-10,chokepoint4,Bab el-Mandeb Strait,70
+2023-11-11,chokepoint4,Bab el-Mandeb Strait,86
+2023-11-12,chokepoint4,Bab el-Mandeb Strait,71
+2023-11-13,chokepoint4,Bab el-Mandeb Strait,84
+2023-11-14,chokepoint4,Bab el-Mandeb Strait,70
+2023-11-15,chokepoint4,Bab el-Mandeb Strait,76
+2023-11-16,chokepoint4,Bab el-Mandeb Strait,75
+2023-11-17,chokepoint4,Bab el-Mandeb Strait,87
+2023-11-18,chokepoint4,Bab el-Mandeb Strait,84
+2023-11-19,chokepoint4,Bab el-Mandeb Strait,59
+2023-11-20,chokepoint4,Bab el-Mandeb Strait,72
+2023-11-21,chokepoint4,Bab el-Mandeb Strait,87
+2023-11-22,chokepoint4,Bab el-Mandeb Strait,84
+2023-11-23,chokepoint4,Bab el-Mandeb Strait,75
+2023-11-24,chokepoint4,Bab el-Mandeb Strait,86
+2023-11-25,chokepoint4,Bab el-Mandeb Strait,74
+2023-11-26,chokepoint4,Bab el-Mandeb Strait,88
+2023-11-27,chokepoint4,Bab el-Mandeb Strait,65
+2023-11-28,chokepoint4,Bab el-Mandeb Strait,77
+2023-11-29,chokepoint4,Bab el-Mandeb Strait,89
+2023-11-30,chokepoint4,Bab el-Mandeb Strait,72
+2023-12-01,chokepoint4,Bab el-Mandeb Strait,64
+2023-12-02,chokepoint4,Bab el-Mandeb Strait,67
+2023-12-03,chokepoint4,Bab el-Mandeb Strait,90
+2023-12-04,chokepoint4,Bab el-Mandeb Strait,85
+2023-12-05,chokepoint4,Bab el-Mandeb Strait,72
+2023-12-06,chokepoint4,Bab el-Mandeb Strait,66
+2023-12-07,chokepoint4,Bab el-Mandeb Strait,75
+2023-12-08,chokepoint4,Bab el-Mandeb Strait,82
+2023-12-09,chokepoint4,Bab el-Mandeb Strait,77
+2023-12-10,chokepoint4,Bab el-Mandeb Strait,65
+2023-12-11,chokepoint4,Bab el-Mandeb Strait,62
+2023-12-12,chokepoint4,Bab el-Mandeb Strait,83
+2023-12-13,chokepoint4,Bab el-Mandeb Strait,81
+2023-12-14,chokepoint4,Bab el-Mandeb Strait,91
+2023-12-15,chokepoint4,Bab el-Mandeb Strait,76
+2023-12-16,chokepoint4,Bab el-Mandeb Strait,65
+2023-12-17,chokepoint4,Bab el-Mandeb Strait,57
+2023-12-18,chokepoint4,Bab el-Mandeb Strait,52
+2023-12-19,chokepoint4,Bab el-Mandeb Strait,56
+2023-12-20,chokepoint4,Bab el-Mandeb Strait,63
+2023-12-21,chokepoint4,Bab el-Mandeb Strait,53
+2023-12-22,chokepoint4,Bab el-Mandeb Strait,50
+2023-12-23,chokepoint4,Bab el-Mandeb Strait,50
+2023-12-24,chokepoint4,Bab el-Mandeb Strait,69
+2023-12-25,chokepoint4,Bab el-Mandeb Strait,60
+2023-12-26,chokepoint4,Bab el-Mandeb Strait,57
+2023-12-27,chokepoint4,Bab el-Mandeb Strait,45
+2023-12-28,chokepoint4,Bab el-Mandeb Strait,45
+2023-12-29,chokepoint4,Bab el-Mandeb Strait,70
+2023-12-30,chokepoint4,Bab el-Mandeb Strait,44
+2023-12-31,chokepoint4,Bab el-Mandeb Strait,49
+2024-01-01,chokepoint4,Bab el-Mandeb Strait,36
+2024-01-02,chokepoint4,Bab el-Mandeb Strait,52
+2024-01-03,chokepoint4,Bab el-Mandeb Strait,41
+2024-01-04,chokepoint4,Bab el-Mandeb Strait,54
+2024-01-05,chokepoint4,Bab el-Mandeb Strait,45
+2024-01-06,chokepoint4,Bab el-Mandeb Strait,45
+2024-01-07,chokepoint4,Bab el-Mandeb Strait,43
+2024-01-08,chokepoint4,Bab el-Mandeb Strait,51
+2024-01-09,chokepoint4,Bab el-Mandeb Strait,53
+2024-01-10,chokepoint4,Bab el-Mandeb Strait,43
+2024-01-11,chokepoint4,Bab el-Mandeb Strait,55
+2024-01-12,chokepoint4,Bab el-Mandeb Strait,35
+2024-01-13,chokepoint4,Bab el-Mandeb Strait,43
+2024-01-14,chokepoint4,Bab el-Mandeb Strait,27
+2024-01-15,chokepoint4,Bab el-Mandeb Strait,29
+2024-01-16,chokepoint4,Bab el-Mandeb Strait,38
+2024-01-17,chokepoint4,Bab el-Mandeb Strait,46
+2024-01-18,chokepoint4,Bab el-Mandeb Strait,32
+2024-01-19,chokepoint4,Bab el-Mandeb Strait,36
+2024-01-20,chokepoint4,Bab el-Mandeb Strait,39
+2024-01-21,chokepoint4,Bab el-Mandeb Strait,40
+2024-01-22,chokepoint4,Bab el-Mandeb Strait,45
+2024-01-23,chokepoint4,Bab el-Mandeb Strait,35
+2024-01-24,chokepoint4,Bab el-Mandeb Strait,31
+2024-01-25,chokepoint4,Bab el-Mandeb Strait,34
+2024-01-26,chokepoint4,Bab el-Mandeb Strait,29
+2024-01-27,chokepoint4,Bab el-Mandeb Strait,32
+2024-01-28,chokepoint4,Bab el-Mandeb Strait,31
+2024-01-29,chokepoint4,Bab el-Mandeb Strait,37
+2024-01-30,chokepoint4,Bab el-Mandeb Strait,28
+2024-01-31,chokepoint4,Bab el-Mandeb Strait,37
+2024-02-01,chokepoint4,Bab el-Mandeb Strait,32
+2024-02-02,chokepoint4,Bab el-Mandeb Strait,39
+2024-02-03,chokepoint4,Bab el-Mandeb Strait,28
+2024-02-04,chokepoint4,Bab el-Mandeb Strait,27
+2024-02-05,chokepoint4,Bab el-Mandeb Strait,50
+2024-02-06,chokepoint4,Bab el-Mandeb Strait,37
+2024-02-07,chokepoint4,Bab el-Mandeb Strait,28
+2024-02-08,chokepoint4,Bab el-Mandeb Strait,29
+2024-02-09,chokepoint4,Bab el-Mandeb Strait,30
+2024-02-10,chokepoint4,Bab el-Mandeb Strait,32
+2024-02-11,chokepoint4,Bab el-Mandeb Strait,38
+2024-02-12,chokepoint4,Bab el-Mandeb Strait,28
+2024-02-13,chokepoint4,Bab el-Mandeb Strait,41
+2024-02-14,chokepoint4,Bab el-Mandeb Strait,32
+2024-02-15,chokepoint4,Bab el-Mandeb Strait,33
+2024-02-16,chokepoint4,Bab el-Mandeb Strait,38
+2024-02-17,chokepoint4,Bab el-Mandeb Strait,33
+2024-02-18,chokepoint4,Bab el-Mandeb Strait,43
+2024-02-19,chokepoint4,Bab el-Mandeb Strait,36
+2024-02-20,chokepoint4,Bab el-Mandeb Strait,33
+2024-02-21,chokepoint4,Bab el-Mandeb Strait,32
+2024-02-22,chokepoint4,Bab el-Mandeb Strait,37
+2024-02-23,chokepoint4,Bab el-Mandeb Strait,45
+2024-02-24,chokepoint4,Bab el-Mandeb Strait,26
+2024-02-25,chokepoint4,Bab el-Mandeb Strait,44
+2024-02-26,chokepoint4,Bab el-Mandeb Strait,38
+2024-02-27,chokepoint4,Bab el-Mandeb Strait,41
+2024-02-28,chokepoint4,Bab el-Mandeb Strait,28
+2024-02-29,chokepoint4,Bab el-Mandeb Strait,35
+2024-03-01,chokepoint4,Bab el-Mandeb Strait,21
+2024-03-02,chokepoint4,Bab el-Mandeb Strait,30
+2024-03-03,chokepoint4,Bab el-Mandeb Strait,53
+2024-03-04,chokepoint4,Bab el-Mandeb Strait,37
+2024-03-05,chokepoint4,Bab el-Mandeb Strait,28
+2024-03-06,chokepoint4,Bab el-Mandeb Strait,35
+2024-03-07,chokepoint4,Bab el-Mandeb Strait,30
+2024-03-08,chokepoint4,Bab el-Mandeb Strait,30
+2024-03-09,chokepoint4,Bab el-Mandeb Strait,29
+2024-03-10,chokepoint4,Bab el-Mandeb Strait,33
+2024-03-11,chokepoint4,Bab el-Mandeb Strait,26
+2024-03-12,chokepoint4,Bab el-Mandeb Strait,36
+2024-03-13,chokepoint4,Bab el-Mandeb Strait,33
+2024-03-14,chokepoint4,Bab el-Mandeb Strait,35
+2024-03-15,chokepoint4,Bab el-Mandeb Strait,38
+2024-03-16,chokepoint4,Bab el-Mandeb Strait,24
+2024-03-17,chokepoint4,Bab el-Mandeb Strait,39
+2024-03-18,chokepoint4,Bab el-Mandeb Strait,22
+2024-03-19,chokepoint4,Bab el-Mandeb Strait,34
+2024-03-20,chokepoint4,Bab el-Mandeb Strait,29
+2024-03-21,chokepoint4,Bab el-Mandeb Strait,26
+2024-03-22,chokepoint4,Bab el-Mandeb Strait,40
+2024-03-23,chokepoint4,Bab el-Mandeb Strait,32
+2024-03-24,chokepoint4,Bab el-Mandeb Strait,33
+2024-03-25,chokepoint4,Bab el-Mandeb Strait,29
+2024-03-26,chokepoint4,Bab el-Mandeb Strait,46
+2024-03-27,chokepoint4,Bab el-Mandeb Strait,36
+2024-03-28,chokepoint4,Bab el-Mandeb Strait,33
+2024-03-29,chokepoint4,Bab el-Mandeb Strait,32
+2024-03-30,chokepoint4,Bab el-Mandeb Strait,25
+2024-03-31,chokepoint4,Bab el-Mandeb Strait,37
+2024-04-01,chokepoint4,Bab el-Mandeb Strait,34
+2024-04-02,chokepoint4,Bab el-Mandeb Strait,29
+2024-04-03,chokepoint4,Bab el-Mandeb Strait,23
+2024-04-04,chokepoint4,Bab el-Mandeb Strait,31
+2024-04-05,chokepoint4,Bab el-Mandeb Strait,30
+2024-04-06,chokepoint4,Bab el-Mandeb Strait,33
+2024-04-07,chokepoint4,Bab el-Mandeb Strait,28
+2024-04-08,chokepoint4,Bab el-Mandeb Strait,28
+2024-04-09,chokepoint4,Bab el-Mandeb Strait,38
+2024-04-10,chokepoint4,Bab el-Mandeb Strait,34
+2024-04-11,chokepoint4,Bab el-Mandeb Strait,40
+2024-04-12,chokepoint4,Bab el-Mandeb Strait,31
+2024-04-13,chokepoint4,Bab el-Mandeb Strait,32
+2024-04-14,chokepoint4,Bab el-Mandeb Strait,31

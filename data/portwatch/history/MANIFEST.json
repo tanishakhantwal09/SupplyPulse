@@ -1,0 +1,142 @@
+{
+ "source": "Source: International Monetary Fund, PortWatch, Daily_Ports_Data (portcalls) and Daily_Chokepoints_Data (n_total), https://portwatch.imf.org",
+ "files": {
+  "E1_chokepoints.csv": {
+   "sha256": "ca43cc915ba15ef42b4d167ad21f321a30993b308f51ec0c8ab9e4f561299f4f",
+   "rows": 808,
+   "ids": [
+    "chokepoint1",
+    "chokepoint7"
+   ],
+   "missing": {},
+   "field": "n_total",
+   "query_url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query",
+   "dates": [
+    "2020-03-23",
+    "2021-04-30"
+   ]
+  },
+  "E1_ports.csv": {
+   "sha256": "98f99dcf3ad06f6e5fcac17eedd53e8ca2b5b495d2b0e1462acaf0474be0f0ad",
+   "rows": 808,
+   "ids": [
+    "port311",
+    "port215"
+   ],
+   "missing": {},
+   "field": "portcalls",
+   "query_url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0/query",
+   "dates": [
+    "2020-03-23",
+    "2021-04-30"
+   ]
+  },
+  "E2_ports.csv": {
+   "sha256": "097e94a5ab580cb6d4ffe60c9b68ceeba9432df05fbda0fbcf0ca97f5a8fa390",
+   "rows": 7581,
+   "ids": [
+    "port1414",
+    "port1189",
+    "port242",
+    "port474",
+    "port2029",
+    "port824",
+    "port1429",
+    "port425",
+    "port2401",
+    "port1188",
+    "port1291",
+    "port903",
+    "port1197",
+    "port1065",
+    "port862",
+    "port581",
+    "port960",
+    "port1269",
+    "port1201"
+   ],
+   "missing": {},
+   "field": "portcalls",
+   "query_url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0/query",
+   "dates": [
+    "2020-05-21",
+    "2021-06-23"
+   ]
+  },
+  "E3_ports.csv": {
+   "sha256": "9cabbb5574df9f86c745b7c2ab93d6313c7bc74f76b8334dd9d9f8139ef1062e",
+   "rows": 6390,
+   "ids": [
+    "port1188",
+    "port824",
+    "port1429",
+    "port1065",
+    "port425",
+    "port2401",
+    "port1189",
+    "port1414",
+    "port242",
+    "port862",
+    "port581",
+    "port1305",
+    "port1417",
+    "port1291",
+    "port903"
+   ],
+   "missing": {},
+   "field": "portcalls",
+   "query_url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0/query",
+   "dates": [
+    "2021-04-01",
+    "2022-05-31"
+   ]
+  },
+  "E4_chokepoints.csv": {
+   "sha256": "10a0e516d77f7e8425e31e1e891bcbb2d11fa9781da10be81165e86edb7b113b",
+   "rows": 878,
+   "ids": [
+    "chokepoint2",
+    "chokepoint1"
+   ],
+   "missing": {},
+   "field": "n_total",
+   "query_url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query",
+   "dates": [
+    "2022-11-03",
+    "2024-01-15"
+   ]
+  },
+  "E5_chokepoints.csv": {
+   "sha256": "0ff72061e0be1b8970ee521013f56fc820443a4e7c0b934542c07356c591d5d6",
+   "rows": 1461,
+   "ids": [
+    "chokepoint1",
+    "chokepoint7",
+    "chokepoint4"
+   ],
+   "missing": {},
+   "field": "n_total",
+   "query_url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query",
+   "dates": [
+    "2022-12-15",
+    "2024-04-14"
+   ]
+  },
+  "E5_ports.csv": {
+   "sha256": "7ff4d0cb165ea2647bbbc4d4e8ab67a8bb8ea356b285a5aa358c62943b1a2661",
+   "rows": 974,
+   "ids": [
+    "port311",
+    "port215"
+   ],
+   "missing": {},
+   "field": "portcalls",
+   "query_url": "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/ArcGIS/rest/services/Daily_Ports_Data/FeatureServer/0/query",
+   "dates": [
+    "2022-12-15",
+    "2024-04-14"
+   ]
+  }
+ },
+ "fetched_at_utc": "2026-12-09T10:13:11+00:00"
+}
