@@ -136,9 +136,9 @@ def sha256_text(text):
 
 
 def prompt_template_hash():
-    """Changes when the system prompts, the tool, or the prompt builder change (pilot rule)."""
+    """Changes when the system prompts, the tool, the prompt builder or the token cap change (pilot rule)."""
     parts = [SYSTEM_PROMPT, TOOL_PROMPT, json.dumps(TOOL_SCHEMA, sort_keys=True), inspect.getsource(build_user_prompt),
-             inspect.getsource(option_rows), inspect.getsource(max_ships), HOLD]
+             inspect.getsource(option_rows), inspect.getsource(max_ships), HOLD, f"max_tokens={MAX_TOKENS}"]
     return sha256_text("\n".join(parts))
 
 
@@ -268,17 +268,19 @@ def call_llm(llm, messages, sleep=time.sleep):
 
 
 def run_llm_arm(llm, case, alts, arm, sleep=time.sleep):
-    """Returns (final text, tool_called, calls, token totals, text the numbers may come from)."""
+    """Returns (final text, tool_called, calls, token totals, number sources, user prompt, truncated). truncated =
+    any call ended with finish_reason "length" (cut off at max_tokens)."""
     from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
     user = build_user_prompt(case, alts, arm)
     messages = [SystemMessage(content=system_prompt(arm)), HumanMessage(content=user)]
     tokens = {"input": 0, "output": 0, "reasoning": 0, "cached_input": 0}
     sources = system_prompt(arm) + "\n" + user
     model = llm.bind_tools([TOOL_SCHEMA]) if arm == "llm_tool" else llm
-    tool_called, calls = False, 0
+    tool_called, calls, truncated = False, 0, False
     while True:
         resp, u = call_llm(model, messages, sleep)
         calls += 1
+        truncated = truncated or llm_utils._finish_reason(resp) == "length"
         tokens = {k: tokens[k] + u[k] for k in tokens}
         tool_calls = getattr(resp, "tool_calls", None) or []
         if arm == "llm_tool" and tool_calls and calls < MAX_CALLS_TOOL_ARM:
@@ -289,7 +291,7 @@ def run_llm_arm(llm, case, alts, arm, sleep=time.sleep):
             for tc in tool_calls:
                 messages.append(ToolMessage(content=result, tool_call_id=tc.get("id") or "call"))
             continue
-        return (getattr(resp, "content", "") or "").strip(), tool_called, calls, tokens, sources, user
+        return (getattr(resp, "content", "") or "").strip(), tool_called, calls, tokens, sources, user, truncated
 
 
 def cost_usd(tokens):
@@ -390,11 +392,13 @@ def run_one(llm, case, repeat, arm, pilot, git, sleep=time.sleep):
            "utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     # An API failure after the retries (no response: bad key, network, rate limit) raises LLMError and stops the run
     # WITHOUT a record, so it is resumed later; it is not the model's answer. An empty answer is broken JSON.
-    text, tool_called, calls, tokens, sources, user = run_llm_arm(llm, case, alts, arm, sleep)
+    text, tool_called, calls, tokens, sources, user, truncated = run_llm_arm(llm, case, alts, arm, sleep)
     status = "answered" if text else "empty_answer"
     plan = parse_plan(text)
-    invalid = validate_plan(plan, case, alts)
-    rec.update({"status": status, "text": text, "prompt_sha256": sha256_text(system_prompt(arm) + "\n" + user),
+    # A truncated call is its own invalid category (Tanisha, 9 Dec 2026, before the pilot), even if the cut-off
+    # answer happens to parse.
+    invalid = sorted(set(validate_plan(plan, case, alts)) | ({"truncated"} if truncated else set()))
+    rec.update({"status": status, "text": text, "truncated": truncated, "prompt_sha256": sha256_text(system_prompt(arm) + "\n" + user),
                 "calls": calls, "tokens": tokens, "cost_usd": cost_usd(tokens), "invalid_reasons": invalid,
                 "valid": not invalid, "allocation": plan["allocation"] if plan else None,
                 "reason": plan["reason"] if plan else None, "code_allocation": code})
@@ -502,7 +506,9 @@ def summarise_arm(recs, arm):
            "invalid_rate": 1 - len(valid) / len(rs) if rs else None,
            "invalid_rate_ci": bootstrap_ci(by_case(lambda r: 0.0 if r["valid"] else 1.0), mean),
            "invalid_reasons": {k: sum(k in r["invalid_reasons"] for r in rs)
-                               for k in ("broken_json", "unknown_option", "wrong_total", "over_95", "over_capacity")},
+                               for k in ("truncated", "broken_json", "unknown_option", "wrong_total", "over_95",
+                                         "over_capacity")},
+           "truncation_rate": mean([float(r["truncated"]) for r in rs]),
            "same_top_option": mean([float(r["agreement"]["same_top_option"]) for r in valid]),
            "same_top_option_ci": bootstrap_ci(by_case(lambda r: float(r["agreement"]["same_top_option"])
                                                       if r["valid"] else None), mean),

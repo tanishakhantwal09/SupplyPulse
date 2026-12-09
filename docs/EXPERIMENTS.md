@@ -1241,6 +1241,10 @@ with both repeats, because repeats of one case are not independent).
   the same options = Σ min(code share, LLM share)); **fair-evaluator travel time** of each plan
   (`agents/evaluation.py`, the same evaluator as the gap ablation; added 9 Dec 2026, before any run).
 - Number errors in the LLM's one-sentence reason (`experiments/llm_number_check.py`).
+- Truncation (Tanisha, 9 Dec 2026, before the pilot): a call ending with finish_reason "length" is logged as
+  "truncated", its own category, also counted in the invalid rate; the truncation rate is reported per arm. If
+  any pilot call is truncated, stop after the pilot; raising the 600-token cap then counts as a change (the cap
+  is part of the prompt-template hash), so the pilot reruns as main runs.
 - Arm C: whether the solver tool was called, per run, and the tool-call rate.
 - Tokens per run (input, cached input, output, reasoning) and the list-price cost (BUILD_PLAN 4a prices).
 

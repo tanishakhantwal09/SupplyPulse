@@ -141,7 +141,7 @@ def test_bootstrap_is_deterministic_and_resamples_cases():
 def test_llm_alone_is_one_call():
     c = _case()
     fake = FakeLLM([_msg(_answer({"Port of Antwerp-Bruges": 20, "Port of Felixstowe": 14}))])
-    text, tool_called, calls, tokens, _, user = m.run_llm_arm(fake, c, _alts(c), "llm_alone")
+    text, tool_called, calls, tokens, _, user, _ = m.run_llm_arm(fake, c, _alts(c), "llm_alone")
     assert calls == 1 and tool_called is False and fake.tools is None
     assert tokens == {"input": 100, "output": 50, "reasoning": 5, "cached_input": 0}
     assert "max ships" in user and m.HOLD in user
@@ -151,7 +151,7 @@ def test_tool_arm_calls_the_solver_and_then_answers():
     c = _case()
     fake = FakeLLM([_msg(tool_calls=[{"name": m.SOLVER_TOOL, "args": {}, "id": "t1"}]),
                     _msg(_answer({"Port of Antwerp-Bruges": 20, "Port of Felixstowe": 14}))])
-    text, tool_called, calls, tokens, sources, _ = m.run_llm_arm(fake, c, _alts(c), "llm_tool")
+    text, tool_called, calls, tokens, sources, _, _ = m.run_llm_arm(fake, c, _alts(c), "llm_tool")
     assert tool_called and calls == 2 and tokens["input"] == 200
     assert fake.tools == [m.TOOL_SCHEMA]
     tool_msg = fake.sent[1][-1]
@@ -163,7 +163,7 @@ def test_tool_arm_stops_after_three_calls():
     c = _case()
     call = _msg(tool_calls=[{"name": m.SOLVER_TOOL, "args": {}, "id": "t"}])
     fake = FakeLLM([call, call, call])
-    _, tool_called, calls, _, _, _ = m.run_llm_arm(fake, c, _alts(c), "llm_tool")
+    _, tool_called, calls, _, _, _, _ = m.run_llm_arm(fake, c, _alts(c), "llm_tool")
     assert calls == m.MAX_CALLS_TOOL_ARM and tool_called
 
 
@@ -292,3 +292,24 @@ def test_empty_answer_is_broken_json(tmp_path):
     m.run(FakeLLM([_msg(""), _msg(plan)]), [c], False, 0, max_runs=1, path=path, git=GIT)
     r = m.load_records(path)[0]
     assert r["status"] == "empty_answer" and r["invalid_reasons"] == ["broken_json"]
+
+
+def test_truncated_call_is_its_own_invalid_category(tmp_path):
+    path = tmp_path / "runs.jsonl"
+    c = _case()
+    plan = json.dumps({"allocation": m.code_plan(c, _alts(c))["allocation"], "reason": "x"})
+    cut = _msg(plan)
+    cut.response_metadata = {"finish_reason": "length"}          # parses, but was cut off at max_tokens
+    m.run(FakeLLM([cut, _msg(plan)]), [c], False, 0, max_runs=1, path=path, git=GIT)
+    recs = m.load_records(path)
+    alone, tool = recs
+    assert alone["truncated"] and alone["invalid_reasons"] == ["truncated"] and not alone["valid"]
+    assert not tool["truncated"] and tool["valid"]
+    res = m.summarise_arm(recs, "llm_alone")
+    assert res["truncation_rate"] == 1.0 and res["invalid_reasons"]["truncated"] == 1 and res["invalid_rate"] == 1.0
+
+
+def test_raising_the_token_cap_changes_the_prompt_hash(monkeypatch):
+    before = m.prompt_template_hash()
+    monkeypatch.setattr(m, "MAX_TOKENS", 800)
+    assert m.prompt_template_hash() != before
