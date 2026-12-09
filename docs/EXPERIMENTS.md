@@ -822,6 +822,67 @@ days, and ships counted on closure days); the main run uses 1.0, as the protocol
 capacity (97); the predicted waiting share is bracketed by these two capacity measures (SupplyPulse: 0.417 at p95,
 1.000 at the stated capacity, observed 0.868; perfect foresight 0.387 and 1.000).
 
+### Case study E2: Yantian COVID shutdown, 21 May - 23 Jun 2021 (9 Dec 2026)
+
+File: `experiments/results/case_study_E2.json` (commit 633c011, git_dirty false, seed 42, no LLM; PortWatch history
+checked against its manifest). Protocol and addendum above; nothing was changed after the run.
+
+**Observed (IMF PortWatch, daily port calls):**
+- Yantian (port1414): window mean 2.15 calls/day. Baselines: 28-day (23 Apr - 20 May 2021, primary) 9.64/day; one
+  year earlier (21 May - 23 Jun 2020, flagged COVID) 11.21/day. Measured closure share **0.777** (28-day; 0.808 one
+  year earlier). Yantian lost 7.50 calls/day.
+- Capacity period 21 May 2020 - 20 May 2021 (flagged): the 10 candidates' C and utilisation are in the file
+  (e.g. Guangzhou C 49.0, utilisation 0.769; Singapore 137.0, 0.863; Laem Chabang 1 zero day).
+
+| Candidate port | Window mean | Extra calls/day vs 28-day (primary) | vs one year earlier (flagged) |
+|---|---|---|---|
+| Ningbo-Zhoushan | 74.65 | +5.11 | +29.32 |
+| Osaka-Kobe | 56.29 | +3.90 | +3.41 |
+| Ho Chi Minh | 42.79 | +1.79 | +4.97 |
+| Tanjung Pelepas | 12.26 | +0.80 | +1.82 |
+| Shanghai | 113.76 | +0.73 | −7.44 |
+| Laem Chabang | 6.68 | −0.36 | +1.32 |
+| Busan | 56.24 | −1.23 | +0.09 |
+| Singapore | 114.71 | −3.76 | −0.94 |
+| Guangzhou | 34.91 | −5.02 | −4.29 |
+| Port Klang | 18.50 | −8.57 | −7.24 |
+| Sum of the 10 | | −6.60 | +21.03 |
+
+For information only (not model candidates, protocol): Shekou −0.87 and Chiwan −0.06 (together −0.93), Hong Kong
+−1.75, Dachan Bay −0.28 calls/day vs the 28-day baseline.
+
+**Model** (diverted ships = 9.64 × 0.777 = 7.50/day; 45 ships for 144 h, 255 for 816 h). The two runs give the same
+flows per day (no candidate is near its cap), so one table covers both. n = 10 candidates: Spearman (average ranks)
+and top-3 overlap.
+
+| Strategy | Predicted extra calls/day | Spearman vs 28-day / one year earlier | Top-3 overlap | Direction agrees (of 10) | Travel (d) |
+|---|---|---|---|---|---|
+| SupplyPulse (capped UE) = uncapped UE = capped SO = uncapped SO = nearest | Guangzhou 7.50, others 0 | −0.406 / −0.290 | 0.00 / 0.00 | 4 / 3 | 1.253 |
+| Free-capacity split | Ningbo 1.41, Shanghai 1.24, Singapore 0.83, Osaka-Kobe 0.78, Klang 0.78, Busan 0.64, Ho Chi Minh 0.57, Guangzhou 0.50, Laem Chabang 0.45, Tanjung Pelepas 0.30 | +0.236 / −0.055 | 0.33 / 0.33 | 5 / 6 | 3.441 |
+
+Observed top 3 (both baselines): Ningbo-Zhoushan, Osaka-Kobe, Ho Chi Minh. Every equilibrium strategy sends all
+7.50 ships/day to Guangzhou, the nearest candidate (1.253 d), because Guangzhou has 11.3 ships/day of room below its
+p95 (C 49.0 × (1 − 0.769)); so UE, SO and nearest coincide. Guangzhou's calls actually fell (−5.02/day).
+
+**In words.** E2 is a poor match, reported as it came out. The model predicts that Yantian's ships go to the nearest
+port with room (Guangzhou); observed calls rose most at Ningbo-Zhoushan, Osaka-Kobe and Ho Chi Minh, and fell at
+Guangzhou. Against the 28-day baseline the 10 candidates together LOST 6.6 calls/day while Yantian lost 7.5, so the
+missing Yantian calls do not show up as extra calls at the candidates: ships waited, skipped the call or went to
+ports outside the list. The spread-out free-capacity split ranks better (Spearman +0.236) but still weakly. Limits
+fixed in the protocol: the model's "Port of Shenzhen" is Shekou + Yantian + Chiwan, so a move from Yantian to
+Shekou or Chiwan is invisible (observed: both fell), and Hong Kong is not a candidate (observed: fell).
+
+**E2, descriptive, added after seeing the results (not pre-registered).**
+- Guangzhou had its own COVID outbreak in the same window: China's first Delta outbreak began on 21 May 2021 in
+  Guangzhou ([PMC9046578](https://pmc.ncbi.nlm.nih.gov/articles/PMC9046578)), with cases in Nansha district, where
+  Guangzhou's main container port is, from 4 June ([CNBC, 7 Jun 2021](https://www.cnbc.com/2021/06/07/china-guangzhou-delta-covid-variant.html)).
+  The model's choice of Guangzhou was made without knowing this.
+- Top-3 overlap when the model uses only one port: the other two "top" places are ports with 0 predicted ships,
+  picked by name (Port Klang, Busan; the code's tie rule, fixed before the run). The overlap 0.00 therefore says
+  only that Guangzhou is not in the observed top 3.
+- A port closure has no "wait" option in the model (only canals do since 9 Dec), so the model cannot predict ships
+  waiting off Yantian or skipping the call; it can only redistribute them.
+
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
 Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.py`) with the **extra-delay baseline of

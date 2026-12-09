@@ -1,0 +1,1852 @@
+{
+  "experiment": "case_study_E2",
+  "config": {
+    "enforce_gate": false,
+    "gate_role": "not used: real events, not GDELT",
+    "dataset_split": "none",
+    "llm_enabled": false,
+    "data": "Source: International Monetary Fund, PortWatch, Daily_Ports_Data (portcalls) and Daily_Chokepoints_Data (n_total), https://portwatch.imf.org",
+    "manifest_sha256": "01f1a36ebdbf6811c62aa6c40cbcd8431937d571a32231d707f3cb086779d484",
+    "manifest_fetched_at_utc": "2026-12-09T10:13:11+00:00",
+    "main_hours": 144.0,
+    "cape_shift_days": 10,
+    "utilisation": "static, from the 12-month capacity period",
+    "seed": 42,
+    "git_commit": "633c0113c5b3852059da7a22a1e21a47fc37db1a",
+    "git_dirty": false,
+    "git_dirty_files": [],
+    "created_utc": "2026-12-09T10:42:06+00:00",
+    "python": "3.14.7",
+    "llm_model": "openai/gpt-oss-20b",
+    "constants": {
+      "bpr_alpha": 0.15,
+      "bpr_beta": 4.0,
+      "gate_weights": {
+        "mention_volume": 0.4,
+        "signal_strength": 0.35,
+        "tone": 0.25
+      },
+      "gate_thresholds": [
+        0.35,
+        0.6
+      ],
+      "eua_price_eur": 69.38,
+      "co2_kg_per_nm": 1027.0,
+      "sailing_speed_nm_per_day": 388.79999999999995
+    }
+  },
+  "results": {
+    "event": "E2",
+    "name": "Yantian COVID shutdown (partial)",
+    "kind": "port",
+    "window": [
+      "2021-05-21",
+      "2021-06-23"
+    ],
+    "window_mean": 2.1470588235294117,
+    "window_missing_days": 0,
+    "baselines": {
+      "28day": {
+        "dates": [
+          "2021-04-23",
+          "2021-05-20"
+        ],
+        "mean": 9.642857142857142,
+        "missing_days": 0,
+        "flagged": false
+      },
+      "year_earlier": {
+        "dates": [
+          "2020-05-21",
+          "2020-06-23"
+        ],
+        "mean": 11.205882352941176,
+        "missing_days": 0,
+        "flagged": true
+      }
+    },
+    "primary_baseline": "28day",
+    "model_baseline": "28day",
+    "measured_closure_share": {
+      "28day": 0.7773420479302833,
+      "year_earlier": 0.8083989501312336
+    },
+    "model_closure_share": 0.7773420479302833,
+    "diverted_ships_per_day": 7.495798319327731,
+    "capacity_period": [
+      "2020-05-21",
+      "2021-05-20"
+    ],
+    "capacity": {
+      "Port of Shenzhen": {
+        "vessel_capacity": 29.0,
+        "current_utilization": 0.747,
+        "mean_daily": 21.68,
+        "days_used": 365,
+        "zero_days": 0
+      },
+      "Port of Ningbo-Zhoushan": {
+        "vessel_capacity": 79.8,
+        "current_utilization": 0.597,
+        "mean_daily": 47.67,
+        "days_used": 365,
+        "zero_days": 0
+      },
+      "Port of Guangzhou": {
+        "vessel_capacity": 49.0,
+        "current_utilization": 0.769,
+        "mean_daily": 37.7,
+        "days_used": 365,
+        "zero_days": 0
+      },
+      "Port of Shanghai": {
+        "vessel_capacity": 145.8,
+        "current_utilization": 0.806,
+        "mean_daily": 117.56,
+        "days_used": 365,
+        "zero_days": 0
+      },
+      "Port of Ho Chi Minh": {
+        "vessel_capacity": 50.8,
+        "current_utilization": 0.743,
+        "mean_daily": 37.72,
+        "days_used": 365,
+        "zero_days": 0
+      },
+      "Port of Laem Chabang": {
+        "vessel_capacity": 18.85,
+        "current_utilization": 0.457,
+        "mean_daily": 8.61,
+        "days_used": 364,
+        "zero_days": 1
+      },
+      "Port of Busan": {
+        "vessel_capacity": 68.0,
+        "current_utilization": 0.786,
+        "mean_daily": 53.47,
+        "days_used": 365,
+        "zero_days": 0
+      },
+      "Port of Osaka-Kobe": {
+        "vessel_capacity": 70.8,
+        "current_utilization": 0.75,
+        "mean_daily": 53.08,
+        "days_used": 365,
+        "zero_days": 0
+      },
+      "Port Klang": {
+        "vessel_capacity": 43.0,
+        "current_utilization": 0.59,
+        "mean_daily": 25.38,
+        "days_used": 365,
+        "zero_days": 0
+      },
+      "Port of Tanjung Pelepas": {
+        "vessel_capacity": 19.0,
+        "current_utilization": 0.644,
+        "mean_daily": 12.23,
+        "days_used": 365,
+        "zero_days": 0
+      },
+      "Port of Singapore": {
+        "vessel_capacity": 137.0,
+        "current_utilization": 0.863,
+        "mean_daily": 118.18,
+        "days_used": 365,
+        "zero_days": 0
+      }
+    },
+    "runs": {
+      "main": {
+        "canal_room": null,
+        "vessels": 45,
+        "duration_hours": 144.0,
+        "ships_per_day": 7.5,
+        "strategies": {
+          "nearest": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 7.5,
+                "ships": 45.0
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 1.253425215750986,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "free_capacity_split": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 0.4979915791511397,
+                "ships": 2.987949474906838
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 1.4148873920446294,
+                "ships": 8.489324352267776
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 1.2444377961485833,
+                "ships": 7.4666267768915
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.5743951639513756,
+                "ships": 3.4463709837082535
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.4503240310964262,
+                "ships": 2.701944186578557
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.6402308914044866,
+                "ships": 3.84138534842692
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.7787305372360785,
+                "ships": 4.672383223416471
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.7756508119475743,
+                "ships": 4.653904871685446
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.2975894550206121,
+                "ships": 1.7855367301236726
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.8257623419990937,
+                "ships": 4.9545740519945625
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 3.4414965218942073,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "user_equilibrium": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 7.5,
+                "ships": 45.0
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 1.253425215750986,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_user_equilibrium": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 7.5,
+                "ships": 45.0
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 1.253425215750986,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "system_optimal": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 7.5,
+                "ships": 45.0
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 1.253425215750986,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_system_optimal": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 7.5,
+                "ships": 45.0
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 1.253425215750986,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          }
+        }
+      },
+      "perfect_foresight": {
+        "canal_room": null,
+        "vessels": 255,
+        "duration_hours": 816.0,
+        "ships_per_day": 7.5,
+        "strategies": {
+          "nearest": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 7.5,
+                "ships": 255.0
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 1.253425215750986,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "free_capacity_split": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 0.4979915791511397,
+                "ships": 16.93171369113875
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 1.4148873920446294,
+                "ships": 48.1061713295174
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 1.2444377961485833,
+                "ships": 42.310885069051835
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.5743951639513756,
+                "ships": 19.52943557434677
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.4503240310964262,
+                "ships": 15.311017057278491
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.6402308914044866,
+                "ships": 21.767850307752546
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.7787305372360785,
+                "ships": 26.47683826602667
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.7756508119475743,
+                "ships": 26.37212760621753
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.2975894550206121,
+                "ships": 10.118041470700812
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.8257623419990937,
+                "ships": 28.075919627969185
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 3.4414965218942073,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "user_equilibrium": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 7.5,
+                "ships": 255.0
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 1.253425215750986,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_user_equilibrium": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 7.5,
+                "ships": 255.0
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 1.253425215750986,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "system_optimal": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 7.5,
+                "ships": 255.0
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 1.253425215750986,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_system_optimal": {
+            "options": {
+              "Port of Guangzhou": {
+                "link_type": "port",
+                "ships_per_day": 7.5,
+                "ships": 255.0
+              },
+              "Port of Ningbo-Zhoushan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Shanghai": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Ho Chi Minh": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Laem Chabang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Busan": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Osaka-Kobe": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port Klang": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Tanjung Pelepas": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Singapore": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0,
+            "predicted_bypass_ships_per_day": 0,
+            "travel_time_days": 1.253425215750986,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          }
+        }
+      }
+    },
+    "observed": {
+      "candidates": {
+        "Port of Ningbo-Zhoushan": {
+          "window_mean": 74.6470588235294,
+          "extra_vs_28day": 5.111344537815114,
+          "extra_vs_year_earlier": 29.323529411764703
+        },
+        "Port of Guangzhou": {
+          "window_mean": 34.911764705882355,
+          "extra_vs_28day": -5.016806722689076,
+          "extra_vs_year_earlier": -4.294117647058819
+        },
+        "Port of Shanghai": {
+          "window_mean": 113.76470588235294,
+          "extra_vs_28day": 0.7289915966386502,
+          "extra_vs_year_earlier": -7.441176470588232
+        },
+        "Port of Ho Chi Minh": {
+          "window_mean": 42.794117647058826,
+          "extra_vs_28day": 1.794117647058826,
+          "extra_vs_year_earlier": 4.970588235294123
+        },
+        "Port of Laem Chabang": {
+          "window_mean": 6.676470588235294,
+          "extra_vs_28day": -0.3592436974789912,
+          "extra_vs_year_earlier": 1.3235294117647065
+        },
+        "Port of Busan": {
+          "window_mean": 56.23529411764706,
+          "extra_vs_28day": -1.2289915966386573,
+          "extra_vs_year_earlier": 0.08823529411764497
+        },
+        "Port of Osaka-Kobe": {
+          "window_mean": 56.294117647058826,
+          "extra_vs_28day": 3.90126050420168,
+          "extra_vs_year_earlier": 3.411764705882355
+        },
+        "Port Klang": {
+          "window_mean": 18.5,
+          "extra_vs_28day": -8.571428571428573,
+          "extra_vs_year_earlier": -7.235294117647058
+        },
+        "Port of Tanjung Pelepas": {
+          "window_mean": 12.264705882352942,
+          "extra_vs_28day": 0.8004201680672285,
+          "extra_vs_year_earlier": 1.8235294117647065
+        },
+        "Port of Singapore": {
+          "window_mean": 114.70588235294117,
+          "extra_vs_28day": -3.7584033613445342,
+          "extra_vs_year_earlier": -0.941176470588232
+        }
+      },
+      "info_nodes": {
+        "port1189": {
+          "window_mean": 9.205882352941176,
+          "extra_vs_28day": -0.8655462184873954
+        },
+        "port242": {
+          "window_mean": 0.7941176470588235,
+          "extra_vs_28day": -0.06302521008403361
+        },
+        "port474": {
+          "window_mean": 45.35294117647059,
+          "extra_vs_28day": -1.7542016806722671
+        },
+        "port2029": {
+          "window_mean": 1.3235294117647058,
+          "extra_vs_28day": -0.28361344537815136
+        }
+      }
+    },
+    "comparison": {
+      "main": {
+        "nearest": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 0.0,
+            "Port of Guangzhou": 7.5,
+            "Port of Shanghai": 0.0,
+            "Port of Ho Chi Minh": 0.0,
+            "Port of Laem Chabang": 0.0,
+            "Port of Busan": 0.0,
+            "Port of Osaka-Kobe": 0.0,
+            "Port Klang": 0.0,
+            "Port of Tanjung Pelepas": 0.0,
+            "Port of Singapore": 0.0
+          },
+          "extra_vs_28day": {
+            "spearman": -0.4061811972299616,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": false,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.29012942659282975,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": true,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          }
+        },
+        "free_capacity_split": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 1.4148873920446294,
+            "Port of Guangzhou": 0.4979915791511397,
+            "Port of Shanghai": 1.2444377961485833,
+            "Port of Ho Chi Minh": 0.5743951639513756,
+            "Port of Laem Chabang": 0.4503240310964262,
+            "Port of Busan": 0.6402308914044866,
+            "Port of Osaka-Kobe": 0.7787305372360785,
+            "Port Klang": 0.7756508119475743,
+            "Port of Tanjung Pelepas": 0.2975894550206121,
+            "Port of Singapore": 0.8257623419990937
+          },
+          "extra_vs_28day": {
+            "spearman": 0.23636363636363636,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.3333333333333333,
+              "predicted_top": [
+                "Port of Ningbo-Zhoushan",
+                "Port of Shanghai",
+                "Port of Singapore"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": false,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": true,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": true,
+              "Port of Osaka-Kobe": true,
+              "Port of Shanghai": true,
+              "Port of Singapore": false,
+              "Port of Tanjung Pelepas": true
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.05454545454545454,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.3333333333333333,
+              "predicted_top": [
+                "Port of Ningbo-Zhoushan",
+                "Port of Shanghai",
+                "Port of Singapore"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": false,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": true,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": true,
+              "Port of Osaka-Kobe": true,
+              "Port of Shanghai": false,
+              "Port of Singapore": false,
+              "Port of Tanjung Pelepas": true
+            }
+          }
+        },
+        "user_equilibrium": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 0.0,
+            "Port of Guangzhou": 7.5,
+            "Port of Shanghai": 0.0,
+            "Port of Ho Chi Minh": 0.0,
+            "Port of Laem Chabang": 0.0,
+            "Port of Busan": 0.0,
+            "Port of Osaka-Kobe": 0.0,
+            "Port Klang": 0.0,
+            "Port of Tanjung Pelepas": 0.0,
+            "Port of Singapore": 0.0
+          },
+          "extra_vs_28day": {
+            "spearman": -0.4061811972299616,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": false,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.29012942659282975,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": true,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          }
+        },
+        "capped_user_equilibrium": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 0.0,
+            "Port of Guangzhou": 7.5,
+            "Port of Shanghai": 0.0,
+            "Port of Ho Chi Minh": 0.0,
+            "Port of Laem Chabang": 0.0,
+            "Port of Busan": 0.0,
+            "Port of Osaka-Kobe": 0.0,
+            "Port Klang": 0.0,
+            "Port of Tanjung Pelepas": 0.0,
+            "Port of Singapore": 0.0
+          },
+          "extra_vs_28day": {
+            "spearman": -0.4061811972299616,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": false,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.29012942659282975,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": true,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          }
+        },
+        "system_optimal": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 0.0,
+            "Port of Guangzhou": 7.5,
+            "Port of Shanghai": 0.0,
+            "Port of Ho Chi Minh": 0.0,
+            "Port of Laem Chabang": 0.0,
+            "Port of Busan": 0.0,
+            "Port of Osaka-Kobe": 0.0,
+            "Port Klang": 0.0,
+            "Port of Tanjung Pelepas": 0.0,
+            "Port of Singapore": 0.0
+          },
+          "extra_vs_28day": {
+            "spearman": -0.4061811972299616,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": false,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.29012942659282975,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": true,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          }
+        },
+        "capped_system_optimal": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 0.0,
+            "Port of Guangzhou": 7.5,
+            "Port of Shanghai": 0.0,
+            "Port of Ho Chi Minh": 0.0,
+            "Port of Laem Chabang": 0.0,
+            "Port of Busan": 0.0,
+            "Port of Osaka-Kobe": 0.0,
+            "Port Klang": 0.0,
+            "Port of Tanjung Pelepas": 0.0,
+            "Port of Singapore": 0.0
+          },
+          "extra_vs_28day": {
+            "spearman": -0.4061811972299616,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": false,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.29012942659282975,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": true,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          }
+        }
+      },
+      "perfect_foresight": {
+        "nearest": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 0.0,
+            "Port of Guangzhou": 7.5,
+            "Port of Shanghai": 0.0,
+            "Port of Ho Chi Minh": 0.0,
+            "Port of Laem Chabang": 0.0,
+            "Port of Busan": 0.0,
+            "Port of Osaka-Kobe": 0.0,
+            "Port Klang": 0.0,
+            "Port of Tanjung Pelepas": 0.0,
+            "Port of Singapore": 0.0
+          },
+          "extra_vs_28day": {
+            "spearman": -0.4061811972299616,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": false,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.29012942659282975,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": true,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          }
+        },
+        "free_capacity_split": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 1.4148873920446294,
+            "Port of Guangzhou": 0.4979915791511397,
+            "Port of Shanghai": 1.2444377961485833,
+            "Port of Ho Chi Minh": 0.5743951639513756,
+            "Port of Laem Chabang": 0.4503240310964262,
+            "Port of Busan": 0.6402308914044866,
+            "Port of Osaka-Kobe": 0.7787305372360785,
+            "Port Klang": 0.7756508119475743,
+            "Port of Tanjung Pelepas": 0.2975894550206121,
+            "Port of Singapore": 0.8257623419990937
+          },
+          "extra_vs_28day": {
+            "spearman": 0.23636363636363636,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.3333333333333333,
+              "predicted_top": [
+                "Port of Ningbo-Zhoushan",
+                "Port of Shanghai",
+                "Port of Singapore"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": false,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": true,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": true,
+              "Port of Osaka-Kobe": true,
+              "Port of Shanghai": true,
+              "Port of Singapore": false,
+              "Port of Tanjung Pelepas": true
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.05454545454545454,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.3333333333333333,
+              "predicted_top": [
+                "Port of Ningbo-Zhoushan",
+                "Port of Shanghai",
+                "Port of Singapore"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": false,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": true,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": true,
+              "Port of Osaka-Kobe": true,
+              "Port of Shanghai": false,
+              "Port of Singapore": false,
+              "Port of Tanjung Pelepas": true
+            }
+          }
+        },
+        "user_equilibrium": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 0.0,
+            "Port of Guangzhou": 7.5,
+            "Port of Shanghai": 0.0,
+            "Port of Ho Chi Minh": 0.0,
+            "Port of Laem Chabang": 0.0,
+            "Port of Busan": 0.0,
+            "Port of Osaka-Kobe": 0.0,
+            "Port Klang": 0.0,
+            "Port of Tanjung Pelepas": 0.0,
+            "Port of Singapore": 0.0
+          },
+          "extra_vs_28day": {
+            "spearman": -0.4061811972299616,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": false,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.29012942659282975,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": true,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          }
+        },
+        "capped_user_equilibrium": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 0.0,
+            "Port of Guangzhou": 7.5,
+            "Port of Shanghai": 0.0,
+            "Port of Ho Chi Minh": 0.0,
+            "Port of Laem Chabang": 0.0,
+            "Port of Busan": 0.0,
+            "Port of Osaka-Kobe": 0.0,
+            "Port Klang": 0.0,
+            "Port of Tanjung Pelepas": 0.0,
+            "Port of Singapore": 0.0
+          },
+          "extra_vs_28day": {
+            "spearman": -0.4061811972299616,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": false,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.29012942659282975,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": true,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          }
+        },
+        "system_optimal": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 0.0,
+            "Port of Guangzhou": 7.5,
+            "Port of Shanghai": 0.0,
+            "Port of Ho Chi Minh": 0.0,
+            "Port of Laem Chabang": 0.0,
+            "Port of Busan": 0.0,
+            "Port of Osaka-Kobe": 0.0,
+            "Port Klang": 0.0,
+            "Port of Tanjung Pelepas": 0.0,
+            "Port of Singapore": 0.0
+          },
+          "extra_vs_28day": {
+            "spearman": -0.4061811972299616,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": false,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.29012942659282975,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": true,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          }
+        },
+        "capped_system_optimal": {
+          "predicted_extra_per_day": {
+            "Port of Ningbo-Zhoushan": 0.0,
+            "Port of Guangzhou": 7.5,
+            "Port of Shanghai": 0.0,
+            "Port of Ho Chi Minh": 0.0,
+            "Port of Laem Chabang": 0.0,
+            "Port of Busan": 0.0,
+            "Port of Osaka-Kobe": 0.0,
+            "Port Klang": 0.0,
+            "Port of Tanjung Pelepas": 0.0,
+            "Port of Singapore": 0.0
+          },
+          "extra_vs_28day": {
+            "spearman": -0.4061811972299616,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": true,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": true,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": false,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          },
+          "extra_vs_year_earlier": {
+            "spearman": -0.29012942659282975,
+            "top_k": {
+              "k": 3,
+              "overlap": 0.0,
+              "predicted_top": [
+                "Port Klang",
+                "Port of Busan",
+                "Port of Guangzhou"
+              ],
+              "observed_top": [
+                "Port of Ho Chi Minh",
+                "Port of Ningbo-Zhoushan",
+                "Port of Osaka-Kobe"
+              ]
+            },
+            "direction_agrees": {
+              "Port Klang": true,
+              "Port of Busan": false,
+              "Port of Guangzhou": false,
+              "Port of Ho Chi Minh": false,
+              "Port of Laem Chabang": false,
+              "Port of Ningbo-Zhoushan": false,
+              "Port of Osaka-Kobe": false,
+              "Port of Shanghai": true,
+              "Port of Singapore": true,
+              "Port of Tanjung Pelepas": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
