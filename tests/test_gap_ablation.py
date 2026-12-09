@@ -83,12 +83,19 @@ def test_waiting_ships_of_a_capped_plan_are_judged_at_the_ports_that_serve_them(
 
 
 def test_overloading_one_port_shows_up_as_queue_wait():
-    out = ga.evaluate_case("P045", "critical", 500, 144, 2026)
-    near = out["nearest"]                                                # all 500 ships to Durban
+    # Since 9 Dec 2026 "nearest" waits at the canal (OPEN_ITEMS B24), so all 500 ships are sent to Durban directly.
+    alts = route.get_alternate_ports("P045", "critical", 500, 144)
+    per_day = 500 / 6
+    flows = [per_day if a["name"] == "Port of Durban" else 0.0 for a in alts]
+    near = ga.evaluate_allocation(alts, flows, 500, "EG", 2026, per_day, 144)
     assert near["waiting_ships"] > 0 and near["planned_overload_share"] == 1.0
     assert near["queued_share"] == pytest.approx(near["waiting_ships"] / 500, rel=1e-6)
     assert near["port_time_days"] <= 1.15 + 1e-9                         # BPR v capped at 1: p_i * 1.15
-    assert out["capped_user_equilibrium"]["waiting_ships"] == 0          # the Cape bypass has no queue
+    out = ga.evaluate_case("P045", "critical", 500, 144, 2026)
+    # SupplyPulse's waiting ships are only those that choose to wait at the canal (the Cape bypass has no queue).
+    cue = out["capped_user_equilibrium"]
+    assert cue["waiting_ships"] > 0      # exact count vs whole ships below
+    assert cue["waiting_ships"] == pytest.approx(cue["ports_all_ships"]["Wait at Suez Canal (Northern Entry)"], abs=1)
 
 
 def test_service_time_spread_changes_only_queue_waits():

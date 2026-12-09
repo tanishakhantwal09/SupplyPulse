@@ -93,7 +93,9 @@ def test_fallback_gives_at_least_three_candidates():
 
 def test_canal_keeps_its_listed_alternatives():
     alts = ra.plan_routes("P045", "critical", 500, 144)["alternates"]
-    assert {a["name"] for a in alts} == {"Cape of Good Hope Route", "Port of Durban", "Port of Cape Town"}
+    # + "wait for the canal to reopen" (OPEN_ITEMS B24, 9 Dec 2026)
+    assert {a["name"] for a in alts} == {"Cape of Good Hope Route", "Port of Durban", "Port of Cape Town",
+                                         "Wait at Suez Canal (Northern Entry)"}
 
 
 def test_waiting_ships_get_a_newell_waiting_time():

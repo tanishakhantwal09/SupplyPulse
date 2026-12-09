@@ -69,6 +69,25 @@ MIN_CANDIDATES = 3          # ASSUMPTION: if fewer cargo ports are inside the ra
 # port, so its hand-made 'alternate_ports' list (bypass routes + ports) is kept. ASSUMPTION: that
 # list has no source (build_reference_databases.py).
 
+# Wait or bypass at a closed canal/strait (OPEN_ITEMS B24, 9 Dec 2026; agents/wardrop.py, "Wait at the canal").
+# For a disrupted chokepoint the choice set is: the listed alternatives (bypass route and ports) + "wait for the canal
+# to reopen". Both are measured to the same endpoint, the normal canal voyage:
+#   - waiting ship: no extra sailing; cost = D/2 + x*D/(2 mu) (expected closure D, mu = C - L);
+#   - bypass route: EXTRA time = extra sailing distance / speed - the canal transit time it skips
+#     (CANAL_FREE_FLOW_DAYS, existing ASSUMPTION).
+# Extra sailing distance via the bypass instead of the canal (nm):
+BYPASS_EXTRA_NM = {
+    # Singapore-Algeciras: 10,694.69 nm via the Cape - 6,889.98 nm via Suez (Vaca-Cabrero et al. 2024, Table 4, p. 10).
+    ("P045", "P046"): round(10694.69 - 6889.98, 2),       # 3,804.71
+    # New York-San Francisco: 13,135 nm via Magellan - 5,262 nm via Panama (historical distance table, USF Educational
+    # Technology Clearinghouse, etc.usf.edu/maps/pages/10400/10479/10479z.htm; secondary source).
+    ("P049", "P050"): 13135.0 - 5262.0,                    # 7,873
+}
+# Malacca -> Lombok: no sourced figure; the great-circle distance from the strait to the Lombok marker is used as the
+# extra distance (ASSUMPTION). Port alternatives of a canal (e.g. Durban for Suez) keep their great-circle distance
+# from the canal (a different endpoint; limitation, OPEN_ITEMS B24).
+WAIT_LINK_TYPE = "wait_at_canal"
+
 # A2 (28 Nov 2026): utilisation ceiling for the capacity-constrained equilibrium.
 RHO_MAX = 0.95  # ASSUMPTION: keeps the M/G/1 queue stable (rho < 1); no source yet (BUILD_PLAN 5).
 
@@ -125,8 +144,12 @@ def to_link(alt, capped=False, rho_max=None):
     """agents.wardrop.Link for one alternate (all in days and ships per day).
 
     capped=True applies the utilisation ceiling (RHO_MAX unless rho_max is given).
-    Open-ocean bypass routes are never capped.
+    Open-ocean bypass routes and the wait link are never capped.
     """
+    if alt.get("wait"):
+        return wardrop.Link(alt["name"], alt["sailing_time_days"], capacity=alt["port_capacity"],
+                            current_load=alt["port_capacity"] * alt["port_utilization"], congested=False,
+                            wait_closure_days=alt["closure_days"])
     if not alt["congested"]:
         return wardrop.Link(alt["name"], alt["sailing_time_days"], congested=False)
     return wardrop.Link(alt["name"], alt["sailing_time_days"], alt["free_flow_days"],
@@ -271,6 +294,25 @@ def candidate_ports(disrupted, radius_nm=None):
     return chosen
 
 
+def wait_alternative(canal, duration_hours):
+    """The "wait for the canal to reopen" option (OPEN_ITEMS B24). D = the event's EXPECTED duration (the same
+    max(hours / 24, 1) rule as everywhere else); C and L are the canal's own capacity and usual traffic."""
+    utilization, util_source = get_port_utilization(canal["name"], canal.get("current_utilization", 0.70))
+    risk_score = RISK_BY_IMPORTANCE.get(canal["strategic_importance"], RISK_DEFAULT)
+    return {
+        "port_id": canal["port_id"], "name": f"Wait at {canal['name']}", "country": canal["country"],
+        "country_code": canal.get("country_code"), "link_type": WAIT_LINK_TYPE,
+        "candidate_basis": "wait for the canal to reopen, then the normal canal voyage (OPEN_ITEMS B24)",
+        "congested": False, "wait": True, "closure_days": evaluation.event_days(duration_hours),
+        "distance_nm": 0.0, "sailing_time_days": 0.0, "free_flow_days": 0.0,
+        "estimated_cost_usd": 0,                    # no extra fuel; vessel time is costed by the Financial Auditor
+        "risk_score": risk_score, "risk_level": RISK_LABEL[risk_score],
+        "strategic_importance": canal["strategic_importance"], "commodities": [],
+        "port_capacity": canal.get("vessel_capacity", 0) or 0, "port_utilization": utilization,
+        "utilization_source": util_source,
+    }
+
+
 def plan_routes(disrupted_port_id, severity, vessels_affected=0, duration_hours=24, method=MAIN_ALLOCATION,
                 rho_max=None, radius_nm=None):
     """Allocate the diverted ships over the usable alternates.
@@ -290,6 +332,12 @@ def plan_routes(disrupted_port_id, severity, vessels_affected=0, duration_hours=
         if congested and capacity <= 0:
             continue  # cannot receive ships
         distance = haversine_nm(disrupted["lat"], disrupted["lon"], alt["lat"], alt["lon"])
+        sailing = distance / SAILING_SPEED_NM_PER_DAY
+        canal_bypass = disrupted.get("port_type") in CANAL_PORT_TYPES and kind == "open_ocean_bypass"
+        if canal_bypass:
+            # EXTRA time relative to transiting the canal (see BYPASS_EXTRA_NM).
+            distance = BYPASS_EXTRA_NM.get((disrupted["port_id"], alt["port_id"]), distance)
+            sailing = distance / SAILING_SPEED_NM_PER_DAY - CANAL_FREE_FLOW_DAYS
         utilization, util_source = get_port_utilization(alt["name"], alt.get("current_utilization", 0.70))
         risk_score = RISK_BY_IMPORTANCE.get(alt["strategic_importance"], RISK_DEFAULT)
         alternates.append({
@@ -301,8 +349,9 @@ def plan_routes(disrupted_port_id, severity, vessels_affected=0, duration_hours=
             "candidate_basis": basis,
             "congested": congested,
             "distance_nm": distance,
-            # s_i: Haversine great-circle distance (ASSUMPTION: real sea routes are longer) / speed.
-            "sailing_time_days": distance / SAILING_SPEED_NM_PER_DAY,
+            # s_i: Haversine great-circle distance (ASSUMPTION: real sea routes are longer) / speed; for the bypass of a
+            # closed canal, the extra time relative to the canal voyage (BYPASS_EXTRA_NM).
+            "sailing_time_days": sailing,
             "free_flow_days": (CANAL_FREE_FLOW_DAYS if kind == "canal_or_strait" else PORT_FREE_FLOW_DAYS)
             if congested else 0.0,
             "estimated_cost_usd": round(distance * costs.fuel_cost_usd_per_nm()),   # fuel cost per ship
@@ -314,6 +363,8 @@ def plan_routes(disrupted_port_id, severity, vessels_affected=0, duration_hours=
             "port_utilization": utilization,
             "utilization_source": util_source,
         })
+    if disrupted.get("port_type") in CANAL_PORT_TYPES:
+        alternates.append(wait_alternative(disrupted, duration_hours))
     if not alternates:
         raise NoAlternatesError(f"No usable alternate port for {disrupted['name']}")
 

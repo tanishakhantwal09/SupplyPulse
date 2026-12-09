@@ -10,6 +10,9 @@ For a link serving x ships per day over an event of D days (placed ships + those
   BPR port time   p_i (1 + 0.15 v^4) with v = (L_i + min(x, mu_i)) / C_i <= 1: once a port is full the extra
                   delay is the queue, so BPR above v = 1 would count the same overload twice
   open-ocean bypass: no queue and no port time
+  wait at the canal (OPEN_ITEMS B24): the x D waiting ships each wait D/2 + x D / (2 mu) on average (expected
+                  closure D, mu = C - L after reopening, Newell fluid queue); counted as waiting ships, no sailing,
+                  never a planned overload; mu <= 0 -> the ships cannot be placed (flagged)
 Ships a capped plan could not place (its own excess demand) are served later by the same links in proportion
 to the placed flow, so they count at those links like every other ship.
 """
@@ -26,6 +29,15 @@ def event_days(duration_hours):
 def fair_port(a, x, days):
     """Evaluator figures for one link (see module docstring)."""
     n = x * days
+    if a.get("wait"):
+        mu = a["port_capacity"] - a["port_capacity"] * a["port_utilization"]   # same as wardrop.Link.wait_room
+        if mu <= 0:
+            return {"ships": n, "sail_port_days": 0.0, "port_days": 0.0, "E": n, "EW": 0.0, "placeable": False,
+                    "offered_vc": None}
+        D = a["closure_days"]
+        wait = D / 2 + x * D / (2 * mu)
+        return {"ships": n, "sail_port_days": n * a["sailing_time_days"], "port_days": 0.0, "E": n, "EW": n * wait,
+                "placeable": True, "offered_vc": None}
     if not a["congested"]:
         return {"ships": n, "sail_port_days": n * a["sailing_time_days"], "port_days": 0.0, "E": 0.0, "EW": 0.0,
                 "placeable": True, "offered_vc": None}

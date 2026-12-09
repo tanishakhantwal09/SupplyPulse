@@ -26,6 +26,15 @@ larger than the total capped capacity and there is no bypass route, the ships th
 are assigned and the rest is returned as excess demand (ships per day waiting); they are
 never forced over the cap.
 
+Wait at the canal (OPEN_ITEMS B24, 9 Dec 2026): for a closed canal/strait one extra link, "wait for it to reopen".
+With an expected closure of D days, x ships per day choosing to wait and the canal's room after reopening
+mu = C - L (Newell 1982 fluid queue, first in first out), the average wait of a waiting ship is
+    t_w(x) = s + D/2 + x * D / (2 * mu)        (s = 0: no extra sailing)
+D/2 is the average remaining closure for ships arriving evenly over it (ASSUMPTION a: early arrivals wait longer than
+late ones); x*D/(2 mu) is the average time to clear the queue of x*D ships at mu per day (ASSUMPTION b: waiting ships
+are served only after reopening). Marginal (SO): s + D/2 + x * D / mu. The link has no cap (waiting ships are served
+only from the spare room, so they never push the canal above C) and is unusable if mu <= 0.
+
 System objective (all ships at each port, diverted + existing):
     Z = sum_i [ x_i * s_i + (L_i + x_i) * p_i * (1 + alpha * v_i ** beta) ],  v_i = (L_i + x_i) / C_i
     dZ/dx_i = s_i + p_i * (1 + alpha * (beta + 1) * v_i ** beta)     (alpha*(beta+1) = 0.75)
@@ -55,14 +64,26 @@ class Link:
     current_load: float = 0.0    # L_i, ships per day
     congested: bool = True
     rho_max: float = None        # utilisation ceiling; None = uncapped (classic Wardrop)
+    wait_closure_days: float = None  # D: set only for the "wait at the canal" link (congested=False)
+
+    @property
+    def is_wait(self):
+        return self.wait_closure_days is not None
+
+    @property
+    def wait_room(self):
+        """mu = C - L: ships per day the canal can serve on top of its usual traffic after reopening."""
+        return self.capacity - self.current_load
 
     @property
     def usable(self):
+        if self.is_wait:
+            return self.wait_room > 0 and self.wait_closure_days > 0
         return (not self.congested) or self.capacity > 0
 
     @property
     def cap_flow(self):
-        """Most diverted ships per day this link can take (inf if uncapped or a bypass)."""
+        """Most diverted ships per day this link can take (inf if uncapped, a bypass or the wait link)."""
         if not self.congested or self.rho_max is None:
             return float("inf")
         return max(self.rho_max * self.capacity - self.current_load, 0.0)
@@ -79,12 +100,22 @@ def port_time(link, x):
     return link.free_flow_days * (1 + BPR_ALPHA * volume_ratio(link, x) ** BPR_BETA)
 
 
+def wait_time(link, x, factor=1.0):
+    """D/2 + factor * x * D / (2 mu) for the wait link (factor 1: average, 2: marginal)."""
+    D = link.wait_closure_days
+    return D / 2 + factor * x * D / (2 * link.wait_room)
+
+
 def travel_time(link, x):
+    if link.is_wait:
+        return link.sailing_days + wait_time(link, x)
     return link.sailing_days + port_time(link, x)
 
 
 def marginal_time(link, x):
     """dZ/dx_i (see module docstring)."""
+    if link.is_wait:
+        return link.sailing_days + wait_time(link, x, 2.0)
     if not link.congested:
         return link.sailing_days
     return link.sailing_days + link.free_flow_days * (1 + SO_FACTOR * volume_ratio(link, x) ** BPR_BETA)
@@ -94,6 +125,9 @@ def system_total_time(links, flows):
     """Z: ship-days per day of all ships at the links (diverted + existing load)."""
     total = 0.0
     for link, x in zip(links, flows):
+        if link.is_wait:
+            total += x * travel_time(link, x)
+            continue
         total += x * link.sailing_days
         if link.congested:
             total += (link.current_load + x) * port_time(link, x)
@@ -101,6 +135,8 @@ def system_total_time(links, flows):
 
 
 def _cost_at_zero(link, k):
+    if link.is_wait:
+        return link.sailing_days + link.wait_closure_days / 2
     if not link.congested:
         return link.sailing_days
     v0 = link.current_load / link.capacity
@@ -108,7 +144,11 @@ def _cost_at_zero(link, k):
 
 
 def _flow_at(link, T, k):
-    """Diverted ships per day at which link i's (marginal) time equals T. Congested links only."""
+    """Diverted ships per day at which link i's (marginal) time equals T. Congested and wait links only."""
+    if link.is_wait:
+        factor = 1.0 if k == BPR_ALPHA else 2.0          # UE: average wait; SO: marginal wait
+        r = T - link.sailing_days - link.wait_closure_days / 2
+        return max(r * 2 * link.wait_room / (factor * link.wait_closure_days), 0.0) if r > 0 else 0.0
     if link.free_flow_days <= 0:
         raise ValueError(f"{link.name}: a congested link needs free_flow_days > 0")
     r = (T - link.sailing_days) / link.free_flow_days - 1
@@ -137,8 +177,10 @@ def solve(links, demand, method=UE):
         return {"flows": flows, "level": None, "iterations": 0, "converged": True, "method": method,
                 "excess_demand": 0.0, "saturated": False}
 
-    congested = [i for i in usable if links[i].congested]
-    free = [i for i in usable if not links[i].congested]
+    # "congested" = every link whose time rises with its flow (ports, canals and the wait link);
+    # "free" = open-ocean bypass routes only.
+    congested = [i for i in usable if links[i].congested or links[i].is_wait]
+    free = [i for i in usable if not links[i].congested and not links[i].is_wait]
 
     def assigned(T):
         return sum(_flow_at(links[i], T, k) for i in congested)
