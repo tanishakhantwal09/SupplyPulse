@@ -164,6 +164,10 @@ Each gap is tied to a cited paper and a measurable before/after.
 - Give complete files, not diffs.
 - Her setup: macOS, zsh, venv, python3/pip3. Never pass low_memory to read_parquet.
 - Fix push rejections with `git pull origin <branch> --rebase` (never force-push).
+- **SupplyPulse stays the capacity-constrained user equilibrium (Tanisha, 9 Dec 2026).** 9 Dec: on canal events SO
+  beats UE (price of anarchy). SupplyPulse stays UE: a stable plan no carrier wants to deviate from, and the
+  behavioural prediction tested in the case studies. Switching after seeing the ranking would be choosing the method
+  on the results.
 
 ## 3. Tech stack
 
