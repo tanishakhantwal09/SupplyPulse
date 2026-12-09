@@ -17,6 +17,7 @@ python-dotenv==1.2.3
 # Console output, metrics, figures
 rich==15.0.0
 scikit-learn==1.9.1
+scipy==1.18.1             # tests: Spearman check in tests/test_case_studies.py
 matplotlib==3.11.2
 
 # API (FastAPI backend is built in Stage 4)
