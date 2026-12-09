@@ -1028,7 +1028,8 @@ the same in both runs). n = 7: Spearman and top-3.
 | Free-capacity split | Ningbo 2.88, Tokyo-Yokohama 1.89, Osaka-Kobe 1.72, Busan 1.29, Guangzhou 1.29, Ho Chi Minh 1.29, Shenzhen 0.80 | −0.143 / +0.179 | 0.33 / 0.33 | 4 / 3 | 2.702 |
 
 **In words.** Every equilibrium strategy sends all of Shanghai's diverted ships to Ningbo-Zhoushan, the nearest
-candidate with room, and Ningbo-Zhoushan did have the largest observed gain against both baselines. As in E2, all
+candidate with room: consistent with the largest observed gain (Ningbo-Zhoushan); indicative only, one port takes
+all flow. As in E2, all
 flow is on one port, so Spearman is dominated by ties (six ports at 0) and the result says mainly that the model's
 one port was the observed leader. Indicative only: demand fell during the lockdown, so the measured share mixes lost
 cargo and diverted ships, and both baselines are flagged.
@@ -1072,7 +1073,7 @@ result.
 | E1 Ever Given | canal, full closure | 28-day | 0.713; 1.0 | waiting share 0.417 (observed 0.868) | 0.387 | 1.000 (with perfect foresight 1.000) | **bracketed** (0.868 lies between the main run, 0.417, and the stated-capacity run, 1.000) |
 | E2 Yantian | port, partial | 28-day | 0.777 | all to Guangzhou; Spearman −0.406, direction 4 of 10 | same as main | – | **not supported** |
 | E5 Red Sea | canal, partial | one year earlier | 0.312 | all wait (observed: divert, waiting share 0) | all to the Cape (waiting share 0) | all wait (with perfect foresight all to the Cape) | **direction only with true duration** |
-| E3 Shanghai (indicative) | port, partial | none (both flagged) | 0.119 (28-day); 0.287 (one year earlier) | all to Ningbo-Zhoushan; Spearman +0.612 / +0.612, direction 4 / 5 of 7 | same as main | – | **supports** against both baselines (indicative only; one port carries all the flow, so ties dominate) |
+| E3 Shanghai (indicative) | port, partial | none (both flagged) | 0.119 (28-day); 0.287 (one year earlier) | all to Ningbo-Zhoushan; Spearman +0.612 / +0.612, direction 4 / 5 of 7 | same as main | – | **supports**, against both baselines: consistent with the largest observed gain (Ningbo-Zhoushan); indicative only, one port takes all flow |
 | E4 Panama (descriptive) | canal, partial | one year earlier | 0.317 | all wait | all via Cape Horn | = main (stated 36 = p95 36) | **not assessable** (no observed bypass node or backlog) |
 
 With the actual duration AND the stated canal capacity, the model reproduces both observed behaviours (E1 mostly
