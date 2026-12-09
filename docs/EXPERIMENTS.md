@@ -967,6 +967,34 @@ unshifted); the capacity measure does not change this.
   against the flagged 28-day baseline, loss 36.92/day). Even the larger Bab el-Mandeb loss does not account for all
   of the Cape excess.
 
+### Case studies: verdict definitions (fixed 9 Dec 2026, AFTER E1, E2 and E5 were reported, BEFORE E3 and E4 run)
+
+Written by Tanisha on 9 Dec 2026. E1, E2 and E5 were already known when these were written; E3 and E4 had not been
+run. The verdict is for SupplyPulse (capped UE), the system's own plan.
+
+- **"supports"**: the main run matches the observed direction.
+  - Port events: Spearman > 0 AND the direction agrees at a majority (more than half) of candidate ports, against the
+    primary baseline. E3 has no primary: it is judged against each baseline and both verdicts are reported.
+  - Canal events: predicted waiting share within 15 percentage points of the observed one, OR the same wait/divert
+    majority (both above 0.5 or both below 0.5).
+- **"bracketed"**: the observed value lies between the main run and a pre-registered sensitivity run (perfect
+  foresight, stated capacity, or both).
+- **"direction only with true duration"**: the main run is wrong, and the perfect-foresight run (p95) passes the
+  "supports" test.
+- **"not supported"**: none of the above.
+
+Details fixed now (not in the wording above):
+- Order: the checks are made in the order listed; the first that holds is the verdict.
+- Canal quantity: waiting share = waiting ships ÷ (waiting ships + Cape/bypass ships), as in the E1 descriptive table.
+  Observed: E1 0.868 (PortWatch backlog and shifted Cape excess); E5 0 (no reopening, no queue: the missing
+  transits did not wait, protocol). E4 has no observed bypass node and no backlog (Cape Horn has no PortWatch
+  chokepoint; the protocol makes E4 descriptive), so its observed waiting share is not measured and its verdict is
+  **"not assessable"**.
+- "Between" is strict: an observed value equal to one run's value is not between (that run matches it, and is
+  judged by its own test).
+- "Bracketed" needs one scalar, so it applies to canal events only; for port events the verdict is "supports",
+  "direction only with true duration" or "not supported".
+
 ### Case study E3: Shanghai lockdown, 1 Apr - 31 May 2022 (9 Dec 2026; indicative only)
 
 File: `experiments/results/case_study_E3.json` (commit 33a477a, git_dirty false, seed 42, no LLM). Both baselines
@@ -1033,33 +1061,37 @@ used the US land bridge or cancelled sailings (protocol), none of which the mode
 show. Suez traffic was slightly above its one-year-earlier level in the window (+3.7/day), so no large shift to Suez
 is visible in these counts. No predicted ÷ observed ratio is reported.
 
-### Case studies: verdict definitions (fixed 9 Dec 2026, AFTER E1, E2 and E5 were reported, BEFORE E3 and E4 run)
+### Case studies: five-event summary (9 Dec 2026)
 
-Written by Tanisha on 9 Dec 2026. E1, E2 and E5 were already known when these were written; E3 and E4 had not been
-run. The verdict is for SupplyPulse (capped UE), the system's own plan.
+Verdicts per the definitions above (for SupplyPulse, capped UE). Main = the system's own inputs (expected duration
+144 h, canal capacity p95). Perfect foresight and stated capacity are pre-registered sensitivity runs, not the main
+result.
 
-- **"supports"**: the main run matches the observed direction.
-  - Port events: Spearman > 0 AND the direction agrees at a majority (more than half) of candidate ports, against the
-    primary baseline. E3 has no primary: it is judged against each baseline and both verdicts are reported.
-  - Canal events: predicted waiting share within 15 percentage points of the observed one, OR the same wait/divert
-    majority (both above 0.5 or both below 0.5).
-- **"bracketed"**: the observed value lies between the main run and a pre-registered sensitivity run (perfect
-  foresight, stated capacity, or both).
-- **"direction only with true duration"**: the main run is wrong, and the perfect-foresight run (p95) passes the
-  "supports" test.
-- **"not supported"**: none of the above.
+| Event | Type | Primary baseline | Closure share (measured; model) | Main run | Perfect foresight | Stated capacity (canals) | Verdict |
+|---|---|---|---|---|---|---|---|
+| E1 Ever Given | canal, full closure | 28-day | 0.713; 1.0 | waiting share 0.417 (observed 0.868) | 0.387 | 1.000 (with perfect foresight 1.000) | **bracketed** (0.868 lies between the main run, 0.417, and the stated-capacity run, 1.000) |
+| E2 Yantian | port, partial | 28-day | 0.777 | all to Guangzhou; Spearman −0.406, direction 4 of 10 | same as main | – | **not supported** |
+| E5 Red Sea | canal, partial | one year earlier | 0.312 | all wait (observed: divert, waiting share 0) | all to the Cape (waiting share 0) | all wait (with perfect foresight all to the Cape) | **direction only with true duration** |
+| E3 Shanghai (indicative) | port, partial | none (both flagged) | 0.119 (28-day); 0.287 (one year earlier) | all to Ningbo-Zhoushan; Spearman +0.612 / +0.612, direction 4 / 5 of 7 | same as main | – | **supports** against both baselines (indicative only; one port carries all the flow, so ties dominate) |
+| E4 Panama (descriptive) | canal, partial | one year earlier | 0.317 | all wait | all via Cape Horn | = main (stated 36 = p95 36) | **not assessable** (no observed bypass node or backlog) |
 
-Details fixed now (not in the wording above):
-- Order: the checks are made in the order listed; the first that holds is the verdict.
-- Canal quantity: waiting share = waiting ships ÷ (waiting ships + Cape/bypass ships), as in the E1 descriptive table.
-  Observed: E1 0.868 (PortWatch backlog and shifted Cape excess); E5 0 (no reopening, no queue: the missing
-  transits did not wait, protocol). E4 has no observed bypass node and no backlog (Cape Horn has no PortWatch
-  chokepoint; the protocol makes E4 descriptive), so its observed waiting share is not measured and its verdict is
-  **"not assessable"**.
-- "Between" is strict: an observed value equal to one run's value is not between (that run matches it, and is
-  judged by its own test).
-- "Bracketed" needs one scalar, so it applies to canal events only; for port events the verdict is "supports",
-  "direction only with true duration" or "not supported".
+With the actual duration AND the stated canal capacity, the model reproduces both observed behaviours (E1 mostly
+wait, E5 divert); with the system's own inputs (144 h cap, p95) it does not. (The combined run is a sensitivity, not
+the main result: SupplyPulse's waiting share is 1.000 in E1, observed 0.868, and 0 in E5, observed 0.)
+
+**Case-study limitations.**
+- Port closures have no wait or skip option in the model; it can only redistribute ships to other ports.
+- E2: total calls at the candidate ports fell (−6.6/day against the 28-day baseline), which is consistent with blank
+  sailings (skipped calls) rather than diversion, though some ports did gain (e.g. Ningbo-Zhoushan +5.1/day).
+- The expected duration comes from the severity rule (longest 144 h), so open-ended closures (E5, E4) are planned as
+  short waits.
+- Canal capacity is the p95 of observed transits, not the canal's surge capacity after a reopening (E1 peaked at
+  88/day against p95 65).
+- Multi-terminal ports are one node (Yantian, Shekou and Chiwan are one "Port of Shenzhen"), and some real
+  alternatives (Hong Kong) are not in the port list.
+
+**Future work.** A wait/skip option at closed ports; duration estimation for open-ended closures; a surge-capacity
+measure for canals; terminal-level nodes for multi-terminal ports.
 
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
