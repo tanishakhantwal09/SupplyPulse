@@ -967,6 +967,72 @@ unshifted); the capacity measure does not change this.
   against the flagged 28-day baseline, loss 36.92/day). Even the larger Bab el-Mandeb loss does not account for all
   of the Cape excess.
 
+### Case study E3: Shanghai lockdown, 1 Apr - 31 May 2022 (9 Dec 2026; indicative only)
+
+File: `experiments/results/case_study_E3.json` (commit 33a477a, git_dirty false, seed 42, no LLM). Both baselines
+are flagged, so there is no primary; the model runs on the 28-day baseline (addendum) and is compared with both.
+Indicative only: demand also fell (protocol).
+
+**Observed (IMF PortWatch):** Shanghai (port1188) window mean 82.97 calls/day; 28-day baseline (4-31 Mar 2022,
+flagged) 94.21, one year earlier (1 Apr - 31 May 2021, flagged) 116.44. Measured closure share **0.119** (28-day) and
+0.287 (one year earlier). Capacity period 1 Apr 2021 - 31 Mar 2022 (flagged).
+
+| Candidate port | Window mean | Extra calls/day vs 28-day | vs one year earlier |
+|---|---|---|---|
+| Ningbo-Zhoushan | 73.95 | +4.24 | +5.02 |
+| Guangzhou | 35.36 | +3.50 | −2.39 |
+| Shenzhen | 19.25 | +2.14 | +0.20 |
+| Ho Chi Minh | 42.82 | +1.11 | +0.44 |
+| Busan | 56.02 | −0.95 | −1.64 |
+| Tokyo-Yokohama | 64.33 | −1.81 | −2.97 |
+| Osaka-Kobe | 54.18 | −3.46 | −0.93 |
+| Sum of the 7 | | +4.76 | −2.28 |
+
+Observed top 3: Guangzhou, Ningbo-Zhoushan, Shenzhen (28-day); Ho Chi Minh, Ningbo-Zhoushan, Shenzhen (one year
+earlier).
+
+**Model** (diverted ships = 94.21 × 0.119 = 11.25/day; 67 ships for 144 h, 686 for 61 days; the per-day flows are
+the same in both runs). n = 7: Spearman and top-3.
+
+| Strategy | Predicted extra calls/day | Spearman 28-day / one year earlier | Top-3 overlap | Direction agrees (of 7) | Travel (d) |
+|---|---|---|---|---|---|
+| SupplyPulse (capped UE) = uncapped UE = capped SO = uncapped SO = nearest | Ningbo-Zhoushan 11.17-11.25, others 0 | +0.612 / +0.612 | 0.67 / 0.33 | 4 / 5 | 1.284 |
+| Free-capacity split | Ningbo 2.88, Tokyo-Yokohama 1.89, Osaka-Kobe 1.72, Busan 1.29, Guangzhou 1.29, Ho Chi Minh 1.29, Shenzhen 0.80 | −0.143 / +0.179 | 0.33 / 0.33 | 4 / 3 | 2.702 |
+
+**In words.** Every equilibrium strategy sends all of Shanghai's diverted ships to Ningbo-Zhoushan, the nearest
+candidate with room, and Ningbo-Zhoushan did have the largest observed gain against both baselines. As in E2, all
+flow is on one port, so Spearman is dominated by ties (six ports at 0) and the result says mainly that the model's
+one port was the observed leader. Indicative only: demand fell during the lockdown, so the measured share mixes lost
+cargo and diverted ships, and both baselines are flagged.
+
+### Case study E4: Panama drought, 3 Nov - 14 Dec 2023 (9 Dec 2026; secondary, descriptive)
+
+File: `experiments/results/case_study_E4.json` (commit 33a477a, git_dirty false, seed 42, no LLM).
+
+**Observed (IMF PortWatch):** Panama (chokepoint2) window mean 23.10 transits/day; one year earlier (3 Nov - 14 Dec
+2022, primary) 33.83; 28-day (6 Oct - 2 Nov 2023, flagged) 30.04. Measured closure share **0.317** (primary; 0.231
+vs 28-day). Missing transits over the 42 days = 451 ships. Suez (for information): 76.31/day in the window vs 72.57
+one year earlier and 77.00 in the 28 days before. Capacity period 3 Nov 2022 - 2 Nov 2023 (flagged): C = p95 36.0,
+utilisation 0.89, L 32.04, μ 3.96. The stated capacity is also 36, so the stated-capacity runs are identical to the
+p95 runs (μ 3.96 in all four).
+
+**Model** (diverted ships = 33.83 × 0.317 = 10.74/day; 64 ships for 144 h, 451 for 42 days). The only bypass in the
+model is the Cape Horn route (19.25 extra days), which has no PortWatch chokepoint, so there is no observed bypass to
+compare with.
+
+| Run | SupplyPulse = UE = capped SO = uncapped SO | Free-capacity split | Nearest/wait |
+|---|---|---|---|
+| Main (144 h, p95) | all 64 wait, 11.081 d | 10.48/day Cape Horn, 1.1 wait, 18.970 d | all wait, 11.081 d |
+| Perfect foresight (42 days) | all 10.74/day via Cape Horn, 19.249 d | 10.55/day Cape Horn, 7.8 wait, 19.296 d | all 451 wait, 77.944 d |
+| Stated capacity (= main, C 36) | as main | as main | as main |
+| Perfect foresight + stated (= perfect foresight) | as perfect foresight | as perfect foresight | as perfect foresight |
+
+**In words (descriptive).** With 144 h expected the model has every ship wait for Panama; with the true 42 days it
+sends every ship round Cape Horn. In reality ships queued, paid for slots, went via Suez or the Cape of Good Hope,
+used the US land bridge or cancelled sailings (protocol), none of which the model's single Cape Horn alternative can
+show. Suez traffic was slightly above its one-year-earlier level in the window (+3.7/day), so no large shift to Suez
+is visible in these counts. No predicted ÷ observed ratio is reported.
+
 ### Case studies: verdict definitions (fixed 9 Dec 2026, AFTER E1, E2 and E5 were reported, BEFORE E3 and E4 run)
 
 Written by Tanisha on 9 Dec 2026. E1, E2 and E5 were already known when these were written; E3 and E4 had not been

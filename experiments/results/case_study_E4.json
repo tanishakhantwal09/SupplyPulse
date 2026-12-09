@@ -1,0 +1,760 @@
+{
+  "experiment": "case_study_E4",
+  "config": {
+    "enforce_gate": false,
+    "gate_role": "not used: real events, not GDELT",
+    "dataset_split": "none",
+    "llm_enabled": false,
+    "data": "Source: International Monetary Fund, PortWatch, Daily_Ports_Data (portcalls) and Daily_Chokepoints_Data (n_total), https://portwatch.imf.org",
+    "manifest_sha256": "01f1a36ebdbf6811c62aa6c40cbcd8431937d571a32231d707f3cb086779d484",
+    "manifest_fetched_at_utc": "2026-12-09T10:13:11+00:00",
+    "main_hours": 144.0,
+    "cape_shift_days": 10,
+    "utilisation": "static, from the 12-month capacity period",
+    "seed": 42,
+    "git_commit": "33a477ad345c563c5ac2e2f4e9aa224c89343006",
+    "git_dirty": false,
+    "git_dirty_files": [],
+    "created_utc": "2026-12-09T10:52:28+00:00",
+    "python": "3.14.7",
+    "llm_model": "openai/gpt-oss-20b",
+    "constants": {
+      "bpr_alpha": 0.15,
+      "bpr_beta": 4.0,
+      "gate_weights": {
+        "mention_volume": 0.4,
+        "signal_strength": 0.35,
+        "tone": 0.25
+      },
+      "gate_thresholds": [
+        0.35,
+        0.6
+      ],
+      "eua_price_eur": 69.38,
+      "co2_kg_per_nm": 1027.0,
+      "sailing_speed_nm_per_day": 388.79999999999995
+    }
+  },
+  "results": {
+    "event": "E4",
+    "name": "Panama drought (secondary, descriptive)",
+    "kind": "canal",
+    "window": [
+      "2023-11-03",
+      "2023-12-14"
+    ],
+    "window_mean": 23.095238095238095,
+    "window_missing_days": 0,
+    "baselines": {
+      "28day": {
+        "dates": [
+          "2023-10-06",
+          "2023-11-02"
+        ],
+        "mean": 30.035714285714285,
+        "missing_days": 0,
+        "flagged": true
+      },
+      "year_earlier": {
+        "dates": [
+          "2022-11-03",
+          "2022-12-14"
+        ],
+        "mean": 33.833333333333336,
+        "missing_days": 0,
+        "flagged": false
+      }
+    },
+    "primary_baseline": "year_earlier",
+    "model_baseline": "year_earlier",
+    "measured_closure_share": {
+      "28day": 0.2310741181133571,
+      "year_earlier": 0.31738212526389875
+    },
+    "model_closure_share": 0.31738212526389875,
+    "diverted_ships_per_day": 10.738095238095243,
+    "capacity_period": [
+      "2022-11-03",
+      "2023-11-02"
+    ],
+    "capacity": {
+      "Panama Canal": {
+        "vessel_capacity": 36.0,
+        "current_utilization": 0.89,
+        "mean_daily": 32.03,
+        "days_used": 365,
+        "zero_days": 0
+      }
+    },
+    "runs": {
+      "main": {
+        "canal_room": {
+          "C": 36.0,
+          "L": 32.04,
+          "mu": 3.96
+        },
+        "vessels": 64,
+        "duration_hours": 144.0,
+        "ships_per_day": 10.666666666666666,
+        "strategies": {
+          "nearest": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.666666666666666,
+                "ships": 64.0
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 64.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 11.08080808080808,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "free_capacity_split": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.18448637316561842,
+                "ships": 1.1069182389937104
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.482180293501047,
+                "ships": 62.893081761006286
+              }
+            },
+            "predicted_waiting_ships": 1.1069182389937104,
+            "predicted_bypass_ships_per_day": 10.482180293501047,
+            "travel_time_days": 18.970381110759504,
+            "queued_share": 0.017295597484276726,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.017295597484276726,
+            "planned_overload_share": 0.0
+          },
+          "user_equilibrium": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.666666666666666,
+                "ships": 64.0
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 64.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 11.08080808080808,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_user_equilibrium": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.666666666666666,
+                "ships": 64.0
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 64.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 11.08080808080808,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "system_optimal": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.666666666666666,
+                "ships": 64.0
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 64.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 11.08080808080808,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_system_optimal": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.666666666666666,
+                "ships": 64.0
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 64.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 11.08080808080808,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          }
+        }
+      },
+      "perfect_foresight": {
+        "canal_room": {
+          "C": 36.0,
+          "L": 32.04,
+          "mu": 3.96
+        },
+        "vessels": 451,
+        "duration_hours": 1008.0,
+        "ships_per_day": 10.738095238095237,
+        "strategies": {
+          "nearest": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.738095238095237,
+                "ships": 450.99999999999994
+              }
+            },
+            "predicted_waiting_ships": 450.99999999999994,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 77.94444444444443,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "free_capacity_split": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.552373465109314,
+                "ships": 443.1996855345912
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.18572177298592388,
+                "ships": 7.800314465408803
+              }
+            },
+            "predicted_waiting_ships": 7.800314465408803,
+            "predicted_bypass_ships_per_day": 10.552373465109314,
+            "travel_time_days": 19.296318820897554,
+            "queued_share": 0.01729559748427673,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.01729559748427673,
+            "planned_overload_share": 0.0
+          },
+          "user_equilibrium": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.738095238095237,
+                "ships": 450.99999999999994
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 10.738095238095237,
+            "travel_time_days": 19.249,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_user_equilibrium": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.738095238095237,
+                "ships": 450.99999999999994
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 10.738095238095237,
+            "travel_time_days": 19.249,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "system_optimal": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.738095238095237,
+                "ships": 450.99999999999994
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 10.738095238095237,
+            "travel_time_days": 19.249,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_system_optimal": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.738095238095237,
+                "ships": 450.99999999999994
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 10.738095238095237,
+            "travel_time_days": 19.249,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          }
+        }
+      },
+      "stated_capacity": {
+        "canal_room": {
+          "C": 36.0,
+          "L": 32.04,
+          "mu": 3.96
+        },
+        "vessels": 64,
+        "duration_hours": 144.0,
+        "ships_per_day": 10.666666666666666,
+        "strategies": {
+          "nearest": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.666666666666666,
+                "ships": 64.0
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 64.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 11.08080808080808,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "free_capacity_split": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.18448637316561842,
+                "ships": 1.1069182389937104
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.482180293501047,
+                "ships": 62.893081761006286
+              }
+            },
+            "predicted_waiting_ships": 1.1069182389937104,
+            "predicted_bypass_ships_per_day": 10.482180293501047,
+            "travel_time_days": 18.970381110759504,
+            "queued_share": 0.017295597484276726,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.017295597484276726,
+            "planned_overload_share": 0.0
+          },
+          "user_equilibrium": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.666666666666666,
+                "ships": 64.0
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 64.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 11.08080808080808,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_user_equilibrium": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.666666666666666,
+                "ships": 64.0
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 64.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 11.08080808080808,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "system_optimal": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.666666666666666,
+                "ships": 64.0
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 64.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 11.08080808080808,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_system_optimal": {
+            "options": {
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.666666666666666,
+                "ships": 64.0
+              },
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 64.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 11.08080808080808,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          }
+        }
+      },
+      "perfect_foresight_stated_capacity": {
+        "canal_room": {
+          "C": 36.0,
+          "L": 32.04,
+          "mu": 3.96
+        },
+        "vessels": 451,
+        "duration_hours": 1008.0,
+        "ships_per_day": 10.738095238095237,
+        "strategies": {
+          "nearest": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 10.738095238095237,
+                "ships": 450.99999999999994
+              }
+            },
+            "predicted_waiting_ships": 450.99999999999994,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 77.94444444444443,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "free_capacity_split": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.552373465109314,
+                "ships": 443.1996855345912
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.18572177298592388,
+                "ships": 7.800314465408803
+              }
+            },
+            "predicted_waiting_ships": 7.800314465408803,
+            "predicted_bypass_ships_per_day": 10.552373465109314,
+            "travel_time_days": 19.296318820897554,
+            "queued_share": 0.01729559748427673,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.01729559748427673,
+            "planned_overload_share": 0.0
+          },
+          "user_equilibrium": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.738095238095237,
+                "ships": 450.99999999999994
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 10.738095238095237,
+            "travel_time_days": 19.249,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_user_equilibrium": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.738095238095237,
+                "ships": 450.99999999999994
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 10.738095238095237,
+            "travel_time_days": 19.249,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "system_optimal": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.738095238095237,
+                "ships": 450.99999999999994
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 10.738095238095237,
+            "travel_time_days": 19.249,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_system_optimal": {
+            "options": {
+              "Cape Horn Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 10.738095238095237,
+                "ships": 450.99999999999994
+              },
+              "Wait at Panama Canal": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 10.738095238095237,
+            "travel_time_days": 19.249,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          }
+        }
+      }
+    },
+    "observed": {
+      "missing_transits_ships": 451.0000000000001,
+      "info_nodes": {
+        "chokepoint1": {
+          "window_mean": 76.30952380952381,
+          "baseline_28day_mean": 77.0,
+          "year_earlier_mean": 72.57142857142857
+        }
+      }
+    },
+    "comparison": {
+      "main": {
+        "nearest": {
+          "predicted_waiting_ships": 64.0,
+          "predicted_bypass_ships_per_day": 0.0
+        },
+        "free_capacity_split": {
+          "predicted_waiting_ships": 1.1069182389937104,
+          "predicted_bypass_ships_per_day": 10.482180293501047
+        },
+        "user_equilibrium": {
+          "predicted_waiting_ships": 64.0,
+          "predicted_bypass_ships_per_day": 0.0
+        },
+        "capped_user_equilibrium": {
+          "predicted_waiting_ships": 64.0,
+          "predicted_bypass_ships_per_day": 0.0
+        },
+        "system_optimal": {
+          "predicted_waiting_ships": 64.0,
+          "predicted_bypass_ships_per_day": 0.0
+        },
+        "capped_system_optimal": {
+          "predicted_waiting_ships": 64.0,
+          "predicted_bypass_ships_per_day": 0.0
+        }
+      },
+      "perfect_foresight": {
+        "nearest": {
+          "predicted_waiting_ships": 450.99999999999994,
+          "predicted_bypass_ships_per_day": 0.0
+        },
+        "free_capacity_split": {
+          "predicted_waiting_ships": 7.800314465408803,
+          "predicted_bypass_ships_per_day": 10.552373465109314
+        },
+        "user_equilibrium": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 10.738095238095237
+        },
+        "capped_user_equilibrium": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 10.738095238095237
+        },
+        "system_optimal": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 10.738095238095237
+        },
+        "capped_system_optimal": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 10.738095238095237
+        }
+      },
+      "stated_capacity": {
+        "nearest": {
+          "predicted_waiting_ships": 64.0,
+          "predicted_bypass_ships_per_day": 0.0
+        },
+        "free_capacity_split": {
+          "predicted_waiting_ships": 1.1069182389937104,
+          "predicted_bypass_ships_per_day": 10.482180293501047
+        },
+        "user_equilibrium": {
+          "predicted_waiting_ships": 64.0,
+          "predicted_bypass_ships_per_day": 0.0
+        },
+        "capped_user_equilibrium": {
+          "predicted_waiting_ships": 64.0,
+          "predicted_bypass_ships_per_day": 0.0
+        },
+        "system_optimal": {
+          "predicted_waiting_ships": 64.0,
+          "predicted_bypass_ships_per_day": 0.0
+        },
+        "capped_system_optimal": {
+          "predicted_waiting_ships": 64.0,
+          "predicted_bypass_ships_per_day": 0.0
+        }
+      },
+      "perfect_foresight_stated_capacity": {
+        "nearest": {
+          "predicted_waiting_ships": 450.99999999999994,
+          "predicted_bypass_ships_per_day": 0.0
+        },
+        "free_capacity_split": {
+          "predicted_waiting_ships": 7.800314465408803,
+          "predicted_bypass_ships_per_day": 10.552373465109314
+        },
+        "user_equilibrium": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 10.738095238095237
+        },
+        "capped_user_equilibrium": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 10.738095238095237
+        },
+        "system_optimal": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 10.738095238095237
+        },
+        "capped_system_optimal": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 10.738095238095237
+        }
+      }
+    }
+  }
+}
