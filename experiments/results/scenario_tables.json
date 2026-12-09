@@ -8,13 +8,13 @@
     "dataset_split": "none",
     "utilisation": "static (ports.json)",
     "seed": 42,
-    "git_commit": "0a2625fe14cfb0fe16e5b1c569426e45924f95b0",
+    "git_commit": "0e1b2cf4f1b6e64ff84ecd1705ccad55c44f8979",
     "git_dirty": false,
     "git_dirty_files": [],
-    "created_utc": "2026-12-08T11:12:56+00:00",
+    "created_utc": "2026-12-09T09:34:11+00:00",
     "python": "3.14.7",
     "llm_model": "openai/gpt-oss-20b",
-    "llm_enabled": false,
+    "llm_enabled": true,
     "constants": {
       "bpr_alpha": 0.15,
       "bpr_beta": 4.0,
@@ -236,140 +236,145 @@
       "strategies": {
         "nearest": {
           "ports_all_ships": {
-            "Port of Durban": 247
+            "Wait at Suez Canal (Northern Entry)": 247
           },
-          "max_utilisation": 4.351424242424242,
-          "waiting_ships": 221.19399999999996,
-          "avg_wait_of_waiting_days": 28.714252499418738,
+          "max_utilisation": null,
+          "waiting_ships": 247.0,
+          "avg_wait_of_waiting_days": 15.612336601307197,
           "unplaceable_ships": 0.0,
-          "travel_time_days": 36.30425249941874,
-          "port_time_days": 1.15,
-          "planned_overload_share": 1.0,
-          "queued_share": 0.8955222672064775,
-          "unstable_queue_share": 1.0,
-          "mg1_wait_days_stable_ports": null,
-          "co2_tonnes": 930990.6,
+          "travel_time_days": 15.612336601307197,
+          "port_time_days": 0.0,
+          "planned_overload_share": 0.0,
+          "queued_share": 1.0,
+          "unstable_queue_share": 0.0,
+          "mg1_wait_days_stable_ports": 0.0,
+          "co2_tonnes": 0.0,
           "ets_cost_usd": 0.0
         },
         "score_no_bpr": {
           "ports_all_ships": {
-            "Cape of Good Hope Route": 247
+            "Wait at Suez Canal (Northern Entry)": 247
           },
           "max_utilisation": null,
-          "waiting_ships": 0.0,
-          "avg_wait_of_waiting_days": 0.0,
+          "waiting_ships": 247.0,
+          "avg_wait_of_waiting_days": 15.612336601307197,
           "unplaceable_ships": 0.0,
-          "travel_time_days": 10.331,
+          "travel_time_days": 15.612336601307197,
           "port_time_days": 0.0,
           "planned_overload_share": 0.0,
-          "queued_share": 0.0,
+          "queued_share": 1.0,
           "unstable_queue_share": 0.0,
           "mg1_wait_days_stable_ports": 0.0,
-          "co2_tonnes": 1018861.54,
+          "co2_tonnes": 0.0,
           "ets_cost_usd": 0.0
         },
         "free_capacity_split": {
           "ports_all_ships": {
-            "Cape of Good Hope Route": 240,
+            "Cape of Good Hope Route": 232,
+            "Wait at Suez Canal (Northern Entry)": 9,
             "Port of Durban": 4,
-            "Port of Cape Town": 3
+            "Port of Cape Town": 2
           },
-          "max_utilisation": 0.6704073907343046,
-          "waiting_ships": 0.0,
-          "avg_wait_of_waiting_days": 0.0,
+          "max_utilisation": 0.6681960173535898,
+          "waiting_ships": 8.8948450423481,
+          "avg_wait_of_waiting_days": 3.4541893914597686,
           "unplaceable_ships": 0.0,
-          "travel_time_days": 10.343570067599689,
-          "port_time_days": 0.02787853582619638,
+          "travel_time_days": 8.646562163619185,
+          "port_time_days": 0.026864677580733243,
           "planned_overload_share": 0.0,
-          "queued_share": 0.0,
+          "queued_share": 0.03601151839007328,
           "unstable_queue_share": 0.0,
-          "mg1_wait_days_stable_ports": 0.005766901613164301,
-          "co2_tonnes": 1017362.43,
+          "mg1_wait_days_stable_ports": 0.00550107270183688,
+          "co2_tonnes": 929801.3500000001,
           "ets_cost_usd": 0.0
         },
         "user_equilibrium": {
           "ports_all_ships": {
-            "Cape of Good Hope Route": 247
+            "Cape of Good Hope Route": 134,
+            "Wait at Suez Canal (Northern Entry)": 113
           },
           "max_utilisation": null,
-          "waiting_ships": 0.0,
-          "avg_wait_of_waiting_days": 0.0,
+          "waiting_ships": 113.31302399999993,
+          "avg_wait_of_waiting_days": 8.786,
           "unplaceable_ships": 0.0,
-          "travel_time_days": 10.331,
+          "travel_time_days": 8.786,
           "port_time_days": 0.0,
           "planned_overload_share": 0.0,
-          "queued_share": 0.0,
+          "queued_share": 0.4587571821862345,
           "unstable_queue_share": 0.0,
           "mg1_wait_days_stable_ports": 0.0,
-          "co2_tonnes": 1018861.54,
+          "co2_tonnes": 523596.58,
           "ets_cost_usd": 0.0
         },
         "capped_user_equilibrium": {
           "ports_all_ships": {
-            "Cape of Good Hope Route": 247
+            "Cape of Good Hope Route": 134,
+            "Wait at Suez Canal (Northern Entry)": 113
           },
           "max_utilisation": null,
-          "waiting_ships": 0.0,
-          "avg_wait_of_waiting_days": 0.0,
+          "waiting_ships": 113.31302399999993,
+          "avg_wait_of_waiting_days": 8.786,
           "unplaceable_ships": 0.0,
-          "travel_time_days": 10.331,
+          "travel_time_days": 8.786,
           "port_time_days": 0.0,
           "planned_overload_share": 0.0,
-          "queued_share": 0.0,
+          "queued_share": 0.4587571821862345,
           "unstable_queue_share": 0.0,
           "mg1_wait_days_stable_ports": 0.0,
-          "co2_tonnes": 1018861.54,
+          "co2_tonnes": 523596.58,
           "ets_cost_usd": 0.0
         },
         "system_optimal": {
           "ports_all_ships": {
-            "Cape of Good Hope Route": 247
+            "Cape of Good Hope Route": 190,
+            "Wait at Suez Canal (Northern Entry)": 57
           },
           "max_utilisation": null,
-          "waiting_ships": 0.0,
-          "avg_wait_of_waiting_days": 0.0,
+          "waiting_ships": 56.656511999999964,
+          "avg_wait_of_waiting_days": 5.893,
           "unplaceable_ships": 0.0,
-          "travel_time_days": 10.331,
+          "travel_time_days": 8.122407735967611,
           "port_time_days": 0.0,
           "planned_overload_share": 0.0,
-          "queued_share": 0.0,
+          "queued_share": 0.22937859109311726,
           "unstable_queue_share": 0.0,
           "mg1_wait_days_stable_ports": 0.0,
-          "co2_tonnes": 1018861.54,
+          "co2_tonnes": 742413.06,
           "ets_cost_usd": 0.0
         },
         "capped_system_optimal": {
           "ports_all_ships": {
-            "Cape of Good Hope Route": 247
+            "Cape of Good Hope Route": 190,
+            "Wait at Suez Canal (Northern Entry)": 57
           },
           "max_utilisation": null,
-          "waiting_ships": 0.0,
-          "avg_wait_of_waiting_days": 0.0,
+          "waiting_ships": 56.656511999999964,
+          "avg_wait_of_waiting_days": 5.893,
           "unplaceable_ships": 0.0,
-          "travel_time_days": 10.331,
+          "travel_time_days": 8.122407735967611,
           "port_time_days": 0.0,
           "planned_overload_share": 0.0,
-          "queued_share": 0.0,
+          "queued_share": 0.22937859109311726,
           "unstable_queue_share": 0.0,
           "mg1_wait_days_stable_ports": 0.0,
-          "co2_tonnes": 1018861.54,
+          "co2_tonnes": 742413.06,
           "ets_cost_usd": 0.0
         },
         "bpr_no_split": {
           "ports_all_ships": {
-            "Cape of Good Hope Route": 247
+            "Wait at Suez Canal (Northern Entry)": 247
           },
           "max_utilisation": null,
-          "waiting_ships": 0.0,
-          "avg_wait_of_waiting_days": 0.0,
+          "waiting_ships": 247.0,
+          "avg_wait_of_waiting_days": 15.612336601307197,
           "unplaceable_ships": 0.0,
-          "travel_time_days": 10.331,
+          "travel_time_days": 15.612336601307197,
           "port_time_days": 0.0,
           "planned_overload_share": 0.0,
-          "queued_share": 0.0,
+          "queued_share": 1.0,
           "unstable_queue_share": 0.0,
           "mg1_wait_days_stable_ports": 0.0,
-          "co2_tonnes": 1018861.54,
+          "co2_tonnes": 0.0,
           "ets_cost_usd": 0.0
         }
       }
