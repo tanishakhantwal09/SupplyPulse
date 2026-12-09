@@ -1,0 +1,1082 @@
+{
+  "experiment": "case_study_E5",
+  "config": {
+    "enforce_gate": false,
+    "gate_role": "not used: real events, not GDELT",
+    "dataset_split": "none",
+    "llm_enabled": false,
+    "data": "Source: International Monetary Fund, PortWatch, Daily_Ports_Data (portcalls) and Daily_Chokepoints_Data (n_total), https://portwatch.imf.org",
+    "manifest_sha256": "01f1a36ebdbf6811c62aa6c40cbcd8431937d571a32231d707f3cb086779d484",
+    "manifest_fetched_at_utc": "2026-12-09T10:13:11+00:00",
+    "main_hours": 144.0,
+    "cape_shift_days": 10,
+    "utilisation": "static, from the 12-month capacity period",
+    "seed": 42,
+    "git_commit": "4fbdef7b67fb33b996bbe16bfe56e625f514b2fb",
+    "git_dirty": false,
+    "git_dirty_files": [],
+    "created_utc": "2026-12-09T10:47:53+00:00",
+    "python": "3.14.7",
+    "llm_model": "openai/gpt-oss-20b",
+    "constants": {
+      "bpr_alpha": 0.15,
+      "bpr_beta": 4.0,
+      "gate_weights": {
+        "mention_volume": 0.4,
+        "signal_strength": 0.35,
+        "tone": 0.25
+      },
+      "gate_thresholds": [
+        0.35,
+        0.6
+      ],
+      "eua_price_eur": 69.38,
+      "co2_kg_per_nm": 1027.0,
+      "sailing_speed_nm_per_day": 388.79999999999995
+    }
+  },
+  "results": {
+    "event": "E5",
+    "name": "Red Sea / Houthi (partial; Suez to Cape)",
+    "kind": "canal",
+    "window": [
+      "2023-12-15",
+      "2024-03-13"
+    ],
+    "window_mean": 48.74444444444445,
+    "window_missing_days": 0,
+    "baselines": {
+      "28day": {
+        "dates": [
+          "2023-11-17",
+          "2023-12-14"
+        ],
+        "mean": 75.71428571428571,
+        "missing_days": 0,
+        "flagged": true
+      },
+      "year_earlier": {
+        "dates": [
+          "2022-12-15",
+          "2023-03-14"
+        ],
+        "mean": 70.86666666666666,
+        "missing_days": 0,
+        "flagged": false
+      }
+    },
+    "primary_baseline": "year_earlier",
+    "model_baseline": "year_earlier",
+    "measured_closure_share": {
+      "28day": 0.35620545073375254,
+      "year_earlier": 0.31216682345562863
+    },
+    "model_closure_share": 0.31216682345562863,
+    "diverted_ships_per_day": 22.122222222222213,
+    "capacity_period": [
+      "2022-12-15",
+      "2023-12-14"
+    ],
+    "capacity": {
+      "Suez Canal (Northern Entry)": {
+        "vessel_capacity": 89.0,
+        "current_utilization": 0.829,
+        "mean_daily": 73.82,
+        "days_used": 365,
+        "zero_days": 0
+      },
+      "Port of Durban": {
+        "vessel_capacity": 11.0,
+        "current_utilization": 0.643,
+        "mean_daily": 7.07,
+        "days_used": 364,
+        "zero_days": 1
+      },
+      "Port of Cape Town": {
+        "vessel_capacity": 6.0,
+        "current_utilization": 0.448,
+        "mean_daily": 2.69,
+        "days_used": 325,
+        "zero_days": 40
+      }
+    },
+    "runs": {
+      "main": {
+        "canal_room": {
+          "C": 89.0,
+          "L": 73.781,
+          "mu": 15.219
+        },
+        "vessels": 133,
+        "duration_hours": 144.0,
+        "ships_per_day": 22.166666666666668,
+        "strategies": {
+          "nearest": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 22.166666666666668,
+                "ships": 133.0
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 133.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 7.369538077403243,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "free_capacity_split": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 1.215875916354908,
+                "ships": 7.295255498129448
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 20.37245276762609,
+                "ships": 122.23471660575655
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.31373577262144176,
+                "ships": 1.8824146357286504
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.26460221006422596,
+                "ships": 1.5876132603853557
+              }
+            },
+            "predicted_waiting_ships": 7.295255498129448,
+            "predicted_bypass_ships_per_day": 20.37245276762609,
+            "travel_time_days": 8.535337699862755,
+            "queued_share": 0.05485154509871767,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.05485154509871767,
+            "planned_overload_share": 0.0
+          },
+          "user_equilibrium": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 22.166666666666668,
+                "ships": 133.0
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 133.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 7.369538077403243,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_user_equilibrium": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 22.166666666666668,
+                "ships": 133.0
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 133.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 7.369538077403243,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "system_optimal": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 14.676189000000008,
+                "ships": 88.05713400000005
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 7.49047766666666,
+                "ships": 44.94286599999996
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 88.05713400000005,
+            "predicted_bypass_ships_per_day": 7.49047766666666,
+            "travel_time_days": 6.870591814571428,
+            "queued_share": 0.6620837142857147,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.6620837142857147,
+            "planned_overload_share": 0.0
+          },
+          "capped_system_optimal": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 14.676189000000008,
+                "ships": 88.05713400000005
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 7.49047766666666,
+                "ships": 44.94286599999996
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 88.05713400000005,
+            "predicted_bypass_ships_per_day": 7.49047766666666,
+            "travel_time_days": 6.870591814571428,
+            "queued_share": 0.6620837142857147,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.6620837142857147,
+            "planned_overload_share": 0.0
+          }
+        }
+      },
+      "perfect_foresight": {
+        "canal_room": {
+          "C": 89.0,
+          "L": 73.781,
+          "mu": 15.219
+        },
+        "vessels": 1991,
+        "duration_hours": 2160.0,
+        "ships_per_day": 22.122222222222224,
+        "strategies": {
+          "nearest": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 22.122222222222224,
+                "ships": 1991.0000000000002
+              }
+            },
+            "predicted_waiting_ships": 1991.0000000000002,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 110.41165648202902,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "free_capacity_split": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 20.331605744533107,
+                "ships": 1829.8445170079797
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.3131067284658098,
+                "ships": 28.17960556192288
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.26407167931723,
+                "ships": 23.766451138550703
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 1.213438069906076,
+                "ships": 109.20942629154685
+              }
+            },
+            "predicted_waiting_ships": 109.20942629154685,
+            "predicted_bypass_ships_per_day": 20.331605744533107,
+            "travel_time_days": 11.022759304813366,
+            "queued_share": 0.05485154509871765,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.05485154509871765,
+            "planned_overload_share": 0.0
+          },
+          "user_equilibrium": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 22.122222222222224,
+                "ships": 1991.0000000000002
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 22.122222222222224,
+            "travel_time_days": 8.786,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_user_equilibrium": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 22.122222222222224,
+                "ships": 1991.0000000000002
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 22.122222222222224,
+            "travel_time_days": 8.786,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "system_optimal": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 22.122222222222224,
+                "ships": 1991.0000000000002
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 22.122222222222224,
+            "travel_time_days": 8.786,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_system_optimal": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 22.122222222222224,
+                "ships": 1991.0000000000002
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 22.122222222222224,
+            "travel_time_days": 8.786,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          }
+        }
+      },
+      "stated_capacity": {
+        "canal_room": {
+          "C": 97.0,
+          "L": 73.781,
+          "mu": 23.219
+        },
+        "vessels": 133,
+        "duration_hours": 144.0,
+        "ships_per_day": 22.166666666666668,
+        "strategies": {
+          "nearest": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 22.166666666666668,
+                "ships": 133.0
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 133.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 5.864033765450707,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "free_capacity_split": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 1.803024729849342,
+                "ships": 10.818148379096051
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 19.801511956224733,
+                "ships": 118.8090717373484
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.30494328412586086,
+                "ships": 1.8296597047551653
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.25718669646673065,
+                "ships": 1.5431201788003839
+              }
+            },
+            "predicted_waiting_ships": 10.818148379096051,
+            "predicted_bypass_ships_per_day": 19.801511956224733,
+            "travel_time_days": 8.38637667571971,
+            "queued_share": 0.08133946149696279,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.08133946149696279,
+            "planned_overload_share": 0.0
+          },
+          "user_equilibrium": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 22.166666666666668,
+                "ships": 133.0
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 133.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 5.864033765450707,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_user_equilibrium": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 22.166666666666668,
+                "ships": 133.0
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 133.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 5.864033765450707,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "system_optimal": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 22.166666666666668,
+                "ships": 133.0
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 133.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 5.864033765450707,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_system_optimal": {
+            "options": {
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 22.166666666666668,
+                "ships": 133.0
+              },
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 133.0,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 5.864033765450707,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          }
+        }
+      },
+      "perfect_foresight_stated_capacity": {
+        "canal_room": {
+          "C": 97.0,
+          "L": 73.781,
+          "mu": 23.219
+        },
+        "vessels": 1991,
+        "duration_hours": 2160.0,
+        "ships_per_day": 22.122222222222224,
+        "strategies": {
+          "nearest": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 22.122222222222224,
+                "ships": 1991.0000000000002
+              }
+            },
+            "predicted_waiting_ships": 1991.0000000000002,
+            "predicted_bypass_ships_per_day": 0.0,
+            "travel_time_days": 87.87437012791247,
+            "queued_share": 1.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 1.0,
+            "planned_overload_share": 0.0
+          },
+          "free_capacity_split": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 19.761809676613254,
+                "ships": 1778.5628708951929
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.3043318690198441,
+                "ships": 27.38986821178597
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.25667103391742396,
+                "ships": 23.10039305256816
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 1.7994096426716992,
+                "ships": 161.94686784045294
+              }
+            },
+            "predicted_waiting_ships": 161.94686784045294,
+            "predicted_bypass_ships_per_day": 19.761809676613254,
+            "travel_time_days": 12.067346555787655,
+            "queued_share": 0.0813394614969628,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0813394614969628,
+            "planned_overload_share": 0.0
+          },
+          "user_equilibrium": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 22.122222222222224,
+                "ships": 1991.0000000000002
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 22.122222222222224,
+            "travel_time_days": 8.786,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_user_equilibrium": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 22.122222222222224,
+                "ships": 1991.0000000000002
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 22.122222222222224,
+            "travel_time_days": 8.786,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "system_optimal": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 22.122222222222224,
+                "ships": 1991.0000000000002
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 22.122222222222224,
+            "travel_time_days": 8.786,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          },
+          "capped_system_optimal": {
+            "options": {
+              "Cape of Good Hope Route": {
+                "link_type": "open_ocean_bypass",
+                "ships_per_day": 22.122222222222224,
+                "ships": 1991.0000000000002
+              },
+              "Port of Durban": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Port of Cape Town": {
+                "link_type": "port",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              },
+              "Wait at Suez Canal (Northern Entry)": {
+                "link_type": "wait_at_canal",
+                "ships_per_day": 0.0,
+                "ships": 0.0
+              }
+            },
+            "predicted_waiting_ships": 0.0,
+            "predicted_bypass_ships_per_day": 22.122222222222224,
+            "travel_time_days": 8.786,
+            "queued_share": 0.0,
+            "queued_at_ports_share": 0.0,
+            "waiting_at_canal_share": 0.0,
+            "planned_overload_share": 0.0
+          }
+        }
+      }
+    },
+    "observed": {
+      "missing_transits_ships": 1990.9999999999993,
+      "bypass": {
+        "node": "chokepoint7",
+        "baseline_dates": [
+          "2022-12-15",
+          "2023-03-14"
+        ],
+        "baseline_mean": 41.48888888888889,
+        "shifted_window": [
+          "2023-12-25",
+          "2024-03-23"
+        ],
+        "shifted_window_mean": 79.32222222222222,
+        "extra_per_day_shifted": 37.833333333333336,
+        "extra_per_day_unshifted": 34.788888888888884,
+        "missing_days": {
+          "baseline": 0,
+          "shifted": 0,
+          "unshifted": 0
+        }
+      },
+      "info_nodes": {
+        "chokepoint4": {
+          "window_mean": 40.18888888888889,
+          "baseline_28day_mean": 77.10714285714286,
+          "year_earlier_mean": 71.5
+        }
+      }
+    },
+    "comparison": {
+      "main": {
+        "nearest": {
+          "predicted_waiting_ships": 133.0,
+          "predicted_bypass_ships_per_day": 0.0,
+          "bypass_vs_observed_shifted": 0.0,
+          "bypass_vs_observed_unshifted": 0.0
+        },
+        "free_capacity_split": {
+          "predicted_waiting_ships": 7.295255498129448,
+          "predicted_bypass_ships_per_day": 20.37245276762609,
+          "bypass_vs_observed_shifted": 0.5384789277786631,
+          "bypass_vs_observed_unshifted": 0.58560228332365
+        },
+        "user_equilibrium": {
+          "predicted_waiting_ships": 133.0,
+          "predicted_bypass_ships_per_day": 0.0,
+          "bypass_vs_observed_shifted": 0.0,
+          "bypass_vs_observed_unshifted": 0.0
+        },
+        "capped_user_equilibrium": {
+          "predicted_waiting_ships": 133.0,
+          "predicted_bypass_ships_per_day": 0.0,
+          "bypass_vs_observed_shifted": 0.0,
+          "bypass_vs_observed_unshifted": 0.0
+        },
+        "system_optimal": {
+          "predicted_waiting_ships": 88.05713400000005,
+          "predicted_bypass_ships_per_day": 7.49047766666666,
+          "bypass_vs_observed_shifted": 0.19798619383259894,
+          "bypass_vs_observed_unshifted": 0.21531235707441695
+        },
+        "capped_system_optimal": {
+          "predicted_waiting_ships": 88.05713400000005,
+          "predicted_bypass_ships_per_day": 7.49047766666666,
+          "bypass_vs_observed_shifted": 0.19798619383259894,
+          "bypass_vs_observed_unshifted": 0.21531235707441695
+        }
+      },
+      "perfect_foresight": {
+        "nearest": {
+          "predicted_waiting_ships": 1991.0000000000002,
+          "predicted_bypass_ships_per_day": 0.0,
+          "bypass_vs_observed_shifted": 0.0,
+          "bypass_vs_observed_unshifted": 0.0
+        },
+        "free_capacity_split": {
+          "predicted_waiting_ships": 109.20942629154685,
+          "predicted_bypass_ships_per_day": 20.331605744533107,
+          "bypass_vs_observed_shifted": 0.5373992707806107,
+          "bypass_vs_observed_unshifted": 0.5844281434072117
+        },
+        "user_equilibrium": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 22.122222222222224,
+          "bypass_vs_observed_shifted": 0.5847283406754772,
+          "bypass_vs_observed_unshifted": 0.6358990737783456
+        },
+        "capped_user_equilibrium": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 22.122222222222224,
+          "bypass_vs_observed_shifted": 0.5847283406754772,
+          "bypass_vs_observed_unshifted": 0.6358990737783456
+        },
+        "system_optimal": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 22.122222222222224,
+          "bypass_vs_observed_shifted": 0.5847283406754772,
+          "bypass_vs_observed_unshifted": 0.6358990737783456
+        },
+        "capped_system_optimal": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 22.122222222222224,
+          "bypass_vs_observed_shifted": 0.5847283406754772,
+          "bypass_vs_observed_unshifted": 0.6358990737783456
+        }
+      },
+      "stated_capacity": {
+        "nearest": {
+          "predicted_waiting_ships": 133.0,
+          "predicted_bypass_ships_per_day": 0.0,
+          "bypass_vs_observed_shifted": 0.0,
+          "bypass_vs_observed_unshifted": 0.0
+        },
+        "free_capacity_split": {
+          "predicted_waiting_ships": 10.818148379096051,
+          "predicted_bypass_ships_per_day": 19.801511956224733,
+          "bypass_vs_observed_shifted": 0.5233879812217991,
+          "bypass_vs_observed_unshifted": 0.5691906981987308
+        },
+        "user_equilibrium": {
+          "predicted_waiting_ships": 133.0,
+          "predicted_bypass_ships_per_day": 0.0,
+          "bypass_vs_observed_shifted": 0.0,
+          "bypass_vs_observed_unshifted": 0.0
+        },
+        "capped_user_equilibrium": {
+          "predicted_waiting_ships": 133.0,
+          "predicted_bypass_ships_per_day": 0.0,
+          "bypass_vs_observed_shifted": 0.0,
+          "bypass_vs_observed_unshifted": 0.0
+        },
+        "system_optimal": {
+          "predicted_waiting_ships": 133.0,
+          "predicted_bypass_ships_per_day": 0.0,
+          "bypass_vs_observed_shifted": 0.0,
+          "bypass_vs_observed_unshifted": 0.0
+        },
+        "capped_system_optimal": {
+          "predicted_waiting_ships": 133.0,
+          "predicted_bypass_ships_per_day": 0.0,
+          "bypass_vs_observed_shifted": 0.0,
+          "bypass_vs_observed_unshifted": 0.0
+        }
+      },
+      "perfect_foresight_stated_capacity": {
+        "nearest": {
+          "predicted_waiting_ships": 1991.0000000000002,
+          "predicted_bypass_ships_per_day": 0.0,
+          "bypass_vs_observed_shifted": 0.0,
+          "bypass_vs_observed_unshifted": 0.0
+        },
+        "free_capacity_split": {
+          "predicted_waiting_ships": 161.94686784045294,
+          "predicted_bypass_ships_per_day": 19.761809676613254,
+          "bypass_vs_observed_shifted": 0.5223385817607027,
+          "bypass_vs_observed_unshifted": 0.5680494637161269
+        },
+        "user_equilibrium": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 22.122222222222224,
+          "bypass_vs_observed_shifted": 0.5847283406754772,
+          "bypass_vs_observed_unshifted": 0.6358990737783456
+        },
+        "capped_user_equilibrium": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 22.122222222222224,
+          "bypass_vs_observed_shifted": 0.5847283406754772,
+          "bypass_vs_observed_unshifted": 0.6358990737783456
+        },
+        "system_optimal": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 22.122222222222224,
+          "bypass_vs_observed_shifted": 0.5847283406754772,
+          "bypass_vs_observed_unshifted": 0.6358990737783456
+        },
+        "capped_system_optimal": {
+          "predicted_waiting_ships": 0.0,
+          "predicted_bypass_ships_per_day": 22.122222222222224,
+          "bypass_vs_observed_shifted": 0.5847283406754772,
+          "bypass_vs_observed_unshifted": 0.6358990737783456
+        }
+      }
+    }
+  }
+}

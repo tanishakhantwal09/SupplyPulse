@@ -906,6 +906,61 @@ Shekou or Chiwan is invisible (observed: both fell), and Hong Kong is not a cand
 **Future work (from E2):** a wait/skip option for port closures, and terminal-level nodes for multi-terminal ports
 (e.g. Yantian, Shekou and Chiwan as separate nodes instead of one "Port of Shenzhen").
 
+### Case study E5: Red Sea / Houthi, Suez to Cape, 15 Dec 2023 - 13 Mar 2024 (9 Dec 2026)
+
+File: `experiments/results/case_study_E5.json` (commit 4fbdef7, git_dirty false, seed 42, no LLM; PortWatch history
+checked against its manifest). Protocol and addendum above; nothing was changed after the run.
+
+**Observed (IMF PortWatch):**
+- Suez (chokepoint1): window mean 48.74 transits/day. Baselines: one year earlier (15 Dec 2022 - 14 Mar 2023,
+  primary) 70.87/day; 28-day (17 Nov - 14 Dec 2023, flagged: Houthi attacks from 19 Nov, Panama cuts) 75.71/day.
+  Measured closure share **0.312** (primary; 0.356 vs the 28-day baseline). Missing transits over the 90 days =
+  **1,991 ships** (reported as missing transits, not a queue: the disruption has no reopening).
+- Cape of Good Hope (chokepoint7): baseline (15 Dec 2022 - 14 Mar 2023, not shifted) 41.49/day; shifted window
+  (25 Dec 2023 - 23 Mar 2024) 79.32/day, so **37.83 extra transits/day** (unshifted window: 34.79).
+- Bab el-Mandeb (chokepoint4, for information): window 40.19/day vs 71.50 one year earlier and 77.11 in the 28 days
+  before.
+- Capacity period 15 Dec 2022 - 14 Dec 2023 (flagged: Panama drought from Jul 2023): Suez C = p95 89.0/day,
+  L = 73.78/day, μ = 15.22; stated capacity C 97, μ 23.22. Durban C 11.0, utilisation 0.643; Cape Town C 6.0, 0.448
+  (40 zero days).
+
+**Model** (diverted ships = 70.87 × 0.312 = 22.12/day; 133 ships for 144 h, 1,991 for the 90-day perfect
+foresight). Cape ships/day are compared with the observed extra Cape transits/day: 37.83 shifted (34.79 unshifted).
+
+| Run | Strategy | Waiting ships | Cape ships/day | ÷ observed 37.83 (34.79) | Travel (d) |
+|---|---|---|---|---|---|
+| Main (144 h, p95, μ 15.22) | SupplyPulse (capped UE) = uncapped UE | 133.0 | 0 | 0 (0) | 7.370 |
+| | Capped SO = uncapped SO | 88.1 | 7.49 | 0.20 (0.22) | 6.871 |
+| | Free-capacity split | 7.3 | 20.37 | 0.54 (0.59) | 8.535 |
+| | Nearest/wait | 133.0 | 0 | 0 (0) | 7.370 |
+| Perfect foresight (90 days, p95) | SupplyPulse (capped UE) = uncapped UE | 0 | 22.12 | 0.58 (0.64) | 8.786 |
+| | Capped SO = uncapped SO | 0 | 22.12 | 0.58 (0.64) | 8.786 |
+| | Free-capacity split | 109.2 | 20.33 | 0.54 (0.58) | 11.023 |
+| | Nearest/wait | 1,991.0 | 0 | 0 (0) | 110.412 |
+| Stated capacity (144 h, μ 23.22) | SupplyPulse = UE = capped SO = uncapped SO | 133.0 | 0 | 0 (0) | 5.864 |
+| | Free-capacity split | 10.8 | 19.80 | 0.52 (0.57) | 8.386 |
+| | Nearest/wait | 133.0 | 0 | 0 (0) | 5.864 |
+| Perfect foresight + stated | SupplyPulse = UE = capped SO = uncapped SO | 0 | 22.12 | 0.58 (0.64) | 8.786 |
+| | Free-capacity split | 161.9 | 19.76 | 0.52 (0.57) | 12.067 |
+| | Nearest/wait | 1,991.0 | 0 | 0 (0) | 87.874 |
+
+Small flows to Durban and Cape Town (free-capacity split only, about 0.6 ships/day) are not counted as Cape transits.
+
+**In words.** In reality the missing Suez traffic diverted round the Cape; nobody waited for a reopening. As stated
+in the protocol before the run, the main run (expected duration 144 h, the longest the severity rule gives) predicts
+that SupplyPulse's ships all wait: a 6-day wait looks cheaper than the 8.8-day Cape detour. This is the known limit
+of the duration rule, reported and not adjusted. With the actual duration known (perfect foresight, 90 days) every
+equilibrium strategy sends all 22.12 ships/day round the Cape, which is 0.58 of the observed Cape excess (0.64
+unshifted); the capacity measure does not change this.
+
+**E5, descriptive, added after seeing the results (not pre-registered).**
+- The observed Cape excess (37.83/day) is larger than the Suez loss the model diverts (22.12/day). Part of it is ships
+  avoiding the Panama Canal in the same months (flagged in the protocol); also, Bab el-Mandeb lost about 31
+  transits/day against about 22 at Suez, so some Red Sea traffic that never used Suez (e.g. Gulf - Europe via the
+  Red Sea ports) may also have gone round the Cape. The model's demand comes from the Suez loss only.
+- The predicted ÷ observed ratio below 1 in the perfect-foresight run therefore does not mean the model diverts too
+  few of the ships it was given: it diverts all of them.
+
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
 Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.py`) with the **extra-delay baseline of
