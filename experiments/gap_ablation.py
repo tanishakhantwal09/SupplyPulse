@@ -44,7 +44,7 @@ import os
 from agents import carbon, confidence, demand, evaluation, port_capacity, wardrop
 from agents.evaluation import fair_port  # noqa: F401  (kept as ga.fair_port)
 from agents import route_optimization_agent as route
-from agents.reference_data import port_by_id
+from agents.reference_data import port_by_id, ports
 from experiments import common
 
 # ── M/G/1 (Pollaczek-Khinchine) ──────────────────────────────────────────────
@@ -74,7 +74,10 @@ SUPPLYPULSE_STRATEGY = "capped_user_equilibrium"
 METRICS = ["planned_overload_share", "queued_share", "travel_time_days", "port_time_days", "travel_time_no_queue_days",
            "waiting_ships", "avg_wait_of_waiting_days", "unplaceable_ships", "system_total_time",
            "unstable_queue_share", "mg1_wait_days_stable_ports", "excess_demand_share", "max_utilisation",
-           "co2_tonnes", "ets_cost_usd", "ports_used"]
+           "co2_tonnes", "ets_cost_usd", "ports_used",
+           # 9 Dec 2026: queued_share split into queued at receiving ports and waiting at a closed canal (B24)
+           "queued_at_ports_share", "waiting_at_canal_share"]
+DEVIATION_TOL_DAYS = 1e-6   # numerical: a gain smaller than this (about 0.1 s) counts as no gain
 
 
 def mg1_wait_days(arrivals_per_day, capacity_per_day, scv=SERVICE_TIME_SCV):
@@ -125,6 +128,30 @@ def _excess(demand, flows):
     return gap if gap > 1e-9 * max(demand, 1.0) else 0.0
 
 
+def deviation_by_waiting(alts, flows):
+    """Self-enforcement at a closed canal (9 Dec 2026): of the ships the plan sends to a non-wait option (bypass or a
+    port), the share whose wait cost at the plan's own solution is lower than the cost of the option they were sent
+    to, and their mean gain from switching to waiting (days). Costs are the model's link costs (what the ships plan
+    with): wait = D/2 + x_w D/(2 mu) at the plan's waiting flow x_w; bypass = its extra time. None for port events."""
+    w = next((i for i, a in enumerate(alts) if a.get("wait")), None)
+    if w is None:
+        return {"bypass_ships_per_day": None, "bypass_gain_by_waiting_share": None,
+                "bypass_mean_gain_by_waiting_days": None}
+    c_wait = wardrop.travel_time(route.to_link(alts[w]), flows[w])
+    sent = gaining = gain_x = 0.0
+    for i, (a, x) in enumerate(zip(alts, flows)):
+        if i == w or x <= 0:
+            continue
+        gain = wardrop.travel_time(route.to_link(a), x) - c_wait
+        sent += x
+        if gain > DEVIATION_TOL_DAYS:
+            gaining += x
+            gain_x += gain * x
+    return {"bypass_ships_per_day": sent,
+            "bypass_gain_by_waiting_share": gaining / sent if sent > 0 else None,
+            "bypass_mean_gain_by_waiting_days": gain_x / gaining if gaining > 0 else None}
+
+
 def evaluate_allocation(alts, flows, vessels, origin_cc, year, demand_per_day=None, duration_hours=24,
                         scv=None):
     """Metrics for one allocation (flows = ships per day the strategy places immediately).
@@ -165,6 +192,8 @@ def evaluate_allocation(alts, flows, vessels, origin_cc, year, demand_per_day=No
     return {
         "planned_overload_share": ev["planned_overload_share"],   # (a) plan sends ships above C_i at allocation
         "queued_share": ev["queued_share"],                       # (b) ships that wait (Newell queue at C_i)
+        "queued_at_ports_share": ev["queued_at_ports_share"],     # (b1) of which queued at receiving ports
+        "waiting_at_canal_share": ev["waiting_at_canal_share"],   # (b2) of which waiting at a closed canal
         "travel_time_days": ev["travel_time_days"],               # ALL placeable ships, queue wait included
         "port_time_days": ev["port_time_days"],
         "travel_time_no_queue_days": ev["travel_time_no_queue_days"],
@@ -183,6 +212,7 @@ def evaluate_allocation(alts, flows, vessels, origin_cc, year, demand_per_day=No
         "ports_used": sum(1 for n in all_ships if n > 0),
         "ports": {a["name"]: n for a, n in zip(alts, ships) if n > 0},
         "ports_all_ships": {a["name"]: n for a, n in zip(alts, all_ships) if n > 0},
+        **deviation_by_waiting(alts, flows),
     }
 
 
@@ -264,6 +294,69 @@ def relevance_filter(df, relevance_file, threshold=None):
                  "relevance_status": "SENSITIVITY run (Tanisha, 8 Dec 2026): the main results are not filtered"}
 
 
+CANAL_IDS = frozenset(p["port_id"] for p in ports() if p.get("port_type") in route.CANAL_PORT_TYPES)
+SO_REFERENCE = "capped_system_optimal"
+
+
+def _mean(rows, strategy, key, weight="events"):
+    pairs = [(r[weight], r[strategy][key]) for r in rows if r[strategy][key] is not None]
+    total = sum(w for w, _ in pairs)
+    return sum(w * v for w, v in pairs) / total if total else None
+
+
+def price_of_anarchy(rows, weight="events"):
+    """SupplyPulse (capped UE) mean travel time / capped SO mean travel time, port events and canal events apart,
+    with the canal events by duration (9 Dec 2026)."""
+    def ratio(rs):
+        ue, so = _mean(rs, SUPPLYPULSE_STRATEGY, "travel_time_days", weight), _mean(rs, SO_REFERENCE,
+                                                                                    "travel_time_days", weight)
+        return {"supplypulse_travel_days": ue, "capped_so_travel_days": so,
+                "ratio": ue / so if ue is not None and so else None, "n": len(rs)}
+    port = [r for r in rows if r["port_id"] not in CANAL_IDS]
+    canal = [r for r in rows if r["port_id"] in CANAL_IDS]
+    return {"port_events": ratio(port), "canal_events": ratio(canal),
+            "canal_by_duration_hours": {str(h): ratio([r for r in canal if r["duration_hours"] == h])
+                                        for h in sorted({r["duration_hours"] for r in canal}, reverse=True)}}
+
+
+def self_enforcement(rows, strategies=None, weight="events"):
+    """Canal events: per strategy, the share of bypass/port ships that would gain by waiting at the plan's own
+    solution, and their mean gain (days), weighted by events x ships per day (9 Dec 2026)."""
+    out = {}
+    for s in strategies or STRATEGIES:
+        sent = gaining = gain = 0.0
+        for r in rows:
+            m = r[s]
+            if r["port_id"] not in CANAL_IDS or not m["bypass_ships_per_day"]:
+                continue
+            x = r[weight] * m["bypass_ships_per_day"]
+            g = x * (m["bypass_gain_by_waiting_share"] or 0.0)
+            sent, gaining = sent + x, gaining + g
+            gain += g * (m["bypass_mean_gain_by_waiting_days"] or 0.0)
+        out[s] = {"share_that_would_gain_by_waiting": gaining / sent if sent else None,
+                  "mean_gain_days": gain / gaining if gaining else None}
+    return out
+
+
+def canal_decomposition(rows, evaluate, weight="events", strategies=None):
+    """Old vs new canal travel time split into the bypass redefinition and the wait option (9 Dec 2026):
+    A = before 9 Dec (great-circle distance to the bypass marker, no wait option), B = extra-time bypass, no wait
+    option, C = extra-time bypass + wait option (the current model). evaluate(row) re-scores one canal row."""
+    canal = [r for r in rows if r["port_id"] in CANAL_IDS]
+    if not canal:
+        return None
+    with route.canal_model(wait=False, extra_time_bypass=False):
+        a_rows = [{**r, **evaluate(r)} for r in canal]
+    with route.canal_model(wait=False, extra_time_bypass=True):
+        b_rows = [{**r, **evaluate(r)} for r in canal]
+    out = {}
+    for s in strategies or STRATEGIES:
+        a, b, c = (_mean(x, s, "travel_time_days", weight) for x in (a_rows, b_rows, canal))
+        out[s] = {"A_before_9_dec": a, "B_extra_time_bypass_no_wait": b, "C_current": c,
+                  "from_bypass_redefinition": b - a, "from_waiting": c - b}
+    return out
+
+
 def run(df, enforce_gate, radius_nm=None, scv=None, strategies=None, demand_source="portwatch", closure_share=None):
     """Run the ablation on a dataframe of development events."""
     common.require_gate_setting(enforce_gate)
@@ -292,6 +385,11 @@ def run(df, enforce_gate, radius_nm=None, scv=None, strategies=None, demand_sour
         "events_skipped": int(sum(s["events"] for s in skipped)),
         "distinct_cases": len(rows),
         "summary_event_weighted": summarise(rows, strategies),
+        "price_of_anarchy": price_of_anarchy(rows) if not strategies else None,
+        "canal_self_enforcement": self_enforcement(rows, strategies),
+        "canal_decomposition": canal_decomposition(
+            rows, lambda r: evaluate_case(r["port_id"], r["severity"], r["vessels"], r["duration_hours"], r["year"],
+                                          radius_nm, scv, strategies), strategies=strategies),
         "gate_split_by_severity": gate_split,
         "demand_source_events_all": demand_counts,
         "demand_source_events_used": {k: int(v) for k, v in used["demand_source"].value_counts().items()},

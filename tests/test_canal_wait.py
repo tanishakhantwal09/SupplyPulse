@@ -262,3 +262,43 @@ def test_sweep_canal_table_has_both_capacities_and_wait_share():
     for table in (c, c["stated_capacity"]):
         assert all(0.0 <= v <= 1.0 + 1e-9 for v in table["wait_share"].values())
         assert table["wait_share"]["nearest"] == pytest.approx(1.0)
+
+
+# ── queued split, self-enforcement, price of anarchy, decomposition (9 Dec 2026) ──
+def test_queued_split_adds_up():
+    for pid in (SUEZ, "P001"):
+        out = gap_ablation.evaluate_case(pid, "critical", 300, 144, 2026)
+        for s in gap_ablation.STRATEGIES:
+            m = out[s]
+            assert m["queued_at_ports_share"] + m["waiting_at_canal_share"] == pytest.approx(m["queued_share"])
+            if pid == "P001":
+                assert m["waiting_at_canal_share"] == 0.0
+
+
+def test_self_enforcement_ue_zero_so_positive():
+    out = gap_ablation.evaluate_case(SUEZ, "critical", 300, 144, 2026)
+    assert out["capped_user_equilibrium"]["bypass_gain_by_waiting_share"] == 0.0     # UE: no one gains by waiting
+    so = out["capped_system_optimal"]
+    assert so["bypass_gain_by_waiting_share"] == pytest.approx(1.0)                   # SO: every bypass ship would
+    assert so["bypass_mean_gain_by_waiting_days"] > 0                                 # gain by waiting instead
+    port = gap_ablation.evaluate_case("P001", "critical", 300, 144, 2026)["capped_system_optimal"]
+    assert port["bypass_gain_by_waiting_share"] is None
+
+
+def test_price_of_anarchy_split():
+    def row(pid, ue, so, h=144.0, ev=1):
+        return {"port_id": pid, "duration_hours": h, "events": ev,
+                "capped_user_equilibrium": {"travel_time_days": ue}, "capped_system_optimal": {"travel_time_days": so}}
+    rows = [row("P001", 2.0, 2.0), row(SUEZ, 6.0, 5.0, 144.0), row(SUEZ, 3.0, 3.0, 12.0, ev=3)]
+    p = gap_ablation.price_of_anarchy(rows)
+    assert p["port_events"]["ratio"] == pytest.approx(1.0)
+    assert p["canal_events"]["ratio"] == pytest.approx((6 + 9) / 4 / ((5 + 9) / 4))
+    assert p["canal_by_duration_hours"]["144.0"]["ratio"] == pytest.approx(1.2)
+
+
+def test_decomposition_reproduces_the_model_before_9_dec():
+    """A (no wait option, great-circle bypass) gives the promoted pre-9-Dec Suez table value (10.331 d, 0a2625f)."""
+    with route.canal_model(wait=False, extra_time_bypass=False):
+        a = gap_ablation.evaluate_case(SUEZ, "critical", 247, 144, 2026)
+    assert a["capped_user_equilibrium"]["travel_time_days"] == pytest.approx(10.331, abs=5e-4)
+    assert route._CANAL_MODEL == {"wait": True, "extra_time_bypass": True}           # restored afterwards

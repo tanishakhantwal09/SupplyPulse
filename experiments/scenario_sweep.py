@@ -32,7 +32,8 @@ from agents import route_optimization_agent as route
 from agents.enrichment_rules import DURATION_MAP
 from agents.reference_data import port_by_id, ports
 from experiments import common
-from experiments.gap_ablation import STRATEGIES, SUPPLYPULSE_STRATEGY, evaluate_case, summarise
+from experiments.gap_ablation import (STRATEGIES, SUPPLYPULSE_STRATEGY, canal_decomposition, evaluate_case,
+                                      price_of_anarchy, self_enforcement, summarise)
 
 CLOSURE_SHARES = (1.0, 0.5, 0.25)
 SEVERITIES = tuple(DURATION_MAP)            # critical, high, medium, low -> 144, 72, 36, 12 h
@@ -101,6 +102,7 @@ def canal_table(rows):
                               for h in sorted({r["duration_hours"] for r in rs}, reverse=True)}}
     return {"summary_equal_weights": summarise(rows),
             "wait_share": {s: statistics.mean(wait_share(r, s) for r in rows) for s in STRATEGIES},
+            "self_enforcement": self_enforcement(rows),
             "by_canal": by_canal}
 
 
@@ -139,6 +141,7 @@ def run(port_ids=None, shares=CLOSURE_SHARES, severities=SEVERITIES, canal_ids=C
         "scenarios": len(rows), "ports": len(port_ids), "closure_shares": list(shares),
         "durations_hours": [DURATION_MAP[s] for s in severities],
         "summary": summaries(rows),
+        "price_of_anarchy": price_of_anarchy(rows + canal_rows),
         "summary_without_fallback_ports": summaries(no_fb),
         "by_closure_share": {str(sh): summarise([r for r in rows if r["closure_share"] == sh]) for sh in shares},
         "by_duration_hours": {str(DURATION_MAP[s]): summarise([r for r in rows if r["severity"] == s])
@@ -157,7 +160,10 @@ def run(port_ids=None, shares=CLOSURE_SHARES, severities=SEVERITIES, canal_ids=C
         "canals_and_straits": {"note": "separate table, NOT in the main summary", "scenarios": len(canal_rows),
                                "strategy_labels": {"nearest": "nearest/wait"},
                                "capacity": "p95 of daily transits (main)", "canal_room": room_p95,
-                               **canal_table(canal_rows), "cases": canal_rows,
+                               **canal_table(canal_rows),
+                               "decomposition": canal_decomposition(
+                                   canal_rows, lambda r: scenario_row(r["port_id"], r["severity"], r["closure_share"])),
+                               "cases": canal_rows,
                                "stated_capacity": {"capacity": "stated canal capacity (sensitivity)",
                                                    "stated": dict(port_capacity.CANAL_STATED_CAPACITY),
                                                    "canal_room": room_stated, **canal_table(stated_rows),

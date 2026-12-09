@@ -11,6 +11,7 @@ The old free-capacity split is kept only as an ablation strategy ("free-capacity
 """
 import json
 import math
+from contextlib import contextmanager
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from rich import box
@@ -87,6 +88,20 @@ BYPASS_EXTRA_NM = {
 # extra distance (ASSUMPTION). Port alternatives of a canal (e.g. Durban for Suez) keep their great-circle distance
 # from the canal (a different endpoint; limitation, OPEN_ITEMS B24).
 WAIT_LINK_TYPE = "wait_at_canal"
+# Analysis switches (the old-vs-new decomposition of the canal change only; both True in every normal run).
+_CANAL_MODEL = {"wait": True, "extra_time_bypass": True}
+
+
+@contextmanager
+def canal_model(wait=True, extra_time_bypass=True):
+    """Temporarily switch off the wait option and/or the extra-time bypass (great-circle distance to the bypass
+    marker, as before 9 Dec 2026). For the decomposition of the canal change only."""
+    saved = dict(_CANAL_MODEL)
+    _CANAL_MODEL.update(wait=wait, extra_time_bypass=extra_time_bypass)
+    try:
+        yield
+    finally:
+        _CANAL_MODEL.update(saved)
 
 # A2 (28 Nov 2026): utilisation ceiling for the capacity-constrained equilibrium.
 RHO_MAX = 0.95  # ASSUMPTION: keeps the M/G/1 queue stable (rho < 1); no source yet (BUILD_PLAN 5).
@@ -333,7 +348,8 @@ def plan_routes(disrupted_port_id, severity, vessels_affected=0, duration_hours=
             continue  # cannot receive ships
         distance = haversine_nm(disrupted["lat"], disrupted["lon"], alt["lat"], alt["lon"])
         sailing = distance / SAILING_SPEED_NM_PER_DAY
-        canal_bypass = disrupted.get("port_type") in CANAL_PORT_TYPES and kind == "open_ocean_bypass"
+        canal_bypass = (disrupted.get("port_type") in CANAL_PORT_TYPES and kind == "open_ocean_bypass"
+                        and _CANAL_MODEL["extra_time_bypass"])
         if canal_bypass:
             # EXTRA time relative to transiting the canal (see BYPASS_EXTRA_NM).
             distance = BYPASS_EXTRA_NM.get((disrupted["port_id"], alt["port_id"]), distance)
@@ -363,7 +379,7 @@ def plan_routes(disrupted_port_id, severity, vessels_affected=0, duration_hours=
             "port_utilization": utilization,
             "utilization_source": util_source,
         })
-    if disrupted.get("port_type") in CANAL_PORT_TYPES:
+    if disrupted.get("port_type") in CANAL_PORT_TYPES and _CANAL_MODEL["wait"]:
         alternates.append(wait_alternative(disrupted, duration_hours))
     if not alternates:
         raise NoAlternatesError(f"No usable alternate port for {disrupted['name']}")

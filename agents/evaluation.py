@@ -61,7 +61,7 @@ def evaluate(alts, flows, demand_per_day, days):
     placed_flow = sum(flows)
     scale = demand_per_day / placed_flow if placed_flow > 0 else 0.0
     served = [x * scale for x in flows]
-    n_all = sail_port = port = E = EW = unplaceable = planned_over = 0.0
+    n_all = sail_port = port = E = EW = unplaceable = planned_over = canal_E = 0.0
     max_vc = None
     per_port = {}
     for a, x, x_plan in zip(alts, served, flows):
@@ -77,6 +77,8 @@ def evaluate(alts, flows, demand_per_day, days):
             port += f["port_days"]
             E += f["E"]
             EW += f["EW"]
+            if a.get("wait"):
+                canal_E += f["E"]
         if a["congested"]:
             max_vc = f["offered_vc"] if max_vc is None else max(max_vc, f["offered_vc"])
             if (a["port_capacity"] * a["port_utilization"] + x_plan) / a["port_capacity"] > 1:
@@ -89,7 +91,10 @@ def evaluate(alts, flows, demand_per_day, days):
         "waiting_ships": E,
         "avg_wait_of_waiting_days": EW / E if E > 0 else 0.0,
         "total_waiting_ship_days": EW,
-        "queued_share": E / all_ships if all_ships > 0 else 0.0,
+        "queued_share": E / all_ships if all_ships > 0 else 0.0,           # combined (kept for comparison)
+        # split (9 Dec 2026): ships queued at receiving ports vs ships waiting at a closed canal (OPEN_ITEMS B24)
+        "queued_at_ports_share": (E - canal_E) / all_ships if all_ships > 0 else 0.0,
+        "waiting_at_canal_share": canal_E / all_ships if all_ships > 0 else 0.0,
         "planned_overload_share": planned_over / demand_per_day if demand_per_day > 0 else 0.0,
         "unplaceable_ships": unplaceable,
         "max_offered_vc": max_vc,
