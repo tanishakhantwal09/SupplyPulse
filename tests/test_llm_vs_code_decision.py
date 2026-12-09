@@ -190,7 +190,7 @@ def test_run_records_resume_and_pilot(tmp_path):
     cases = [_case(), _case(port_id="P001", vessels=500)]
     path = tmp_path / "runs.jsonl"
     fake = FakeLLM(_script_for(cases, 4))
-    assert m.run(fake, cases, pilot_only=False, used_elsewhere=0, max_runs=3, path=path, git=GIT) == 3
+    assert m.run(fake, cases, pilot_only=True, used_elsewhere=0, max_runs=3, path=path, git=GIT) == 3
     recs = m.load_records(path)
     assert len(recs) == 6 and [r["pilot"] for r in recs] == [True] * 6
     r = recs[1]
@@ -201,7 +201,19 @@ def test_run_records_resume_and_pilot(tmp_path):
     assert all(x["valid"] and x["agreement"]["share_overlap"] == 1.0 for x in recs)
     # resume: only the 4th case-repeat is left
     assert m.run(fake, cases, pilot_only=False, used_elsewhere=0, path=path, git=GIT) == 1
-    assert len(m.load_records(path)) == 8 and not fake.script
+    recs = m.load_records(path)
+    assert len(recs) == 8 and not fake.script and [r["pilot"] for r in recs[6:]] == [False, False]
+
+
+def test_runs_under_an_old_prompt_are_run_again(tmp_path, monkeypatch):
+    cases = [_case()]
+    path = tmp_path / "runs.jsonl"
+    m.run(FakeLLM(_script_for(cases, 1)), cases, pilot_only=True, used_elsewhere=0, max_runs=1, path=path, git=GIT)
+    monkeypatch.setattr(m, "SYSTEM_PROMPT", m.SYSTEM_PROMPT + " (changed after the pilot)")
+    fake = FakeLLM(_script_for(cases, 1))
+    assert m.run(fake, cases, pilot_only=False, used_elsewhere=0, max_runs=1, path=path, git=GIT) == 1
+    recs, kept = m.usable_records(m.load_records(path))
+    assert kept is False and all(not r["pilot"] for r in recs) and len(recs) == 2
 
 
 def test_dirty_tree_is_refused(tmp_path):
@@ -264,3 +276,19 @@ def test_dry_run_estimate():
 
 def test_prompt_and_parser_hashes_are_stable():
     assert m.prompt_template_hash() == m.prompt_template_hash() and len(m.parser_hash()) == 64
+
+
+def test_api_failure_stops_without_a_record(tmp_path):
+    path = tmp_path / "runs.jsonl"
+    fake = FakeLLM([RuntimeError("401 invalid api key")])
+    assert m.run(fake, [_case()], False, 0, path=path, git=GIT) == 0
+    assert m.load_records(path) == []
+
+
+def test_empty_answer_is_broken_json(tmp_path):
+    path = tmp_path / "runs.jsonl"
+    c = _case()
+    plan = json.dumps({"allocation": m.code_plan(c, _alts(c))["allocation"], "reason": "x"})
+    m.run(FakeLLM([_msg(""), _msg(plan)]), [c], False, 0, max_runs=1, path=path, git=GIT)
+    r = m.load_records(path)[0]
+    assert r["status"] == "empty_answer" and r["invalid_reasons"] == ["broken_json"]

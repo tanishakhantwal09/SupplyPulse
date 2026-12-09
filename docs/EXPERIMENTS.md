@@ -1231,7 +1231,7 @@ and C (arm A is deterministic: once per case).
 
 **Metrics.** Each with a 95% bootstrap confidence interval (percentile, 2,000 resamples, seed 42; cases are resampled
 with both repeats, because repeats of one case are not independent).
-- Invalid rate, over ALL runs: broken JSON (or no answer after retries), unknown option name, wrong ship total, a
+- Invalid rate, over ALL runs: broken JSON (an empty answer counts as broken JSON), unknown option name, wrong ship total, a
   port above 95% of capacity or above capacity (per day, with its current use). Each invalid plan is a failure.
   Whole-ship rule (fixed 9 Dec 2026, before any run): a port's cap over the event is ceil(room per day × event
   days) ships, shown to the LLM as "max ships"; rounding up allows less than one ship of rounding, the same for
@@ -1250,7 +1250,10 @@ the prompt-template hash and parser hash stored in every run record. No prompt c
 
 **Records.** Every run record and result file holds the model, temperature, reasoning_effort, max_tokens, the
 prompt-template hash, the parser hash, the SHA-256 of the exact prompt, the git commit and git_dirty (Groq calls are
-refused on a dirty tree). Runs are saved one by one, so a day can stop and the next day resumes.
+refused on a dirty tree). Runs are saved one by one, so a day can stop and the next day resumes. An API failure
+after the retries (no response: bad key, network, rate limit) stops the run without a record and is resumed
+later: it is not the model's answer (fixed 9 Dec 2026, before any run). Only runs made with `--pilot` are pilot
+runs; a run counts as done only under the current prompt template and parser.
 
 **Token budget.** Never above 180K tokens a day: the script stops before a run that would take the day's total
 (this experiment's runs that day plus tokens declared used elsewhere that day) past 175K. `--dry-run` prints the

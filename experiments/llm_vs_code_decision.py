@@ -388,13 +388,10 @@ def run_one(llm, case, repeat, arm, pilot, git, sleep=time.sleep):
            "reasoning_effort": llm_utils.REASONING_EFFORT, "max_tokens": MAX_TOKENS,
            "prompt_template_hash": prompt_template_hash(), "parser_hash": parser_hash(), **git,
            "utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-    try:
-        text, tool_called, calls, tokens, sources, user = run_llm_arm(llm, case, alts, arm, sleep)
-        status = "answered"
-    except llm_utils.LLMError as e:
-        text, tool_called, calls, tokens, sources, user = "", False, 0, {"input": 0, "output": 0, "reasoning": 0,
-                                                                         "cached_input": 0}, "", ""
-        status = f"llm_error: {e}"[:300]
+    # An API failure after the retries (no response: bad key, network, rate limit) raises LLMError and stops the run
+    # WITHOUT a record, so it is resumed later; it is not the model's answer. An empty answer is broken JSON.
+    text, tool_called, calls, tokens, sources, user = run_llm_arm(llm, case, alts, arm, sleep)
+    status = "answered" if text else "empty_answer"
     plan = parse_plan(text)
     invalid = validate_plan(plan, case, alts)
     rec.update({"status": status, "text": text, "prompt_sha256": sha256_text(system_prompt(arm) + "\n" + user),
@@ -421,17 +418,22 @@ def append_record(rec, path=RECORDS):
 
 
 def run(llm, cases, pilot_only, used_elsewhere, max_runs=None, path=RECORDS, sleep=time.sleep, git=None):
-    """Run the next case-repeats not yet saved (both LLM arms each), within the daily guard."""
+    """Run the next case-repeats not yet saved (both LLM arms each), within the daily guard. Records are marked as
+    pilot only when run with pilot_only (the first PILOT_CASE_REPEATS case-repeats)."""
     if git is None:
         state = common.capture_git_state()
         git = {"git_commit": state["commit"], "git_dirty": state["dirty"]}
     if git["git_dirty"] is not False:
         raise SystemExit("git tree is dirty: commit first (Groq runs are refused on a dirty tree)")
-    done = {(r["case_id"], r["repeat"], r["arm"]) for r in load_records(path)}
+    # Done = saved under the CURRENT prompt template and parser; after a change, earlier runs are not reused (the
+    # pilot rule then excludes the pilot runs and the same case-repeats run again as main runs).
+    tpl, prs = prompt_template_hash(), parser_hash()
+    done = {(r["case_id"], r["repeat"], r["arm"]) for r in load_records(path)
+            if r["prompt_template_hash"] == tpl and r["parser_hash"] == prs}
     order = run_order(cases)
     todo = order[:PILOT_CASE_REPEATS] if pilot_only else order
     n = 0
-    for i, (case, repeat) in enumerate(todo):
+    for case, repeat in todo:
         arms = [a for a in LLM_ARMS if (case["case_id"], repeat, a) not in done]
         if not arms:
             continue
@@ -444,7 +446,11 @@ def run(llm, cases, pilot_only, used_elsewhere, max_runs=None, path=RECORDS, sle
             print(f"stopped: {used:,} tokens used today + up to {worst:,.0f} for the next run > {DAILY_LIMIT:,}")
             break
         for arm in arms:
-            rec = run_one(llm, case, repeat, arm, pilot=i < PILOT_CASE_REPEATS, git=git, sleep=sleep)
+            try:
+                rec = run_one(llm, case, repeat, arm, pilot=pilot_only, git=git, sleep=sleep)
+            except llm_utils.LLMError as e:
+                print(f"stopped: API failure after retries ({e}); nothing saved for this run, resume later")
+                return n
             append_record(rec, path)
             print(f"{case['case_id']} r{repeat} {arm:<9} valid={rec['valid']} {rec['invalid_reasons']} "
                   f"tokens {rec['tokens']['input']}+{rec['tokens']['output']}")
