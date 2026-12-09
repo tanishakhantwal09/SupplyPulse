@@ -72,30 +72,62 @@ def test_validator_finds_each_kind_of_invalid_plan():
     assert m.validate_plan(None, c, alts) == ["broken_json"]
     assert m.validate_plan({"allocation": {"Port of Atlantis": 34}}, c, alts) == ["unknown_option"]
     assert m.validate_plan({"allocation": {"Port of Antwerp-Bruges": 33}}, c, alts) == ["wrong_total"]
-    over95 = felix["max_ships"] + 1
-    assert over95 <= felix["max_ships_at_capacity"]
+    assert felix["room_below_95_ships"] == pytest.approx(13.92, abs=0.01)
+    over95 = 14                                                        # room 13.92: at most 13 whole ships
+    assert over95 <= felix["room_at_capacity_ships"]
     assert m.validate_plan({"allocation": {"Port of Felixstowe": over95, "Port of Antwerp-Bruges": 34 - over95}},
                            c, alts) == ["over_95"]
+    assert m.validate_plan({"allocation": {"Port of Felixstowe": 13, "Port of Antwerp-Bruges": 21}}, c, alts) == []
     big = _case(vessels=400)
     assert "over_capacity" in m.validate_plan({"allocation": {"Port of Felixstowe": 400}}, big, _alts(big))
     assert m.validate_plan({"allocation": {"Port of Antwerp-Bruges": 30, m.HOLD: 4}}, c, alts) == []
 
 
-def test_max_ships_is_room_times_days_rounded_up():
-    assert m.max_ships(2.32, 6.0) == 14          # 13.92 -> 14
-    assert m.max_ships(2.0, 6.0) == 12           # exact: no extra ship
-    assert m.max_ships(-1.0, 6.0) == 0
+def test_room_is_exact_and_the_whole_ship_limit_rounds_down():
+    assert m.room_ships(2.32, 6.0) == 13.92 and m.whole_ship_cap(13.92) == 13
+    assert m.room_ships(2.0, 6.0) == 12.0 and m.whole_ship_cap(12.0) == 12
+    assert m.room_ships(2.38, 1.0) == 2.38 and m.whole_ship_cap(2.38) == 2
+    assert m.room_ships(-1.0, 6.0) == 0.0
 
 
-def test_every_code_plan_is_valid_for_the_50_cases():
+def test_prompt_shows_exact_room_and_the_hold_rule():
+    c = _case(port_id="P036", severity="low", vessels=15, hours=12.0, year=2026)
+    user = m.build_user_prompt(c, _alts(c), "llm_alone")
+    assert "room below 95% (ships, whole event)" in user and "| 2.38 |" in user and "max ships" not in user
+    assert "2.38 allows at most 2 ships" in m.SYSTEM_PROMPT and "Hold at anchorage" in m.SYSTEM_PROMPT
+    assert "including those held at anchorage, must add up to the total" in m.SYSTEM_PROMPT
+
+
+def test_every_whole_ship_plan_is_valid_for_the_50_cases():
     cases = m.load_cases()
     assert len(cases) == 50
     assert {s: sum(c["severity"] == s for c in cases) for s in m.STRATA} == m.STRATA
     for c in cases:
         alts = _alts(c)
-        plan = m.code_plan(c, alts)
-        assert sum(plan["allocation"].values()) == c["vessels"]
-        assert m.validate_plan({"allocation": plan["allocation"], "reason": ""}, c, alts) == []
+        whole = m.whole_ship_plan(c, alts)
+        assert all(isinstance(v, int) for v in whole.values())
+        assert sum(whole.values()) == c["vessels"]
+        assert m.validate_plan({"allocation": whole, "reason": ""}, c, alts) == []
+        exact = m.code_plan(c, alts)["allocation"]
+        assert sum(exact.values()) == pytest.approx(c["vessels"])
+
+
+def test_whole_ship_plan_never_exceeds_the_room():
+    c = _case(port_id="P036", severity="low", vessels=15, hours=12.0, year=2026)
+    exact = m.code_plan(c, _alts(c))["allocation"]                        # 2.52, 2.52, 2.38, hold 7.58
+    assert exact["Port of Colon"] == pytest.approx(2.376)
+    assert m.whole_ship_plan(c, _alts(c)) == {"Port of Cape Town": 2, "Port of Callao": 2, "Port of Colon": 2,
+                                              m.HOLD: 9}
+
+
+def test_code_arm_is_the_fractional_capped_ue():
+    c = _case()
+    alts = _alts(c)
+    plan = m.code_plan(c, alts)
+    per_day = route.ships_per_day(c["vessels"], c["duration_hours"])
+    assert m.flows_from_alloc(plan["allocation"], c, alts) == pytest.approx(plan["flows"])
+    assert [v for k, v in plan["allocation"].items() if k != m.HOLD] == pytest.approx(
+        [f * c["vessels"] / per_day for f in plan["flows"] if f > 0])
 
 
 def test_case_selection_is_reproducible_and_interleaved():
@@ -126,7 +158,7 @@ def test_fair_travel_time_matches_the_gap_ablation_for_the_code_plan():
     alts = _alts(c)
     t = m.fair_travel_time(m.code_plan(c, alts)["allocation"], c, alts)
     ref = ga.evaluate_case(c["port_id"], c["severity"], c["vessels"], c["duration_hours"], c["year"])
-    assert t == pytest.approx(ref[ga.SUPPLYPULSE_STRATEGY]["travel_time_days"], rel=0.02)   # whole ships vs flows
+    assert t == pytest.approx(ref[ga.SUPPLYPULSE_STRATEGY]["travel_time_days"], rel=1e-9)   # same flows
 
 
 def test_bootstrap_is_deterministic_and_resamples_cases():
@@ -140,11 +172,11 @@ def test_bootstrap_is_deterministic_and_resamples_cases():
 # ── LLM loop with a fake LLM ──────────────────────────────────────────────────────────────────────────────────
 def test_llm_alone_is_one_call():
     c = _case()
-    fake = FakeLLM([_msg(_answer({"Port of Antwerp-Bruges": 20, "Port of Felixstowe": 14}))])
+    fake = FakeLLM([_msg(_answer({"Port of Antwerp-Bruges": 21, "Port of Felixstowe": 13}))])
     text, tool_called, calls, tokens, _, user, _ = m.run_llm_arm(fake, c, _alts(c), "llm_alone")
     assert calls == 1 and tool_called is False and fake.tools is None
     assert tokens == {"input": 100, "output": 50, "reasoning": 5, "cached_input": 0}
-    assert "max ships" in user and m.HOLD in user
+    assert "room below 95%" in user and m.HOLD in user
 
 
 def test_tool_arm_calls_the_solver_and_then_answers():
@@ -155,7 +187,9 @@ def test_tool_arm_calls_the_solver_and_then_answers():
     assert tool_called and calls == 2 and tokens["input"] == 200
     assert fake.tools == [m.TOOL_SCHEMA]
     tool_msg = fake.sent[1][-1]
-    assert json.loads(tool_msg.content)["allocation"] == m.code_plan(c, _alts(c))["allocation"]
+    result = json.loads(tool_msg.content)
+    assert result["allocation_whole_ships"] == m.whole_ship_plan(c, _alts(c))
+    assert result["ships_exact"] == {k: round(v, 2) for k, v in m.code_plan(c, _alts(c))["allocation"].items()}
     assert "Wardrop" in sources                                   # tool output counts as a number source
 
 
@@ -181,7 +215,7 @@ GIT = {"git_commit": "abc1234", "git_dirty": False}
 def _script_for(cases, n_case_repeats):
     out = []
     for c, _ in m.run_order(cases)[:n_case_repeats]:
-        plan = json.dumps({"allocation": m.code_plan(c, _alts(c))["allocation"], "reason": "As the solver."})
+        plan = json.dumps({"allocation": m.whole_ship_plan(c, _alts(c)), "reason": "As the solver."})
         out += [_msg(plan), _msg(tool_calls=[{"name": m.SOLVER_TOOL, "args": {}, "id": "t"}]), _msg(plan)]
     return out
 
@@ -198,7 +232,7 @@ def test_run_records_resume_and_pilot(tmp_path):
                 "prompt_sha256", "git_commit", "git_dirty", "tool_called"):
         assert key in r
     assert r["model"] == llm_utils.MODEL_NAME and r["temperature"] == llm_utils.TEMPERATURE
-    assert all(x["valid"] and x["agreement"]["share_overlap"] == 1.0 for x in recs)
+    assert all(x["valid"] and x["agreement_whole_ships"]["share_overlap"] == 1.0 for x in recs)
     # resume: only the 4th case-repeat is left
     assert m.run(fake, cases, pilot_only=False, used_elsewhere=0, path=path, git=GIT) == 1
     recs = m.load_records(path)
@@ -258,7 +292,10 @@ def test_report_counts_invalid_over_all_runs_and_rest_on_valid_only(tmp_path):
     res = m.report(cases, m.load_records(path))
     a = res["llm_alone"]
     assert a["runs"] == 4 and a["valid_runs"] == 3 and a["invalid_rate"] == pytest.approx(0.25)
-    assert a["invalid_reasons"]["broken_json"] == 1 and a["share_overlap"] == 1.0
+    assert a["invalid_reasons"]["broken_json"] == 1 and a["share_overlap_vs_whole_ships"] == 1.0
+    assert a["travel_time_minus_code_whole_ships"] == pytest.approx(0.0)
+    assert isinstance(a["travel_time_minus_code"], float)    # can be < 0: the UE does not minimise mean travel time
+    assert set(res) >= {"code", "code_whole_ships"}
     assert res["llm_tool"]["tool_call_rate"] == 1.0 and res["llm_tool"]["invalid_rate"] == 0.0
     assert res["settings"]["model"] == llm_utils.MODEL_NAME and res["pilot_counted"] is True
 
@@ -288,7 +325,7 @@ def test_api_failure_stops_without_a_record(tmp_path):
 def test_empty_answer_is_broken_json(tmp_path):
     path = tmp_path / "runs.jsonl"
     c = _case()
-    plan = json.dumps({"allocation": m.code_plan(c, _alts(c))["allocation"], "reason": "x"})
+    plan = json.dumps({"allocation": m.whole_ship_plan(c, _alts(c)), "reason": "x"})
     m.run(FakeLLM([_msg(""), _msg(plan)]), [c], False, 0, max_runs=1, path=path, git=GIT)
     r = m.load_records(path)[0]
     assert r["status"] == "empty_answer" and r["invalid_reasons"] == ["broken_json"]
@@ -297,7 +334,7 @@ def test_empty_answer_is_broken_json(tmp_path):
 def test_truncated_call_is_its_own_invalid_category(tmp_path):
     path = tmp_path / "runs.jsonl"
     c = _case()
-    plan = json.dumps({"allocation": m.code_plan(c, _alts(c))["allocation"], "reason": "x"})
+    plan = json.dumps({"allocation": m.whole_ship_plan(c, _alts(c)), "reason": "x"})
     cut = _msg(plan)
     cut.response_metadata = {"finish_reason": "length"}          # parses, but was cut off at max_tokens
     m.run(FakeLLM([cut, _msg(plan)]), [c], False, 0, max_runs=1, path=path, git=GIT)
@@ -312,4 +349,31 @@ def test_truncated_call_is_its_own_invalid_category(tmp_path):
 def test_raising_the_token_cap_changes_the_prompt_hash(monkeypatch):
     before = m.prompt_template_hash()
     monkeypatch.setattr(m, "MAX_TOKENS", 800)
+    assert m.prompt_template_hash() != before
+
+
+def test_number_check_counts_the_llms_own_allocation_as_sourced():
+    prompt = "Ships to allocate: 10 in total.\nPort of Callao | 2.52"
+    reason = "Send 8 ships to Callao and 2 to Savannah."
+    own = {"Port of Callao": 8, "Port of Savannah": 2}
+    assert m.number_errors(prompt, reason, own) == []
+    # a mismatch with the JSON allocation is still an error (exact match only, no 2% tolerance)
+    errs = m.number_errors(prompt, "Send 7 ships to Callao and 3 to Savannah.", own)
+    assert [e["number"] for e in errs] == ["7", "3"]
+    assert [e["number"] for e in m.number_errors(prompt, reason, {})] == ["8", "2"]
+
+
+def test_tool_code_and_cap_rule_are_in_the_template_hash(monkeypatch):
+    before = m.prompt_template_hash()
+    import inspect
+    src = inspect.getsource(m.prompt_template_hash)
+    for name in ("tool_result", "whole_ship_plan", "code_plan", "room_ships", "whole_ship_cap", "validate_plan",
+                 "run_llm_arm"):
+        assert name in src
+    real = inspect.getsource
+
+    def changed(obj):
+        out = real(obj)
+        return out + "# changed" if obj is m.tool_result else out
+    monkeypatch.setattr(m.inspect, "getsource", changed)
     assert m.prompt_template_hash() != before

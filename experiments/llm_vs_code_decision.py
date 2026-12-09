@@ -28,7 +28,7 @@ from agents import route_optimization_agent as route
 from agents.reference_data import port_by_id
 from experiments import common
 from experiments import gap_ablation as ga
-from experiments.llm_number_check import check_text
+from experiments.llm_number_check import check_text, find_numbers, normalise
 
 ARMS = ("code", "llm_alone", "llm_tool")
 LLM_ARMS = ("llm_alone", "llm_tool")
@@ -57,16 +57,18 @@ SYSTEM_PROMPT = """You plan where ships go when a port, canal or strait is disru
 Allocate EVERY ship to exactly one option from the table. Rules:
 - Use only option names from the table, written exactly as shown.
 - The ships you allocate must add up to the total given.
-- A port may not go above 95% of its daily capacity: send a port at most its "max ships" (its room below 95% per
-  day times the event days, rounded up to a whole ship).
+- A port may not go above 95% of its capacity: the ships you send to a port must not be more than its "room below
+  95%" (ships over the whole event). Ships are whole, so a room of 2.38 allows at most 2 ships.
 - Open-ocean routes and waiting at a canal have no capacity limit.
-- "Hold at anchorage" keeps ships offshore until a port has room; use it only for ships that do not fit anywhere.
+- Ships that do not fit as whole ships go to "Hold at anchorage" (they wait offshore until a port has room). The
+  ships you allocate, including those held at anchorage, must add up to the total.
 - Aim for the shortest travel time for the ships overall.
 Answer with JSON only, no other text:
 {"allocation": {"<option name>": <whole number of ships>, ...}, "reason": "<one sentence>"}"""
 
 TOOL_PROMPT = (f"\nYou may call the tool {SOLVER_TOOL} once to get the solver's allocation (capacity-constrained "
                "equilibrium) before you answer.")
+
 
 TOOL_SCHEMA = {"type": "function", "function": {
     "name": SOLVER_TOOL,
@@ -79,10 +81,14 @@ def _fmt(x, nd=2):
     return "-" if x is None else f"{x:.{nd}f}"
 
 
-def max_ships(room_per_day, days):
-    """Whole-ship cap at a port over the event: ceil(room per day x days), at least 0. Rounding up allows less than
-    one ship of rounding, the same for the code's plan and the LLM's (the code's whole ships come from rounding)."""
-    return max(0, math.ceil(room_per_day * days - 1e-9))
+def room_ships(room_per_day, days):
+    """Room at a port over the whole event, in ships, as shown to the LLM (2 decimals). The whole-ship limit is
+    this room: 2.38 allows 2 ships (Tanisha, 9 Dec 2026, after the pilot; replaces the rounded-up cap)."""
+    return round(max(0.0, room_per_day * days), 2)
+
+
+def whole_ship_cap(room):
+    return math.floor(room + 1e-9)
 
 
 def option_rows(alts, days):
@@ -100,8 +106,8 @@ def option_rows(alts, days):
                      "sailing_days": a.get("sailing_time_days"), "port_days": a.get("port_time_days"),
                      "capacity_per_day": C if kind == "port" else None,
                      "current_use_per_day": load if kind == "port" else None, "room_below_95_per_day": room,
-                     "max_ships": max_ships(room, days) if kind == "port" else None,
-                     "max_ships_at_capacity": max_ships(C - load, days) if kind == "port" else None,
+                     "room_below_95_ships": room_ships(room, days) if kind == "port" else None,
+                     "room_at_capacity_ships": room_ships(C - load, days) if kind == "port" else None,
                      "closure_days": a.get("closure_days") if a.get("wait") else None,
                      "canal_room_after_reopening_per_day": (C - load) if a.get("wait") else None})
     return rows
@@ -115,15 +121,14 @@ def build_user_prompt(case, alts, arm):
              "(at least 1).",
              f"Ships to allocate: {case['vessels']} in total ({route.ships_per_day(case['vessels'], case['duration_hours']):.2f} per day).",
              "", "Options (computed by code):",
-             "name | type | distance nm | sailing days | port days | capacity/day | current use/day | room below 95%/day"
-             " | max ships | closure days | canal room after reopening/day"]
+             "name | type | distance nm | sailing days | port days | capacity/day | current use/day"
+             " | room below 95% (ships, whole event) | closure days | canal room after reopening/day"]
     for r in option_rows(alts, days):
         lines.append(" | ".join([r["name"], r["type"], _fmt(r["distance_nm"], 0), _fmt(r["sailing_days"], 3),
                                  _fmt(r["port_days"], 3), _fmt(r["capacity_per_day"]), _fmt(r["current_use_per_day"]),
-                                 _fmt(r["room_below_95_per_day"]),
-                                 "-" if r["max_ships"] is None else str(r["max_ships"]), _fmt(r["closure_days"]),
+                                 _fmt(r["room_below_95_ships"]), _fmt(r["closure_days"]),
                                  _fmt(r["canal_room_after_reopening_per_day"])]))
-    lines.append(f"{HOLD} | hold | - | - | - | - | - | - | - | - | -")
+    lines.append(f"{HOLD} | hold | - | - | - | - | - | - | - | -")
     return "\n".join(lines)
 
 
@@ -136,9 +141,12 @@ def sha256_text(text):
 
 
 def prompt_template_hash():
-    """Changes when the system prompts, the tool, the prompt builder or the token cap change (pilot rule)."""
-    parts = [SYSTEM_PROMPT, TOOL_PROMPT, json.dumps(TOOL_SCHEMA, sort_keys=True), inspect.getsource(build_user_prompt),
-             inspect.getsource(option_rows), inspect.getsource(max_ships), HOLD, f"max_tokens={MAX_TOKENS}"]
+    """Changes when the system prompts, the tool (schema, loop, what it returns), the prompt builder, the cap rule or
+    the token cap change (pilot rule)."""
+    funcs = [build_user_prompt, option_rows, room_ships, whole_ship_cap, validate_plan, code_plan, whole_ship_plan,
+             tool_result, run_llm_arm]
+    parts = [SYSTEM_PROMPT, TOOL_PROMPT, json.dumps(TOOL_SCHEMA, sort_keys=True), HOLD, f"max_tokens={MAX_TOKENS}",
+             f"max_calls_tool_arm={MAX_CALLS_TOOL_ARM}"] + [inspect.getsource(f) for f in funcs]
     return sha256_text("\n".join(parts))
 
 
@@ -180,29 +188,51 @@ def validate_plan(plan, case, alts):
         n = plan["allocation"].get(r["name"], 0)
         if r["type"] != "port" or n <= 0:
             continue
-        if n > r["max_ships_at_capacity"]:
+        if n > r["room_at_capacity_ships"] + 1e-9:
             reasons.append("over_capacity")
-        elif n > r["max_ships"]:
+        elif n > r["room_below_95_ships"] + 1e-9:
             reasons.append("over_95")
     return sorted(set(reasons))
 
 
 def parser_hash():
-    return sha256_text(inspect.getsource(parse_plan) + inspect.getsource(validate_plan)
-                       + inspect.getsource(max_ships))
+    return sha256_text("".join(inspect.getsource(f) for f in (parse_plan, validate_plan, option_rows, room_ships,
+                                                               number_errors)))
 
 
 # ── code arm, agreement, evaluator ────────────────────────────────────────────────────────────────────────────
 def code_plan(case, alts):
-    """Arm A: capped user equilibrium in whole ships (largest remainder); the excess is held at anchorage."""
+    """Arm A, the reference system: the capped user equilibrium exactly as in the main results (fractional ships;
+    the excess is held at anchorage). Not checked by the whole-ship validator."""
     per_day = route.ships_per_day(case["vessels"], case["duration_hours"])
     flows = ga.allocations(alts, case["vessels"], case["duration_hours"])[ga.SUPPLYPULSE_STRATEGY]
-    placed = min(case["vessels"], round(case["vessels"] * sum(flows) / per_day)) if per_day > 0 else 0
-    ships = route.split_vessels(placed, flows)
-    alloc = {a["name"]: n for a, n in zip(alts, ships) if n > 0}
-    if case["vessels"] - placed > 0:
-        alloc[HOLD] = case["vessels"] - placed
-    return {"allocation": alloc, "flows": flows}
+    ships = {a["name"]: f * case["vessels"] / per_day for a, f in zip(alts, flows) if f > 0}
+    held = case["vessels"] - sum(ships.values())
+    if held > 1e-9:
+        ships[HOLD] = held
+    return {"allocation": ships, "flows": flows}
+
+
+def whole_ship_plan(case, alts):
+    """Reference "code (whole ships)": the code's plan in whole ships by largest remainder, never above a port's
+    room below 95% as shown to the LLM; ships that do not fit go to hold at anchorage."""
+    days = evaluation.event_days(case["duration_hours"])
+    caps = {r["name"]: (whole_ship_cap(r["room_below_95_ships"]) if r["type"] == "port" else None)
+            for r in option_rows(alts, days)}
+    exact = {k: v for k, v in code_plan(case, alts)["allocation"].items() if k != HOLD}
+    target = min(case["vessels"], round(sum(exact.values())))
+    whole = {k: int(math.floor(v + 1e-9)) if caps[k] is None else min(int(math.floor(v + 1e-9)), caps[k])
+             for k, v in exact.items()}
+    # largest remainder first; ties broken by name so the plan is reproducible
+    for k in sorted(exact, key=lambda k: (-(exact[k] - whole[k]), k)):
+        if sum(whole.values()) >= target:
+            break
+        if caps[k] is None or whole[k] + 1 <= caps[k]:
+            whole[k] += 1
+    alloc = {k: v for k, v in whole.items() if v > 0}
+    if case["vessels"] - sum(alloc.values()) > 0:
+        alloc[HOLD] = case["vessels"] - sum(alloc.values())
+    return alloc
 
 
 def shares(alloc):
@@ -233,10 +263,25 @@ def fair_travel_time(alloc, case, alts):
 
 
 def tool_result(case, alts):
+    """The solver's plan: its exact (fractional) ships, the same plan in whole ships within each port's room, and
+    each option's travel time at the solver's flows."""
     plan = code_plan(case, alts)
     times = {a["name"]: round(route.link_times(a, f)["travel_time_days"], 3) for a, f in zip(alts, plan["flows"])}
     return {"method": "capacity-constrained Wardrop user equilibrium (SupplyPulse)",
-            "allocation": plan["allocation"], "travel_time_days": times}
+            "ships_exact": {k: round(v, 2) for k, v in plan["allocation"].items()},
+            "allocation_whole_ships": whole_ship_plan(case, alts), "travel_time_days": times}
+
+
+def number_errors(sources, reason, allocation):
+    """Numbers in the reason that are neither in the prompt or tool result (2% tolerance, llm_number_check) nor an
+    exact match to a ship count in the LLM's own JSON allocation (Tanisha, 9 Dec 2026, after the pilot)."""
+    own = {float(v) for v in (allocation or {}).values()}
+    out = []
+    for e in check_text(sources, reason)["not_from_code"]:
+        nums = find_numbers(normalise(e["number"]))
+        if not (nums and not nums[0][2] and nums[0][1] in own):
+            out.append(e)
+    return out
 
 
 # ── LLM calls ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -385,6 +430,7 @@ def guard(used_today, worst_next, limit=DAILY_LIMIT):
 def run_one(llm, case, repeat, arm, pilot, git, sleep=time.sleep):
     alts = route.get_alternate_ports(case["port_id"], case["severity"], case["vessels"], case["duration_hours"])
     code = code_plan(case, alts)["allocation"]
+    code_whole = whole_ship_plan(case, alts)
     rec = {"case_id": case["case_id"], "severity": case["severity"], "repeat": repeat, "arm": arm, "pilot": pilot,
            "model": llm_utils.MODEL_NAME, "temperature": llm_utils.TEMPERATURE,
            "reasoning_effort": llm_utils.REASONING_EFFORT, "max_tokens": MAX_TOKENS,
@@ -401,16 +447,17 @@ def run_one(llm, case, repeat, arm, pilot, git, sleep=time.sleep):
     rec.update({"status": status, "text": text, "truncated": truncated, "prompt_sha256": sha256_text(system_prompt(arm) + "\n" + user),
                 "calls": calls, "tokens": tokens, "cost_usd": cost_usd(tokens), "invalid_reasons": invalid,
                 "valid": not invalid, "allocation": plan["allocation"] if plan else None,
-                "reason": plan["reason"] if plan else None, "code_allocation": code})
+                "reason": plan["reason"] if plan else None, "code_allocation": code,
+                "code_whole_ships_allocation": code_whole})
     if arm == "llm_tool":
         rec["tool_called"] = tool_called
     if plan and plan["reason"]:
-        nc = check_text(sources, plan["reason"])
-        rec["number_errors"] = len(nc["not_from_code"])
+        rec["number_errors"] = len(number_errors(sources, plan["reason"], plan["allocation"]))
     else:
         rec["number_errors"] = None
     if not invalid:
         rec["agreement"] = agreement(code, plan["allocation"])
+        rec["agreement_whole_ships"] = agreement(code_whole, plan["allocation"])
         rec["travel_time_days"] = fair_travel_time(plan["allocation"], case, alts)
     return rec
 
@@ -497,7 +544,8 @@ def usable_records(records):
     return (pilot + main if keep else main), keep
 
 
-def summarise_arm(recs, arm):
+def summarise_arm(recs, arm, refs=None):
+    """refs: {reference name: {case_id: travel time}}; differences are LLM minus reference, valid plans only."""
     rs = [r for r in recs if r["arm"] == arm]
     by_case = lambda key: {c: [key(r) for r in rs if r["case_id"] == c and key(r) is not None]
                            for c in {r["case_id"] for r in rs}}
@@ -515,11 +563,18 @@ def summarise_arm(recs, arm):
            "share_overlap": mean([r["agreement"]["share_overlap"] for r in valid]),
            "share_overlap_ci": bootstrap_ci(by_case(lambda r: r["agreement"]["share_overlap"] if r["valid"] else None),
                                             mean),
+           "same_top_option_vs_whole_ships": mean([float(r["agreement_whole_ships"]["same_top_option"])
+                                                   for r in valid]),
+           "share_overlap_vs_whole_ships": mean([r["agreement_whole_ships"]["share_overlap"] for r in valid]),
            "travel_time_days": mean([r["travel_time_days"] for r in valid]),
            "travel_time_days_ci": bootstrap_ci(by_case(lambda r: r.get("travel_time_days")), mean),
            "number_errors_per_run": mean([r["number_errors"] for r in rs if r["number_errors"] is not None]),
            "tokens_per_run": mean([r["tokens"]["input"] + r["tokens"]["output"] for r in rs]),
            "cost_usd_per_run": mean([r["cost_usd"] for r in rs])}
+    for name, tt in (refs or {}).items():
+        out[f"travel_time_minus_{name}"] = mean([r["travel_time_days"] - tt[r["case_id"]] for r in valid])
+        out[f"travel_time_minus_{name}_ci"] = bootstrap_ci(
+            by_case(lambda r: r["travel_time_days"] - tt[r["case_id"]] if r["valid"] else None), mean)
     if arm == "llm_tool":
         out["tool_call_rate"] = mean([float(r["tool_called"]) for r in rs])
         out["tool_call_rate_ci"] = bootstrap_ci(by_case(lambda r: float(r["tool_called"])), mean)
@@ -528,14 +583,15 @@ def summarise_arm(recs, arm):
 
 def report(cases, records):
     recs, pilot_counted = usable_records(records)
-    code_tt = {}
+    refs = {"code": {}, "code_whole_ships": {}}
     for c in cases:
         alts = route.get_alternate_ports(c["port_id"], c["severity"], c["vessels"], c["duration_hours"])
-        code_tt[c["case_id"]] = fair_travel_time(code_plan(c, alts)["allocation"], c, alts)
-    return {"cases": len(cases), "pilot_counted": pilot_counted,
-            "code": {"travel_time_days": mean(list(code_tt.values())),
-                     "travel_time_days_ci": bootstrap_ci({k: [v] for k, v in code_tt.items()}, mean)},
-            **{arm: summarise_arm(recs, arm) for arm in LLM_ARMS},
+        refs["code"][c["case_id"]] = fair_travel_time(code_plan(c, alts)["allocation"], c, alts)
+        refs["code_whole_ships"][c["case_id"]] = fair_travel_time(whole_ship_plan(c, alts), c, alts)
+    ref_out = {k: {"travel_time_days": mean(list(v.values())),
+                   "travel_time_days_ci": bootstrap_ci({c: [t] for c, t in v.items()}, mean)} for k, v in refs.items()}
+    return {"cases": len(cases), "pilot_counted": pilot_counted, **ref_out,
+            **{arm: summarise_arm(recs, arm, refs) for arm in LLM_ARMS},
             "settings": {"model": llm_utils.MODEL_NAME, "temperature": llm_utils.TEMPERATURE,
                          "reasoning_effort": llm_utils.REASONING_EFFORT, "max_tokens": MAX_TOKENS,
                          "prompt_template_hashes": sorted({r["prompt_template_hash"] for r in recs}),
