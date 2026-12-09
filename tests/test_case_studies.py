@@ -219,3 +219,24 @@ def test_e1_end_to_end_on_synthetic_data_and_no_held_out_read(monkeypatch):
             sp = res["runs"][label]["strategies"][s]
             assert sum(o["ships_per_day"] for o in sp["options"].values()) == pytest.approx(
                 res["runs"][label]["ships_per_day"])
+
+
+def test_e2_port_event_end_to_end_on_synthetic_data():
+    """Port path: measured share at Yantian, model on Shenzhen's candidates, Spearman over n = 10 and top-3."""
+    from experiments.fetch_portwatch_history import ids_for
+    port_ids, choke_ids = ids_for("E2")
+    days = cs.days_between("2020-05-21", "2021-06-23")
+    window = set(cs.days_between("2021-05-21", "2021-06-23"))
+    series = {pid: {x: 20.0 + (i % 4) + (x.toordinal() % 3) for x in days} for i, pid in enumerate(port_ids)}
+    series["port1414"] = {x: (5.0 if x in window else 40.0) for x in days}           # Yantian falls by 75%
+    series["port1201"] = {x: v + (6.0 if x in window else 0.0) for x, v in series["port1201"].items()}  # Singapore up
+    res = cs.run_event("E2", series=series)
+    assert set(res["runs"]) == {"main", "perfect_foresight"}
+    assert res["measured_closure_share"]["28day"] == pytest.approx(0.875)
+    assert res["diverted_ships_per_day"] == pytest.approx(40 * 0.875)
+    cands = res["observed"]["candidates"]
+    assert len(cands) == 10 and cands["Port of Singapore"]["extra_vs_28day"] == pytest.approx(6.0, abs=1.5)
+    row = res["comparison"]["main"]["capped_user_equilibrium"]["extra_vs_28day"]
+    assert row["top_k"]["k"] == 3
+    assert row["spearman"] is None or -1 <= row["spearman"] <= 1
+    assert set(res["observed"]["info_nodes"]) == {"port1189", "port242", "port474", "port2029"}
