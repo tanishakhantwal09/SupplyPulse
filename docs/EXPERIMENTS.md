@@ -781,6 +781,47 @@ sends many ships round the Cape. With the stated capacity (97, μ 44.35) SupplyP
 88/day, between the two capacities. Perfect foresight (151 h instead of 144 h) changes little. These are the
 pre-registered runs, reported as they came out; agreement is plausibility, not proof (caveat above).
 
+**E1, descriptive, added after seeing the results (not pre-registered; Tanisha, 9 Dec 2026).** No capacity or
+parameter was changed; the pre-registered ratios above stay as they are.
+
+*Share waiting* = waiting ships ÷ (waiting ships + Cape bypass ships). Observed: backlog ÷ (backlog + extra Cape
+transits over the shifted window) = 285.2 ÷ (285.2 + 6.21 × 7 = 43.5) = **0.868**. Model: waiting ships ÷ (waiting +
+Cape ships per day × D). Ships sent to Durban or Cape Town (free-capacity split only, 7.6-8.9 ships) are left out of
+both parts. Note: the "÷ backlog" column in the table above is NOT the share waiting; it compares ship counts.
+
+| Strategy | Main (144 h, p95) | Perfect foresight (151 h, p95) | Stated capacity (144 h) | Perfect foresight + stated |
+|---|---|---|---|---|
+| Observed | 0.868 | 0.868 | 0.868 | 0.868 |
+| SupplyPulse (capped UE) = uncapped UE | 0.417 (−45.1 pp) | 0.387 (−48.1 pp) | 1.000 (+13.2 pp) | 1.000 (+13.2 pp) |
+| Capped SO = uncapped SO | 0.208 (−65.9 pp) | 0.193 (−67.4 pp) | 0.748 (−12.0 pp) | 0.695 (−17.3 pp) |
+| Free-capacity split | 0.046 (−82.1 pp) | 0.046 (−82.1 pp) | 0.148 (−72.0 pp) | 0.148 (−72.0 pp) |
+| Nearest/wait | 1.000 (+13.2 pp) | 1.000 (+13.2 pp) | 1.000 (+13.2 pp) | 1.000 (+13.2 pp) |
+
+(pp = percentage points from the observed 0.868.) SupplyPulse (UE) is closer to the observed waiting share than
+capped SO in three of the four runs (main 45.1 vs 65.9 pp, perfect foresight 48.1 vs 67.4 pp, perfect foresight +
+stated 13.2 vs 17.3 pp); in the stated-capacity run (144 h) capped SO is closer (12.0 vs 13.2 pp).
+
+*Backlog vs the queue reported at the time.* PortWatch gives about 285 missing transits over 23-29 Mar. When the
+ship was refloated on 29 Mar, the Suez Canal Authority (SCA) chairman, Osama Rabie, said 422 vessels were waiting
+(Reuters, via [TimesLive, 29 Mar 2021](https://www.timeslive.co.za/news/africa/2021-03-29-traffic-in-suez-canal-resumes-after-stranded-ship-refloated/);
+earlier reports gave at least 369, [Khaleej Times](https://www.khaleejtimes.com/world/mena/as-it-happened-ever-given-ship-blocking-suez-canal-has-been-freed)).
+The two count different things (transits missing from PortWatch's daily counts vs ships in the queue at one moment),
+and PortWatch still counts transits during the blockage (below), so its backlog is smaller. The pre-registered
+ratios keep the PortWatch figure.
+
+*Clearance.* The cumulative measure (actual − baseline, from 30 Mar) is confounded: after the surge, traffic fell
+below the pre-event baseline (ships that had diverted round the Cape, cancelled sailings), so the cumulative surge
+stops growing before it reaches the backlog. External reference only: the SCA said on Saturday 3 Apr 2021 that all
+422 queued ships had passed ([Al Jazeera, 3 Apr 2021](https://www.aljazeera.com/news/2021/4/3/suez-canal-shipping-backlog-to-end-on-saturday)),
+5 days after reopening; 3 Apr is also PortWatch's busiest day after reopening (88 transits).
+
+*Closure share 0.713.* During a full blockage PortWatch still counts 2-38 transits a day (the grounding and reopening
+days, and ships counted on closure days); the main run uses 1.0, as the protocol fixed.
+
+*Summary.* Observed canal throughput after reopening (peak 88/day) lay between the p95 capacity (65) and the stated
+capacity (97); the predicted waiting share is bracketed by these two capacity measures (SupplyPulse: 0.417 at p95,
+1.000 at the stated capacity, observed 0.868; perfect foresight 0.387 and 1.000).
+
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
 Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.py`) with the **extra-delay baseline of
