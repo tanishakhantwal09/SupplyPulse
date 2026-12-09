@@ -239,3 +239,26 @@ def test_old_suez_replay_is_labelled():
     saved = _replays()["suez_critical"]
     assert "recorded before canal-wait (9 Dec)" in replay_model_note(saved)
     assert replay_model_note(_replays()["shanghai_critical"]) == ""
+
+
+# ── stated canal capacity sensitivity and the sweep's canal table ────────────
+def test_stated_capacity_keeps_load_and_restores():
+    from agents import port_capacity as pc
+    before = pc.canal_room()
+    with pc.stated_canal_capacity():
+        during = pc.canal_room()
+        for name, stated in pc.CANAL_STATED_CAPACITY.items():
+            assert during[name]["C"] == pytest.approx(stated, abs=1e-3)
+            assert during[name]["L"] == pytest.approx(before[name]["L"], abs=1e-3)     # usual traffic unchanged
+    assert pc.canal_room() == before
+
+
+def test_sweep_canal_table_has_both_capacities_and_wait_share():
+    r = scenario_sweep.run(port_ids=["P001"], shares=(1.0,), severities=("critical",), canal_ids=(SUEZ,))
+    c = r["canals_and_straits"]
+    assert c["strategy_labels"]["nearest"] == "nearest/wait"
+    assert c["canal_room"]["Suez Canal (Northern Entry)"]["mu"] > 0
+    assert c["stated_capacity"]["canal_room"]["Suez Canal (Northern Entry)"]["C"] == 97.0
+    for table in (c, c["stated_capacity"]):
+        assert all(0.0 <= v <= 1.0 + 1e-9 for v in table["wait_share"].values())
+        assert table["wait_share"]["nearest"] == pytest.approx(1.0)

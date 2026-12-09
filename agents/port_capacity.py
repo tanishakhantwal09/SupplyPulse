@@ -20,6 +20,7 @@ This replaces the old rule vessel_capacity = max(20, round(annual_teu_millions *
 import gzip
 import json
 import math
+from contextlib import contextmanager
 
 from agents.reference_data import ROOT
 
@@ -98,6 +99,52 @@ CHOKEPOINT_IDS = {
     "Panama Canal":                "chokepoint2",   # Panama Canal
     "Strait of Malacca":           "chokepoint5",   # Malacca Strait
 }
+
+
+# Canal capacity SENSITIVITY (protocol of 9 Dec 2026, docs/EXPERIMENTS.md "Case studies: protocol"): the canal's
+# stated capacity, in transits per day, instead of p95 (the observed busy level, not a physical capacity).
+CANAL_STATED_CAPACITY = {
+    # Suez Canal Authority 2015 New Suez Canal target "97 ships per day by 2023" (up from 49); secondary sources
+    # (time.com/3979867/egypt-new-suez; gcaptain.com/drewry-new-suez-canal-targets-ambitious); a target, not a limit.
+    "Suez Canal (Northern Entry)": 97.0,
+    # Normal operation, 36 transits per day, ACP deputy administrator via Reuters (seatrade-maritime.com,
+    # "Panama Canal increases capacity to 34 daily slots"); secondary source, no ACP advisory states it as capacity.
+    "Panama Canal": 36.0,
+    # No canal-authority figure (open strait). Maritime Institute of Malaysia, 122,640 vessels/year = 336/day
+    # (conference presentation, not peer reviewed; RSIS commentary 3 Dec 2009).
+    "Strait of Malacca": 122640 / 365,
+}
+
+
+@contextmanager
+def stated_canal_capacity():
+    """Sensitivity run: each canal's capacity C = its stated capacity, with its usual traffic L (= utilisation x C)
+    kept the same, in the loaded reference data (ports.json in memory; restored afterwards)."""
+    from agents.reference_data import ports
+    saved = {}
+    for p in ports():
+        if p["name"] in CANAL_STATED_CAPACITY:
+            saved[p["name"]] = (p["vessel_capacity"], p["current_utilization"])
+            load = p["vessel_capacity"] * p["current_utilization"]
+            p["vessel_capacity"] = CANAL_STATED_CAPACITY[p["name"]]
+            p["current_utilization"] = load / p["vessel_capacity"]
+    try:
+        yield {n: CANAL_STATED_CAPACITY[n] for n in saved}
+    finally:
+        for p in ports():
+            if p["name"] in saved:
+                p["vessel_capacity"], p["current_utilization"] = saved[p["name"]]
+
+
+def canal_room():
+    """{canal: {C, L, mu = C - L}} for the capacities currently loaded (ships per day)."""
+    from agents.reference_data import ports
+    out = {}
+    for p in ports():
+        if p["name"] in CHOKEPOINT_IDS:
+            C, L = p["vessel_capacity"], p["vessel_capacity"] * p["current_utilization"]
+            out[p["name"]] = {"C": round(C, 3), "L": round(L, 3), "mu": round(C - L, 3)}
+    return out
 
 
 def all_ids():

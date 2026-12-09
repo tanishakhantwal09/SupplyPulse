@@ -17,6 +17,9 @@ Reported (as decided by Tanisha, 8 Dec 2026):
     listed by port, and the summary with and without them;
   - per-port table: SupplyPulse vs the best other strategy (lowest mean travel time over the port's 12 scenarios);
   - a separate 36-scenario table for the canals and straits (Suez, Panama, Malacca), outside the main summary.
+    Since 9 Dec 2026 (OPEN_ITEMS B24) every strategy may also WAIT at the closed canal ("nearest" picks waiting, so it
+    is labelled "nearest/wait" there); the table is given at p95 capacity (main) and at the canals' stated capacity
+    (sensitivity), with the canal room mu = C - L under both and the share of ships that wait.
 
 Run:  python3 -m experiments.scenario_sweep [--out-dir DIR]
 """
@@ -24,7 +27,7 @@ import argparse
 import os
 import statistics
 
-from agents import demand, simulation
+from agents import demand, port_capacity, simulation
 from agents import route_optimization_agent as route
 from agents.enrichment_rules import DURATION_MAP
 from agents.reference_data import port_by_id, ports
@@ -79,6 +82,28 @@ def paired(rows, other):
     }
 
 
+def wait_share(row, strategy):
+    """Share of the scenario's ships that wait at the closed canal (0 for port scenarios)."""
+    ships = row[strategy]["ports_all_ships"]
+    return sum(n for name, n in ships.items() if name.startswith("Wait at ")) / row["vessels"] if row["vessels"] else 0.0
+
+
+def canal_table(rows):
+    """Summary, wait share and per-canal breakdown for canal/strait scenarios."""
+    by_canal = {}
+    for name in sorted({r["port"] for r in rows}):
+        rs = [r for r in rows if r["port"] == name]
+        by_canal[name] = {"summary": summarise(rs),
+                          "wait_share": {s: statistics.mean(wait_share(r, s) for r in rs) for s in STRATEGIES},
+                          "wait_share_by_duration_hours": {
+                              str(h): {s: statistics.mean(wait_share(r, s) for r in rs if r["duration_hours"] == h)
+                                       for s in STRATEGIES}
+                              for h in sorted({r["duration_hours"] for r in rs}, reverse=True)}}
+    return {"summary_equal_weights": summarise(rows),
+            "wait_share": {s: statistics.mean(wait_share(r, s) for r in rows) for s in STRATEGIES},
+            "by_canal": by_canal}
+
+
 def _weighted(rows, key):
     return [{**r, "events": r[key] or 0.0} for r in rows]
 
@@ -106,6 +131,10 @@ def run(port_ids=None, shares=CLOSURE_SHARES, severities=SEVERITIES, canal_ids=C
                                                                         for r in pr),
                          "supplypulse_minus_best_other_days": means[sp] - means[best_other]})
     canal_rows = [scenario_row(pid, sev, sh) for pid in canal_ids for sh in shares for sev in severities]
+    room_p95 = port_capacity.canal_room()
+    with port_capacity.stated_canal_capacity():
+        stated_rows = [scenario_row(pid, sev, sh) for pid in canal_ids for sh in shares for sev in severities]
+        room_stated = port_capacity.canal_room()
     return {
         "scenarios": len(rows), "ports": len(port_ids), "closure_shares": list(shares),
         "durations_hours": [DURATION_MAP[s] for s in severities],
@@ -126,7 +155,13 @@ def run(port_ids=None, shares=CLOSURE_SHARES, severities=SEVERITIES, canal_ids=C
         "per_port": per_port,
         "demand_sources": {s: sum(r["demand_source"] == s for r in rows) for s in {r["demand_source"] for r in rows}},
         "canals_and_straits": {"note": "separate table, NOT in the main summary", "scenarios": len(canal_rows),
-                               "summary_equal_weights": summarise(canal_rows), "cases": canal_rows},
+                               "strategy_labels": {"nearest": "nearest/wait"},
+                               "capacity": "p95 of daily transits (main)", "canal_room": room_p95,
+                               **canal_table(canal_rows), "cases": canal_rows,
+                               "stated_capacity": {"capacity": "stated canal capacity (sensitivity)",
+                                                   "stated": dict(port_capacity.CANAL_STATED_CAPACITY),
+                                                   "canal_room": room_stated, **canal_table(stated_rows),
+                                                   "cases": stated_rows}},
         "cases": rows,
     }
 
