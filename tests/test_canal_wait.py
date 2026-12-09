@@ -234,11 +234,14 @@ def test_financial_normal_time_zero_for_closed_canal():
     assert fa.normal_port_time_days("P001") > 0.0           # cargo ports unchanged
 
 
-def test_old_suez_replay_is_labelled():
-    from api.main import _replays, replay_model_note
+def test_suez_replay_recorded_with_the_wait_option():
+    """Re-recorded 9 Dec 2026 (replaces the 4 Dec run, which had no wait option and needed a label)."""
+    from api.main import _replays
     saved = _replays()["suez_critical"]
-    assert "recorded before canal-wait (9 Dec)" in replay_model_note(saved)
-    assert replay_model_note(_replays()["shanghai_critical"]) == ""
+    assert saved["recorded_utc"][:10] >= "2026-12-09" and saved["git_dirty"] is False
+    rows = {r["port"]: r for r in saved["result"]["ship_allocation"]}
+    assert rows["Wait at Suez Canal (Northern Entry)"]["link_type"] == route.WAIT_LINK_TYPE
+    assert rows["Wait at Suez Canal (Northern Entry)"]["vessels"] > 0
 
 
 # ── stated canal capacity sensitivity and the sweep's canal table ────────────
