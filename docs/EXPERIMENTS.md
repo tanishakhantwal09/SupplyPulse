@@ -797,9 +797,9 @@ both parts. Note: the "÷ backlog" column in the table above is NOT the share wa
 | Free-capacity split | 0.046 (−82.1 pp) | 0.046 (−82.1 pp) | 0.148 (−72.0 pp) | 0.148 (−72.0 pp) |
 | Nearest/wait | 1.000 (+13.2 pp) | 1.000 (+13.2 pp) | 1.000 (+13.2 pp) | 1.000 (+13.2 pp) |
 
-(pp = percentage points from the observed 0.868.) SupplyPulse (UE) is closer to the observed waiting share than
-capped SO in three of the four runs (main 45.1 vs 65.9 pp, perfect foresight 48.1 vs 67.4 pp, perfect foresight +
-stated 13.2 vs 17.3 pp); in the stated-capacity run (144 h) capped SO is closer (12.0 vs 13.2 pp).
+(pp = percentage points from the observed 0.868.) UE closer than capped SO in 3 of 4 runs (main 45.1 vs 65.9 pp,
+perfect foresight 48.1 vs 67.4 pp, perfect foresight + stated 13.2 vs 17.3 pp); in the stated-capacity run (144 h)
+capped SO is closer (12.0 vs 13.2 pp).
 
 *Backlog vs the queue reported at the time.* PortWatch gives about 285 missing transits over 23-29 Mar. When the
 ship was refloated on 29 Mar, the Suez Canal Authority (SCA) chairman, Osama Rabie, said 422 vessels were waiting
@@ -807,7 +807,8 @@ ship was refloated on 29 Mar, the Suez Canal Authority (SCA) chairman, Osama Rab
 earlier reports gave at least 369, [Khaleej Times](https://www.khaleejtimes.com/world/mena/as-it-happened-ever-given-ship-blocking-suez-canal-has-been-freed)).
 The two count different things (transits missing from PortWatch's daily counts vs ships in the queue at one moment),
 and PortWatch still counts transits during the blockage (below), so its backlog is smaller. The pre-registered
-ratios keep the PortWatch figure.
+ratios keep the PortWatch figure. With the SCA's 422-ship queue instead of PortWatch's 285, the observed waiting
+share would be about 0.907 (422 ÷ (422 + 43.5)); the pre-registered figures stay.
 
 *Clearance.* The cumulative measure (actual − baseline, from 30 Mar) is confounded: after the surge, traffic fell
 below the pre-event baseline (ships that had diverted round the Cape, cancelled sailings), so the cumulative surge
@@ -877,11 +878,33 @@ Shekou or Chiwan is invisible (observed: both fell), and Hong Kong is not a cand
   Guangzhou ([PMC9046578](https://pmc.ncbi.nlm.nih.gov/articles/PMC9046578)), with cases in Nansha district, where
   Guangzhou's main container port is, from 4 June ([CNBC, 7 Jun 2021](https://www.cnbc.com/2021/06/07/china-guangzhou-delta-covid-variant.html)).
   The model's choice of Guangzhou was made without knowing this.
-- Top-3 overlap when the model uses only one port: the other two "top" places are ports with 0 predicted ships,
-  picked by name (Port Klang, Busan; the code's tie rule, fixed before the run). The overlap 0.00 therefore says
-  only that Guangzhou is not in the observed top 3.
-- A port closure has no "wait" option in the model (only canals do since 9 Dec), so the model cannot predict ships
-  waiting off Yantian or skipping the call; it can only redistribute them.
+- Nearby ports outside the candidate list (protocol: for information only). Event mean − baseline mean, calls/day,
+  computed from the committed history with `case_studies.window_mean` (no missing days):
+
+  | Port (PortWatch id) | Window mean | vs 28-day | vs one year earlier |
+  |---|---|---|---|
+  | Shekou + Chiwan (port1189 + port242) | 10.00 | −0.93 | −1.12 |
+  | Hong Kong (port474) | 45.35 | −1.75 | −2.06 |
+  | Dachan Bay (port2029) | 1.32 | −0.28 | +0.47 |
+  | All three | 56.68 | −2.97 | −2.71 |
+  | Yantian (port1414), for comparison | 2.15 | −7.50 | −9.06 |
+
+  Yantian's missing calls do not appear at these nearby ports either: together they also lost calls (about 3/day).
+
+**E2 limitations (stated plainly).**
+- (a) A port closure has no wait or skip option in the model (only canals have a wait option, since 9 Dec), so the
+  model can only redistribute ships. Observed total calls at all 10 candidates fell (−6.6/day vs the 28-day
+  baseline), which fits blank sailings (skipped calls) rather than diversion.
+- (b) The model assumes a single disruption, but Guangzhou, the port it chose, had its own outbreak in the same
+  window (above).
+- (c) Shekou and Chiwan are inside the model's "Port of Shenzhen" node and Hong Kong is not in the port list, so the
+  nearest real alternatives cannot be chosen.
+- (d) With all flow on one port, Spearman is dominated by ties (nine ports at 0) and the other two top-3 places are
+  filled by 0-ship ports picked by name (Port Klang, Busan; the code's tie rule, fixed before the run). E2 therefore
+  does not discriminate between strategies.
+
+**Future work (from E2):** a wait/skip option for port closures, and terminal-level nodes for multi-terminal ports
+(e.g. Yantian, Shekou and Chiwan as separate nodes instead of one "Port of Shenzhen").
 
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
