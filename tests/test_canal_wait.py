@@ -194,3 +194,48 @@ def test_port_scenarios_bit_for_bit_unchanged():
         for s in gap_ablation.STRATEGIES:
             for k, v in r[s].items():
                 assert new[s][k] == v, (r["port_id"], r["severity"], r["closure_share"], s, k)
+
+
+# ── agents, number check, replay label ───────────────────────────────────────
+def _route_prompt(pid):
+    plan = route.plan_routes(pid, "critical", 300, 144.0)
+    return route.build_user_prompt(port_by_id(pid)["name"], "critical", [], plan["alternates"], plan), plan
+
+
+def test_route_prompt_wait_section_only_for_canals():
+    prompt, plan = _route_prompt(SUEZ)
+    wait = next(a for a in plan["alternates"] if a.get("wait"))
+    assert route.WAIT_HEADING in prompt and f"Ships that wait: {wait['vessels_diverted_here']}" in prompt
+    assert '"name": "Wait at' not in prompt                  # the wait numbers appear only in their own section
+    port_prompt, _ = _route_prompt("P001")
+    assert route.WAIT_HEADING not in port_prompt and "Alternates (computed by code):" in port_prompt
+
+
+def test_number_check_covers_wait_rows():
+    from experiments.llm_number_check import check_text
+    prompt, plan = _route_prompt(SUEZ)
+    wait = next(a for a in plan["alternates"] if a.get("wait"))
+    n, t = wait["vessels_diverted_here"], wait["travel_time_days"]
+    good = f"{n} ships wait for the canal to reopen, on average {t} days."
+    assert check_text(prompt, good)["ok"]
+    invented = check_text(prompt, f"{n + 37} ships wait for the canal to reopen.")
+    assert [x["number"] for x in invented["not_from_code"]] == [str(n + 37)]
+    # The average wait equals the bypass time in equilibrium (it also appears outside the wait section), so the
+    # wording rule is checked on a number that appears only there: the canal's room after reopening.
+    mu = round(wait["port_capacity"] - wait["port_capacity"] * wait["port_utilization"], 2)
+    assert check_text(prompt, f"After reopening the canal can clear {mu} waiting ships per day.")["ok"]
+    wrong_word = check_text(prompt, f"The Cape route handles {mu} ships per day.")
+    assert [x["is"] for x in wrong_word["mislabelled"]] == ["wait at the canal"]
+
+
+def test_financial_normal_time_zero_for_closed_canal():
+    from agents import financial_auditor_agent as fa
+    assert fa.normal_port_time_days(SUEZ) == 0.0 and fa.normal_port_time_days(PANAMA) == 0.0
+    assert fa.normal_port_time_days("P001") > 0.0           # cargo ports unchanged
+
+
+def test_old_suez_replay_is_labelled():
+    from api.main import _replays, replay_model_note
+    saved = _replays()["suez_critical"]
+    assert "recorded before canal-wait (9 Dec)" in replay_model_note(saved)
+    assert replay_model_note(_replays()["shanghai_critical"]) == ""

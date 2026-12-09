@@ -78,10 +78,12 @@ def price_split(state, alternates, year):
 def normal_port_time_days(port_id):
     """Port time a ship would have spent at the disrupted port anyway: p_i x (1 + 0.15 u^4) at its static utilisation.
 
-    Cargo ports use PORT_FREE_FLOW_DAYS, canals and straits CANAL_FREE_FLOW_DAYS (both ASSUMPTION, C10); open-ocean
-    bypass routes have no port time (0)."""
+    Cargo ports use PORT_FREE_FLOW_DAYS (ASSUMPTION, C10); open-ocean bypass routes have no port time (0). Closed
+    canals and straits: 0, because since 9 Dec 2026 (OPEN_ITEMS B24) their plan's times are already EXTRA times
+    relative to the normal canal voyage (waiting ships: the wait; bypass: extra sailing minus the skipped canal
+    transit), so subtracting the normal canal transit again would count it twice."""
     port = port_by_id(port_id)
-    if not port or port.get("port_type") == "alternate_route":
+    if not port or port.get("port_type") in ("alternate_route", "chokepoint"):
         return 0.0
     p_i = CANAL_FREE_FLOW_DAYS if port.get("port_type") == "chokepoint" else PORT_FREE_FLOW_DAYS
     u = port.get("current_utilization", 0.0)

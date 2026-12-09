@@ -37,7 +37,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from agents import sea_paths, simulation
-from agents.reference_data import ROOT, ports, routes
+from agents.reference_data import ROOT, port_by_id, ports, routes
 from agents.strict_json import to_strict_json
 
 RESULTS_DIR = ROOT / "experiments" / "results"
@@ -310,6 +310,17 @@ def _replays():
     return out
 
 
+CANAL_WAIT_DATE = "2026-12-09"   # OPEN_ITEMS B24: the "wait at the canal" option was added on this date
+
+
+def replay_model_note(saved):
+    """Label for a canal replay recorded before the wait-at-canal option existed (its plan has no waiting ships)."""
+    port = port_by_id((saved.get("event") or {}).get("nearest_port_id"))
+    if port and port.get("port_type") == "chokepoint" and saved["recorded_utc"][:10] < CANAL_WAIT_DATE:
+        return "; recorded before canal-wait (9 Dec): this plan has no 'wait at the canal' option"
+    return ""
+
+
 def _execute_replay(run, saved):
     """Send the saved messages again with their recorded timing. No pipeline, Groq or PortWatch call."""
     run["status"] = "running"
@@ -339,7 +350,7 @@ def start_replay(name: str):
         raise HTTPException(status_code=404, detail=f"no replay {name!r}")
     replay = {"name": name, "recorded_utc": saved["recorded_utc"], "git_commit": saved["git_commit"],
               "label": f"Replay of a run recorded on {saved['recorded_utc'][:10]} (commit {saved['git_commit'][:7]}); "
-                       "no live Groq, PortWatch or internet call"}
+                       "no live Groq, PortWatch or internet call" + replay_model_note(saved)}
     run = _new_run("replay", saved["event"], replay=replay)
     EXECUTOR.submit(_execute_replay, run, saved)
     return strict({"run_id": run["id"], "status": run["status"], "stream": f"/runs/{run['id']}/stream",

@@ -418,7 +418,25 @@ Do not give a confidence percentage. The risk/delay/cost score is for comparison
 it was NOT used to allocate ships."""
 
 
+WAIT_HEADING = "WAIT AT THE CANAL"     # the number check (experiments/llm_number_check.py) reads this heading
+
+
+def wait_section(wait):
+    """Prompt lines for the "wait at the canal" option (OPEN_ITEMS B24); its numbers appear only here."""
+    mu = wait["port_capacity"] - wait["port_capacity"] * wait["port_utilization"]
+    return (f"{WAIT_HEADING} (ships that wait for the canal to reopen, then make their normal canal voyage; "
+            f"this is not a port):\n"
+            f"- Ships that wait: {wait['vessels_diverted_here']}\n"
+            f"- Expected closure: {round(wait['closure_days'], 3)} days (severity rule)\n"
+            f"- Average wait of a waiting ship (rest of the closure + clearing the queue): "
+            f"{wait['travel_time_days']} days\n"
+            f"- Room in the canal after reopening: {round(mu, 2)} ships per day\n"
+            f"The bypass route's sailing_time_days is the EXTRA time compared with the normal canal voyage.\n")
+
+
 def build_user_prompt(disrupted_port_name, severity, affected_routes, alternates, plan):
+    wait = next((a for a in alternates if a.get("wait")), None)
+    others = [a for a in alternates if not a.get("wait")]
     table = [{
         "name": a["name"], "country": a["country"], "link_type": a["link_type"],
         "distance_from_disrupted_port_nm": a["distance_nm"],
@@ -426,7 +444,7 @@ def build_user_prompt(disrupted_port_name, severity, affected_routes, alternates
         "travel_time_days": a["travel_time_days"], "ships_sent": a["vessels_diverted_here"],
         "load_vs_capacity": a["volume_ratio"], "risk": a["risk_level"],
         "score_comparison_only": a["score"],
-    } for a in alternates]
+    } for a in others]
     level = plan.get("level")
     ceiling = plan.get("rho_max")
     ceiling_pct = round(ceiling * 100) if ceiling else 100
@@ -441,17 +459,17 @@ def build_user_prompt(disrupted_port_name, severity, affected_routes, alternates
 Affected routes (routes that call at this port): {', '.join(affected_routes) or 'none'}
 Allocation method: capacity-constrained Wardrop user equilibrium, utilisation ceiling {ceiling if ceiling else 'none'}.
 {time_line}
-Port receiving the most ships: {alternates[0]['name']}
+{"Option taking the most ships" if wait else "Port receiving the most ships"}: {alternates[0]['name']}
 Ships held at anchorage so that no port exceeds {ceiling_pct}% of capacity (served later by the same ports): {plan.get('excess_ships', 0)}
 
-Alternates (computed by code):
+{(wait_section(wait) + chr(10) + "ROUTES AND PORTS (computed by code):") if wait else "Alternates (computed by code):"}
 {json.dumps(table, indent=2)}
 
 Write:
 1. WHY THIS ALLOCATION: 2 sentences on why ships go to the ports they go to, using the travel times above.
    Say that ports are filled up to {ceiling_pct}% of capacity, and how many ships are held at anchorage so that
    no port exceeds {ceiling_pct}% of capacity.
-2. ROUTE ADJUSTMENT: 1 sentence naming the receiving ports (distance is from the disrupted port, not added distance).
+2. ROUTE ADJUSTMENT: {"1 sentence on how many ships wait for the canal and where the others go (the bypass distance is the extra distance compared with the canal voyage)." if wait else "1 sentence naming the receiving ports (distance is from the disrupted port, not added distance)."}
 3. RISK FACTORS: 2 bullet points, based only on the figures above.
 Use only numbers given above. Do not calculate new numbers (no sums, differences or percentages)."""
 

@@ -8,7 +8,9 @@ For every number in an agent's LLM text, two things must hold:
               a "SINGLE-PORT OPTIONS" heading must be called a single-port option
               (or "all ships to one port") in its sentence, in a sentence it refers back
               to, or in the first sentence of its paragraph; a number that only appears
-              under "SPLIT PLAN" must not be called a single-port option.
+              under "SPLIT PLAN" must not be called a single-port option; a number that only appears under
+              "WAIT AT THE CANAL" (ships waiting for a closed canal to reopen, OPEN_ITEMS B24) must be described
+              as waiting (wait, reopen, queue, anchor or closure in the same sentence or paragraph lead).
 
 Usage:
     python3 -m experiments.llm_number_check path/to/run.json
@@ -34,6 +36,7 @@ _UNICODE_SPACES = dict.fromkeys(map(ord, "\u00a0\u2007\u202f\u2009"), " ")
 def normalise(text):
     return str(text).translate(_UNICODE_HYPHENS).translate(_UNICODE_SPACES)
 SPLIT_WORDS = re.compile(r"split|shared|\bplan\b", re.IGNORECASE)
+WAIT_WORDS = re.compile(r"wait|reopen|queue|anchor|closure|closed", re.IGNORECASE)
 
 
 def find_numbers(text):
@@ -55,6 +58,8 @@ def section_kind(heading):
         return "single"
     if "SPLIT PLAN" in h:
         return "split"
+    if "WAIT AT THE CANAL" in h:
+        return "wait"
     return "other"
 
 
@@ -141,6 +146,8 @@ def check_text(prompt, text):
             report["mislabelled"].append({"number": shown, "is": "single-port option", "sentence": sentence})
         elif kinds == {"split"} and says_single and not says_split:
             report["mislabelled"].append({"number": shown, "is": "split plan", "sentence": sentence})
+        elif kinds == {"wait"} and not WAIT_WORDS.search(labelled):
+            report["mislabelled"].append({"number": shown, "is": "wait at the canal", "sentence": sentence})
     report["ok"] = not report["not_from_code"] and not report["mislabelled"]
     return report
 
