@@ -475,6 +475,135 @@ to 2 (25 Mar) and recover to 88 (3 Apr), which matches the Ever Given blockage. 
 being refreshed (row count and last date changed between two runs; Singapore was missing in the first run and
 present in the second), so a case study must save the downloaded rows with a checksum.
 
+### Case studies: protocol (fixed 9 Dec 2026, BEFORE any event-window data is downloaded or analysed)
+
+Purpose: check the model against what IMF PortWatch observed during five real disruptions. **Caveat:** real
+behaviour is not optimal (ships queue, lines cancel sailings, contracts fix routes, demand drops). Agreement means
+the model is *plausible*; disagreement is not automatically a model error. Every event is reported, including poor
+agreement. No LLM, seed 42, a clean commit; results are promoted only if `git_dirty` is false.
+
+**Already seen before this protocol (stated honestly):** on 8 Dec 2026 the PortWatch history check showed Suez daily
+transits around the Ever Given (54 on 20 Mar 2021, 2 on 25 Mar, 88 on 3 Apr). So the post-reopening surge (88/day)
+was seen before the canal capacity rule below was fixed. Nothing else in any event window has been looked at.
+
+**Wait-or-bypass at canals (added 9 Dec 2026, OPEN_ITEMS B24).** Before this date the model had no "wait at the
+canal" option: for a canal closure every strategy sent all ships to the bypass (or the nearest port). This was found
+while planning the case studies (9 Dec), BEFORE any case-study analysis, and the option was added with **no parameter
+fitted to E1** or to any other event. The severity rule's longest expected duration is 144 h, so for open-ended
+closures such as E5 the expected-duration run will likely predict waiting while ships actually diverted. This is a
+known limit of the duration rule; it is not tuned away, and the perfect-foresight run is reported next to it.
+
+How the option is defined (fixed now, before any run):
+- Wait cost per waiting ship = D/2 + x·D/(2μ): D = expected closure duration (days), x = waiting ships per day,
+  μ = C − L = the canal's spare room after reopening (C = capacity, L = usual daily transits), Newell (1982) fluid
+  queue, first in first out. Bypass cost = EXTRA time via the bypass relative to transiting the canal. Ships choose
+  the lower cost inside the same capacity-constrained Wardrop equilibrium; every strategy gets the same choice set.
+- Bypass extra time = extra sailing distance ÷ 388.8 nm/day − the canal transit time the bypass ship skips
+  (CANAL_FREE_FLOW_DAYS, 1.0 day, existing ASSUMPTION). A waiting ship has no extra sailing: after the wait it makes
+  its normal canal voyage. Extra distances: Suez → Cape of Good Hope 3,804.71 nm (Vaca-Cabrero et al. 2024, Table 4,
+  p. 10: Singapore-Algeciras 10,694.69 nm via the Cape − 6,889.98 nm via Suez); Panama → Cape Horn 7,873 nm (New
+  York-San Francisco 13,135 nm via Magellan − 5,262 nm via Panama, historical distance table,
+  [USF ETC](https://etc.usf.edu/maps/pages/10400/10479/10479z.htm); secondary source); Malacca → Lombok: no sourced
+  figure, the current great-circle distance from the strait to the Lombok marker is kept (ASSUMPTION). Port
+  alternatives of a canal (Durban and Cape Town for Suez) keep their great-circle distance (a different endpoint;
+  limitation).
+- ASSUMPTION (a): the wait cost is averaged over arrivals (D/2 + x·D/(2μ)); early arrivals wait longer than late
+  ones. ASSUMPTION (b): waiting ships are served only after reopening, not by the canal's remaining capacity during
+  a partial closure. ASSUMPTION (c): waiting ships emit 0 extra CO2 (fuel burnt at anchor is ignored).
+
+**Events and windows (inclusive; confirmed by Tanisha 9 Dec 2026).** Priority E1, E2, E5; E3 and E4 if time allows.
+
+| Event | Window | Disrupted node (PortWatch id) | Sources |
+|---|---|---|---|
+| E1 Ever Given, Suez (full closure) | 23-29 Mar 2021 (7 days); actual closure about 151 h (grounding, morning of 23 Mar, to refloat, 15:05 local on 29 Mar) | Suez Canal (chokepoint1) | [Seatrade](https://www.seatrade-maritime.com/containers/ever-given-blocking-suez-canal-re-floated); [Al Jazeera](https://www.aljazeera.com/news/2021/3/29/traffic-in-suez-canal-resumes-after-stranded-ship-refloated) |
+| E2 Yantian COVID shutdown (partial) | 21 May - 23 Jun 2021 (34 days; full operations resumed 00:00 on 24 Jun) | Yantian (port1414), not the whole Port of Shenzhen | [Seatrade](https://www.seatrade-maritime.com/ports-logistics/yantian-port-to-resume-full-operations-on-24-june); [S&P Global](https://www.spglobal.com/energy/en/news-research/latest-news/shipping/062421-chinas-yantian-port-resumes-full-operations-normalcy-next-on-agenda) |
+| E5 Red Sea / Houthi (partial; Suez to Cape) | 15 Dec 2023 - 13 Mar 2024 (90 days; the disruption has no end date, so a fixed window) | Suez Canal (chokepoint1); Bab el-Mandeb (chokepoint4) reported for information | [Marine Log](https://www.marinelog.com/news/maersk-red-sea-transits-paused/); [Maritime Executive](https://www.maritime-executive.com/article/maersk-and-hapag-pause-red-sea-runs-as-industry-calls-for-immediate-action) |
+| E3 Shanghai lockdown (partial; demand also fell) | 1 Apr - 31 May 2022 (61 days; lifted 1 Jun) | Shanghai (port1188) | [PBS](https://www.pbs.org/newshour/world/shanghai-begins-a-return-to-normalcy-as-2-month-covid-lockdown-eases); [Global News](https://globalnews.ca/news/8879660/shanghai-covid-lockdown-lifted-june-1/amp) |
+| E4 Panama drought (SECONDARY, descriptive) | 3 Nov - 14 Dec 2023 (42 days; deepest slot cuts, Advisory A-48-2023; ends before E5 because Suez, a Panama bypass, is itself disrupted after 15 Dec) | Panama Canal (chokepoint2) | [ACP A-54-2023](https://pancanal.com/en/panama-canal-to-increase-daily-transits-to-24-starting-in-january/); [Seatrade](https://www.seatrade-maritime.com/containers/panama-canal-making-drastic-cuts-to-booking-slots-as-drought-worsens) |
+
+E4: the real bypass is mixed (Suez, Cape of Good Hope, US land bridge, cancelled sailings) and the model's only
+Panama alternative is the Cape Horn route, which has no PortWatch chokepoint; a single predicted ÷ observed ratio is
+therefore limited, and E4 is reported descriptively.
+
+**Baselines.** (1) The 28 days before the window, same nodes. (2) Sensitivity: the same calendar window one year
+earlier. **Primary baseline rule (fixed now):** the 28-day baseline unless flagged; if flagged, the one-year-earlier
+window if that is not flagged; if both are flagged, both are reported with no primary.
+
+| Event | 28-day baseline | One year earlier | 12-month capacity period | Primary |
+|---|---|---|---|---|
+| E1 | 23 Feb - 22 Mar 2021 | 23-29 Mar 2020: COVID onset (flag) | 23 Mar 2020 - 22 Mar 2021: COVID (flag) | 28-day |
+| E2 | 23 Apr - 20 May 2021 | 21 May - 23 Jun 2020: COVID (flag) | 21 May 2020 - 20 May 2021: COVID, Ever Given knock-on (flag) | 28-day |
+| E5 | 17 Nov - 14 Dec 2023: Houthi attacks from 19 Nov, Panama cuts (flag) | 15 Dec 2022 - 14 Mar 2023 | 15 Dec 2022 - 14 Dec 2023: Panama drought from Jul 2023 (flag) | one year earlier |
+| E3 | 4-31 Mar 2022: Shenzhen lockdown 14-20 Mar (a candidate port), Pudong phase from 28 Mar (flag) | 1 Apr - 31 May 2021: Yantian from 21 May (a candidate port) (flag) | 1 Apr 2021 - 31 Mar 2022: Yantian 2021 (flag) | both, no primary |
+| E4 | 6 Oct - 2 Nov 2023: already restricted (flag) | 3 Nov - 14 Dec 2022 | 3 Nov 2022 - 2 Nov 2023: restrictions from Jul 2023 (flag) | one year earlier |
+
+In E5, part of the extra Cape traffic in early 2024 is ships avoiding Panama (flag). The 12-month capacity period
+ends the day before the window and never overlaps it.
+
+**Capacity and utilisation:** the current method, computed from the 12 months before each event: C = p95 of daily
+calls (ports) or transits (canals, `n_total`), utilisation = 12-month mean ÷ p95, zero-count days left out as missing
+data. Set in memory for the nodes involved only (`ports.json` is not changed). Note: p95 is the observed busy level,
+not a physical capacity.
+
+**Canal capacity sensitivity (fixed now): the canal's stated capacity.** μ = C − L is reported for each canal under
+both, in the sweep and in each case study.
+- Suez: 97 ships/day, the Suez Canal Authority's 2015 New Suez Canal target ("97 ships per day by 2023", up from 49),
+  reported in [Time](https://time.com/3979867/egypt-new-suez) and
+  [gCaptain](https://gcaptain.com/drewry-new-suez-canal-targets-ambitious/). The SCA's own page was not found, so
+  this is a secondary source; it is a target, not a measured physical limit (a single day of 107 transits has been
+  reported, [The National](https://www.thenationalnews.com/mena/2021/09/29/suez-canal-records-highest-daily-transit-rate-in-its-history)).
+- Panama: 36 transits/day, normal operation as stated by the ACP deputy administrator (Reuters, via
+  [Seatrade](https://www.seatrade-maritime.com/maritime-transportation/panama-canal-increases-capacity-to-34-daily-slots));
+  secondary source, no ACP advisory found that states 36 as design capacity.
+- Malacca: no canal-authority figure exists (it is an open strait). Best sourced figure: 122,640 vessels/year
+  (= 336/day), Maritime Institute of Malaysia, conference presentation
+  ([slides](https://www.studylib.net/doc/5579522/analysis-of-carrying-capacity-and-critical-governance-str...);
+  [RSIS](https://rsis.edu.sg/rsis-publication/rsis/1277-the-straits-of-malacca-and-sin/)); not peer reviewed.
+
+**Closure share (every partial event, port or canal), measured:** share = 1 − (window mean ÷ baseline mean) at the
+disrupted node, clipped to [0, 1] (a window mean above the baseline gives 0). E1 is a full closure: the model uses
+1.0 and the measured share is reported as a check. Predicted diverted ships per day = baseline mean × share (= the
+calls or transits per day missing at the disrupted node).
+
+**Closure duration (fixed now):** main = the EXPECTED duration known at decision time, the severity rule's critical
+duration (144 h) for all five events. Sensitivity "perfect foresight" = the actual duration: E1 151 h, E2 34 days,
+E3 61 days, E4 42 days, E5 90 days.
+
+**Pre-registered runs.** Canal events (E1, E4, E5): (1) main: 144 h, p95; (2) perfect foresight, p95; (3) 144 h,
+stated capacity; (4) perfect foresight + stated capacity. Port events (E2, E3): (1) and (2). All are reported; no
+run is chosen after seeing results.
+
+**Strategies compared:** SupplyPulse (capped UE), capped SO, uncapped SO, uncapped UE, free-capacity split, nearest
+port (labelled "nearest/wait" in canal tables: with the wait option it picks waiting, distance 0).
+
+**Port events (E2, E3), metrics fixed now:**
+- Observed extra calls per candidate port per day = window mean − baseline mean. Predicted extra calls per candidate
+  port per day = the strategy's ships per day at that port (placed now + those served later). Both in ships/day.
+- n = candidate ports (E2: 10, E3: 7). Spearman rank correlation (average ranks for ties) only if n ≥ 5; otherwise
+  the direction of change per port and the share going to the top port. Top-k overlap with k = min(3, n − 1).
+- E2 limitations: PortWatch lists Yantian (port1414) separately, so the disrupted node is Yantian; but the model's
+  "Port of Shenzhen" is Shekou + Yantian + Chiwan, so diversion from Yantian to Shekou or Chiwan is invisible to the
+  model; and Hong Kong (port474, a real receiving port in 2021) is not in the 44-port list. Observed changes at
+  Shekou + Chiwan, Hong Kong and Dachan Bay (port2029) are reported for information only.
+- E3: demand also fell, so the measured share mixes lost cargo and diverted ships; the model treats all of it as
+  diverted, which overstates the predicted extra calls.
+
+**Canal events (E1, E4, E5), metrics fixed now:**
+- Observed backlog (E1 only, the event with a reopening) = Σ over the closure days of (baseline mean − actual daily
+  transits), in SHIPS. Check: the days the post-reopening surge (actual − baseline) takes to clear it. Compared with
+  the model's predicted waiting ships (ships). For E4 and E5 the same sum is reported as "missing transits", not a
+  queue.
+- Diverted ships: predicted vs observed extra bypass transits in SHIPS PER DAY (Cape of Good Hope, chokepoint7). The
+  observed Cape window is shifted by the sailing time from Suez to the Cape marker (great-circle 4,016 nm ÷ 388.8
+  nm/day = 10 days, ASSUMPTION); the unshifted window is a sensitivity. For E4, Suez (chokepoint1) is shown descriptively.
+- Predicted ÷ observed for each. For E1, the model's split between waiting and diverting is part of the test.
+- E1 report: the observed post-reopening surge (transits/day) next to the model's canal capacity (p95, and the stated
+  capacity), reported as it is, not adjusted.
+
+**Data:** raw daily rows for the windows, baselines and capacity periods (only the ids used) saved under
+`data/portwatch/history/` with a SHA-256 manifest; the code verifies the checksums before every run. Source: IMF
+PortWatch (portwatch.imf.org), Daily_Ports_Data and Daily_Chokepoints_Data. No held-out GDELT data is read.
+
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
 Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.py`) with the **extra-delay baseline of
