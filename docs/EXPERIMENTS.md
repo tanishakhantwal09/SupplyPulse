@@ -698,6 +698,32 @@ port (labelled "nearest/wait" in canal tables: with the wait option it picks wai
 `data/portwatch/history/` with a SHA-256 manifest; the code verifies the checksums before every run. Source: IMF
 PortWatch (portwatch.imf.org), Daily_Ports_Data and Daily_Chokepoints_Data. No held-out GDELT data is read.
 
+**Protocol addendum: implementation details (fixed 9 Dec 2026, after the canal-wait change and BEFORE any
+event-window data is downloaded).** These were not fixed above; they are fixed now so none is chosen on results.
+- Dates: windows, baselines and capacity periods are inclusive. 28-day baseline = the 28 days ending the day before
+  the window. One year earlier = the window's start date one year earlier, same number of days (E5: 15 Dec 2022 -
+  14 Mar 2023, 90 days). Capacity period = the window's start date one year earlier to the day before the window.
+- Means: window and baseline means include zero-count days (a closure day can really be 0); a date with no row is
+  missing, left out and counted. Capacity and utilisation leave zero days out, as fixed above (the current method,
+  `agents/port_capacity.py`: p95 rounded to 0.01, utilisation = mean ÷ p95 rounded to 0.001).
+- Nodes involved = the disrupted node and its candidate alternatives (the same list the model uses); their capacity
+  and utilisation come from the 12-month capacity period. Open-ocean bypass routes stay uncongested (no capacity).
+- Model demand: diverted ships per day = primary baseline mean × closure share (E3, no primary: the 28-day baseline
+  for the model run, the one-year-earlier result reported next to it); ships over the event = that × D days, rounded
+  to whole ships, D = the run's duration. Severity: critical (the 144 h rule); carbon year = the event's year.
+- Predicted waiting ships (canal events) = the strategy's flow to "Wait at <canal>" × D (ships). Predicted diverted
+  ships per day = the strategy's flow to the open-ocean bypass (Cape of Good Hope for Suez); flows to bypass PORTS
+  (Durban, Cape Town) are reported separately and not counted as Cape transits.
+- Cape of Good Hope observed: window shifted +10 days (E1: 2-8 Apr 2021); its baseline is the event's own baseline
+  period, NOT shifted (pre-event traffic). Sensitivity: the unshifted window.
+- E1 backlog: closure days = the E1 window (23-29 Mar 2021). Clearance: from 30 Mar 2021, the days until the
+  cumulative surge (actual − baseline mean) reaches the backlog; Suez and the Cape are downloaded to 32 days after
+  the window end for this (to 30 Apr 2021); if not cleared by then, reported as "not cleared within 32 days".
+- Surge vs capacity (E1): the highest daily transits after reopening and the number of days above C (p95 and
+  stated).
+- Predicted ÷ observed is reported only between quantities with the same unit (ships with ships, ships/day with
+  ships/day; the code refuses anything else), and only when the observed value is above 0.
+
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
 Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.py`) with the **extra-delay baseline of
