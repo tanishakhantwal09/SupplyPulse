@@ -463,8 +463,102 @@ Santos, Sydney (Botany). Without them (408 scenarios): SupplyPulse 2.172 d, capp
   Uncapped SO is faster on short closures because it can overload ports; it is slower on the longest ones.
 
 **Canals and straits, separate table (not in the main summary), 36 scenarios:** Suez, Panama, Malacca with
-PortWatch chokepoint demand. Every strategy except two gives 7.772 d with no overload (free-capacity split 7.776 d);
-nearest port 10.060 d (overload 0.333).
+PortWatch chokepoint demand. *Before 9 Dec 2026 (no wait option; kept for comparison, superseded by the next
+section):* every strategy except two gave 7.772 d with no overload (free-capacity split 7.776 d); nearest port
+10.060 d (overload 0.333).
+
+### Canal closures: wait or divert (9 Dec 2026, OPEN_ITEMS B24)
+
+**What changed.** A closed canal now has a "Wait at <canal>" option inside the same capacity-constrained Wardrop
+equilibrium (method and ASSUMPTIONs (a)-(c) in "Case studies: protocol" below), and a bypass costs its EXTRA time
+relative to transiting the canal. Same choice set for every strategy. Port events are bit-for-bit unchanged (528
+sweep scenarios, 668 port cases in each gap-ablation file, the Shanghai table). Files: commit 4e2b4d0, all 15
+promoted with git_dirty false (35f647d); every value that existed before is identical to 0e1b2cf (7ecc7dd), only new
+fields were added.
+
+**Decision (Tanisha, 9 Dec 2026, BUILD_PLAN 2):** SupplyPulse stays the capacity-constrained user equilibrium (UE).
+On canal events the system optimum (SO) is faster: this is the price of anarchy. UE is a stable plan no carrier wants
+to deviate from, and it is the behavioural prediction the case studies test.
+
+**"Queued" is now split** into (a) queued at receiving ports and (b) waiting at a closed canal; the combined
+`queued_share` is kept for comparison. Waiting ships emit no extra CO2 (ASSUMPTION (c)).
+
+**Main gap ablation** (13,272 events, 706 cases; 38 canal cases = 536 events), event-weighted:
+
+| Strategy | Travel (d) before → now | Queued (combined) before → now | (a) at ports | (b) at canals |
+|---|---|---|---|---|
+| SupplyPulse (capped UE) | 3.526 → 3.416 | 0.054 → 0.093 | 0.054 | 0.039 |
+| Capped SO | 3.527 → 3.379 | 0.054 → 0.078 | 0.054 | 0.025 |
+| Uncapped SO | 3.533 → 3.384 | 0.166 → 0.191 | 0.166 | 0.025 |
+| Uncapped UE | 4.222 → 4.112 | 0.332 → 0.371 | 0.332 | 0.039 |
+| Free-capacity split | 3.982 → 3.930 | 0.054 → 0.055 | 0.054 | 0.002 |
+| Nearest/wait | 5.959 → 5.368 | 0.468 → 0.474 | 0.434 | 0.040 |
+
+Planned overload shares are unchanged except nearest (0.848 → 0.810: nearest now waits at the canal instead of
+overloading the nearest port). The 12 sensitivity files show the same pattern, with 0 port cases changed in each.
+
+**Canal table, sweep (36 scenarios, equal weights):**
+
+| Strategy | Before | Now, p95: travel / waiting | Now, stated capacity: travel / waiting |
+|---|---|---|---|
+| Nearest/wait | 10.060 (overload 0.333) | 6.185 / 1.000 | 4.000 / 1.000 |
+| SupplyPulse (capped UE) | 7.772 | 4.005 / 0.748 | 3.385 / 0.840 |
+| Capped SO = uncapped SO | 7.772 | 3.790 / 0.658 | 3.270 / 0.785 |
+| Free-capacity split | 7.776 | 9.789 / 0.088 | 9.487 / 0.225 |
+
+No canal strategy overloads a port; every queued ship in this table is waiting at the canal. Room in the canal after
+reopening, μ = C − L (ships/day), p95 → stated: Suez 9.792 → 55.792, Malacca 30.208 → 110.208, Panama 5.883 → 4.883
+(the stated 36/day is below the p95 of 37).
+
+Share waiting by expected duration at p95, 144 / 72 / 36 / 12 h, SupplyPulse (capped SO in brackets):
+- Suez 0.79 / 1.0 / 1.0 / 1.0 (0.54 / 0.86 / 1.0 / 1.0); Malacca 0.0 / 0.07 / 0.44 / 0.68 (0.0 / 0.03 / 0.22 / 0.42);
+  Panama 1.0 at every duration (0.84 / 1.0 / 1.0 / 1.0): the Cape Horn detour is 19.25 extra days.
+
+**Price of anarchy** = SupplyPulse (capped UE) travel ÷ capped SO travel:
+
+| | Port events | Canal events | Canal, 144 h | 72 h | 36 h | 12 h |
+|---|---|---|---|---|---|---|
+| Sweep (528 / 36 scenarios) | 0.9995 (2.647 / 2.648 d) | 1.057 (4.005 / 3.790 d) | 1.097 | 1.030 | 1.016 | 1.027 |
+| Main gap ablation (668 / 38 cases) | 0.9996 (3.245 / 3.246 d) | 1.147 (7.497 / 6.536 d) | 1.082 (6 cases) | 1.159 (18) | 1.000 (9) | 1.000 (5) |
+
+On port events UE and capped SO are the same to 4 digits (ratio just below 1 because the evaluator scores real
+capacity, not the plan's). On canal events UE is 6-15% slower.
+
+**Self-enforcement on canal events:** of the ships a plan sends to the bypass (or a port), the share whose wait cost
+at that plan's own solution is lower than the cost of the option they were sent to, and their mean gain from
+switching to waiting. Costs are the model's link costs (what ships plan with).
+
+| Strategy | Gap ablation: share / mean gain (d) | Sweep p95 | Sweep stated |
+|---|---|---|---|
+| SupplyPulse (capped UE) | 0 / – | 0 / – | 0 / – |
+| Capped SO = uncapped SO | 1.000 / 2.98 | 0.730 / 0.68 | 0.621 / 0.60 |
+| Free-capacity split | 0.935 / 7.47 | 0.537 / 6.47 | 0.677 / 6.72 |
+
+SO is faster only because it asks bypass ships to take a route that costs them more than waiting would: it is not
+stable without coordination (a carrier would deviate). UE has no such ships, as expected.
+
+**Where the old → new canal change comes from** (travel days; A = before 9 Dec: great-circle distance to the bypass
+marker, no wait option; B = sourced extra-time bypass, no wait option; C = now). Computed with
+`gap_ablation.canal_decomposition` (stored in the promoted files for all canals together; per canal recomputed from
+the promoted rows):
+
+| | SupplyPulse A → B → C | Bypass redefinition (B − A) | Waiting (C − B) | Capped SO: redefinition / waiting |
+|---|---|---|---|---|
+| Gap ablation, all canals (536 events) | 10.212 → 9.131 → 7.497 | −1.081 | −1.634 | −1.081 / −2.595 |
+| Gap ablation, Suez (505) | 10.331 → 8.786 → 7.509 | −1.545 | −1.277 | −1.545 / −2.297 |
+| Gap ablation, Malacca (8) | 2.813 → 1.813 → 1.813 | −1.000 | 0.000 | −1.000 / −0.002 |
+| Gap ablation, Panama (23) | 10.173 → 19.249 → 9.202 | +9.076 | −10.047 | +9.076 / −10.047 |
+| Sweep, all canals (36) | 7.772 → 9.949 → 4.005 | +2.177 | −5.945 | +2.177 / −6.160 |
+| Sweep, Suez (12) | 10.331 → 8.786 → 4.355 | −1.545 | −4.431 | −1.545 / −4.694 |
+| Sweep, Malacca (12) | 2.813 → 1.813 → 1.781 | −1.000 | −0.032 | −1.000 / −0.098 |
+| Sweep, Panama (12) | 10.173 → 19.249 → 5.878 | +9.076 | −13.371 | +9.076 / −13.687 |
+
+In words: for Suez the sourced Cape distance (3,804.71 nm extra) is 1.5 d shorter than the old great-circle marker
+distance, and waiting saves a further 1.3 d (gap ablation) to 4.4 d (sweep). For Malacca the only change is the
+skipped 1-day transit (Lombok keeps its great-circle distance) and almost no one waits. For Panama the sourced Cape
+Horn detour (7,873 nm extra) is 9.1 d LONGER than the old marker distance, so without waiting the result would be
+worse; waiting takes it back below the old value. The sweep weights the three canals equally, so Panama's +9.1 d
+makes the redefinition positive there; the gap ablation is 94% Suez events, so it is negative.
 
 ### PortWatch history check (8 Dec 2026, for the case studies; nothing built)
 
