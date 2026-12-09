@@ -724,6 +724,63 @@ event-window data is downloaded).** These were not fixed above; they are fixed n
 - Predicted ÷ observed is reported only between quantities with the same unit (ships with ships, ships/day with
   ships/day; the code refuses anything else), and only when the observed value is above 0.
 
+### Case study E1: Ever Given, Suez, 23-29 Mar 2021 (9 Dec 2026)
+
+File: `experiments/results/case_study_E1.json` (commit ca6733a, git_dirty false, seed 42, no LLM; PortWatch history
+checked against its manifest). Protocol and addendum above; nothing was changed after the run.
+
+**Observed (IMF PortWatch, Suez chokepoint1, Cape of Good Hope chokepoint7):**
+- Suez daily transits: 23 Mar 38, 24 Mar 14, 25 Mar 2, 26-28 Mar 9 / 9 / 10, 29 Mar 33; window mean 16.43/day.
+- Baselines: 28-day (23 Feb - 22 Mar 2021, primary) 57.18/day; one year earlier (23-29 Mar 2020, flagged COVID)
+  54.29/day. Measured closure share 0.713 (28-day) and 0.697 (one year earlier). The model uses 1.0 (full closure);
+  PortWatch still counts 2-38 transits a day in the window (the grounding day, the reopening day, and ships counted
+  on closure days).
+- Backlog (missing transits over the 7 window days) = **285.2 ships**. Not cleared within 32 days (to 30 Apr): the
+  cumulative surge (actual − 57.18) reached 210.7 ships (74%) on 11 Apr, then traffic fell below the baseline
+  (cumulative 109.3 on 30 Apr). The highest day after reopening was 88 transits (3 Apr).
+- Cape of Good Hope: baseline 48.50/day (23 Feb - 22 Mar); shifted window (2-8 Apr) 54.71/day, so **6.21 extra
+  transits/day**; unshifted window (sensitivity) 1.64 extra/day.
+- Capacity period 23 Mar 2020 - 22 Mar 2021 (flagged COVID): Suez C = p95 65.0/day, L = 52.65/day, μ = 12.35;
+  Durban C 11.0, utilisation 0.586; Cape Town C 5.0, utilisation 0.552. Stated capacity: C 97, μ 44.35.
+- Surge vs model capacity (reported as is, not adjusted): 11 of the 32 days after reopening were above p95 (65);
+  none was above the stated capacity (97).
+
+**Model** (diverted ships = 57.18/day × D: 343 ships for 144 h, 360 for 151 h). Waiting ships are compared with the
+backlog (ships), Cape ships/day with the observed extra Cape transits/day (shifted; unshifted in brackets).
+
+| Run | Strategy | Waiting ships | ÷ backlog 285.2 | Cape ships/day | ÷ observed 6.21 (1.64) | Travel (d) |
+|---|---|---|---|---|---|---|
+| Main (144 h, p95, μ 12.35) | SupplyPulse (capped UE) | 142.9 | 0.50 | 33.35 | 5.37 (20.3) | 8.786 |
+| | Capped SO = uncapped SO | 71.5 | 0.25 | 45.26 | 7.28 (27.6) | 8.183 |
+| | Uncapped UE | 142.9 | 0.50 | 33.35 | 5.37 (20.3) | 8.786 |
+| | Free-capacity split | 15.5 | 0.05 | 53.17 | 8.56 (32.4) | 8.602 |
+| | Nearest/wait | 343.0 | 1.20 | 0 | 0 | 16.887 |
+| Perfect foresight (151 h, p95) | SupplyPulse (capped UE) | 139.3 | 0.49 | 35.08 | 5.64 (21.4) | 8.786 |
+| | Capped SO = uncapped SO | 69.7 | 0.24 | 46.15 | 7.43 (28.1) | 8.240 |
+| | Free-capacity split | 16.2 | 0.06 | 53.22 | 8.56 (32.4) | 8.610 |
+| | Nearest/wait | 360.0 | 1.26 | 0 | 0 | 17.721 |
+| Stated capacity (144 h, μ 44.35) | SupplyPulse (capped UE) | 343.0 | 1.20 | 0 | 0 | 6.867 |
+| | Capped SO = uncapped SO | 256.6 | 0.90 | 14.40 | 2.32 (8.8) | 6.622 |
+| | Free-capacity split | 49.7 | 0.17 | 47.62 | 7.66 (29.0) | 8.072 |
+| | Nearest/wait | 343.0 | 1.20 | 0 | 0 | 6.867 |
+| Perfect foresight + stated | SupplyPulse (capped UE) | 360.0 | 1.26 | 0 | 0 | 7.204 |
+| | Capped SO = uncapped SO | 250.1 | 0.88 | 17.46 | 2.81 (10.6) | 6.827 |
+| | Free-capacity split | 52.2 | 0.18 | 47.66 | 7.67 (29.0) | 8.097 |
+| | Nearest/wait | 360.0 | 1.26 | 0 | 0 | 7.204 |
+
+Uncapped UE equals SupplyPulse in every run (no port is near its cap). Small flows to Durban and Cape Town (free-
+capacity split only, about 1.4 ships/day) are not counted as Cape transits (addendum).
+
+**In words.** Observed: about 285 transits were missing and about 6 extra ships a day passed the Cape, so most
+ships waited (roughly 285 waiting against about 43 diverting over the 7 days, if the Cape excess is all Suez traffic).
+SupplyPulse at the main setting (p95 capacity) predicts the right *kind* of answer, a mix of waiting and diverting,
+but splits it the wrong way: half the observed waiting and 5 times the observed Cape diversion. The reason is μ: with
+p95 = 65 the canal has only 12.35 ships/day of spare room after reopening, so the model expects a long queue and
+sends many ships round the Cape. With the stated capacity (97, μ 44.35) SupplyPulse predicts that every ship waits
+(1.20 × the backlog, no diversion), and SO is closest (0.90 × backlog, 2.3 × the Cape excess). Real traffic peaked at
+88/day, between the two capacities. Perfect foresight (151 h instead of 144 h) changes little. These are the
+pre-registered runs, reported as they came out; agreement is plausibility, not proof (caveat above).
+
 ### Cost model: Shanghai and Suez before / after (4 Dec 2026)
 
 Cost model of 1 Dec 2026 (BUILD_PLAN 2; `agents/costs.py`, `agents/trade_value.py`) with the **extra-delay baseline of
