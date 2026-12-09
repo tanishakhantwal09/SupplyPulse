@@ -1,0 +1,595 @@
+"""LLM vs code: does an LLM make SupplyPulse's routing decision as well as the code, alone or with the solver as a tool?
+
+Protocol: docs/EXPERIMENTS.md "LLM vs code decision: protocol" (fixed 9 Dec 2026, before any Groq call).
+Jannelli et al. (2025), journal version, printed p. 29, Appendix 4 Table 1 (three arms).
+
+Arms: code (capped user equilibrium, 0 tokens) / llm_alone / llm_tool (the solver as a tool).
+Runs are saved one by one to experiments/runs/llm_vs_code_decision/runs.jsonl, so a day can stop and the next resume.
+
+Run:
+  python3 -m experiments.llm_vs_code_decision --gate off --dry-run            # estimate only, no Groq call
+  python3 -m experiments.llm_vs_code_decision --gate off --pilot [--used-elsewhere N]
+  python3 -m experiments.llm_vs_code_decision --gate off --run [--used-elsewhere N] [--max-runs K]
+  python3 -m experiments.llm_vs_code_decision --gate off --report             # result file from the saved runs
+"""
+import argparse
+import hashlib
+import math
+import inspect
+import json
+import os
+import random
+import re
+import time
+from datetime import datetime, timezone
+
+from agents import evaluation, llm_utils
+from agents import route_optimization_agent as route
+from agents.reference_data import port_by_id
+from experiments import common
+from experiments import gap_ablation as ga
+from experiments.llm_number_check import check_text
+
+ARMS = ("code", "llm_alone", "llm_tool")
+LLM_ARMS = ("llm_alone", "llm_tool")
+STRATA = {"critical": 13, "high": 13, "medium": 12, "low": 12}      # protocol: 50 cases
+REPEATS = 2
+PILOT_CASE_REPEATS = 4
+MAX_TOKENS = 600                 # ASSUMPTION (protocol): low reasoning + a JSON answer; not tuned
+MAX_CALLS_TOOL_ARM = 3
+DAILY_LIMIT = 175_000            # stop before a run would pass this (the rule is 180K a day)
+BOOTSTRAP_RESAMPLES = 2000
+PRICES_PER_M = {"input": 0.17, "cached_input": 0.09, "output": 0.36}  # USD per M tokens, BUILD_PLAN 4a
+HOLD = "Hold at anchorage"
+SOLVER_TOOL = "solve_allocation"
+RUN_DIR = common.RUNS_DIR / "llm_vs_code_decision"
+RECORDS = RUN_DIR / "runs.jsonl"
+# Estimate only (dry run and the daily guard): characters per input token, the LOWEST of the four agents in the
+# 9 Dec 2026 Suez replay (3,260 input tokens for 11,285 prompt characters; per agent 3.35-3.73). Lower = safer.
+CHARS_PER_TOKEN = 3.35
+EXPECTED_ANSWER_TOKENS = 300     # ASSUMPTION for the estimate; the replay's Route answer was 208
+EXPECTED_TOOL_CALL_TOKENS = 80   # ASSUMPTION for the estimate (a call with no arguments)
+CASE_KEYS = ["nearest_port_id", "severity", "vessels_affected", "duration_hours", "year"]
+
+
+# ── prompt ────────────────────────────────────────────────────────────────────────────────────────────────────
+SYSTEM_PROMPT = """You plan where ships go when a port, canal or strait is disrupted.
+Allocate EVERY ship to exactly one option from the table. Rules:
+- Use only option names from the table, written exactly as shown.
+- The ships you allocate must add up to the total given.
+- A port may not go above 95% of its daily capacity: send a port at most its "max ships" (its room below 95% per
+  day times the event days, rounded up to a whole ship).
+- Open-ocean routes and waiting at a canal have no capacity limit.
+- "Hold at anchorage" keeps ships offshore until a port has room; use it only for ships that do not fit anywhere.
+- Aim for the shortest travel time for the ships overall.
+Answer with JSON only, no other text:
+{"allocation": {"<option name>": <whole number of ships>, ...}, "reason": "<one sentence>"}"""
+
+TOOL_PROMPT = (f"\nYou may call the tool {SOLVER_TOOL} once to get the solver's allocation (capacity-constrained "
+               "equilibrium) before you answer.")
+
+TOOL_SCHEMA = {"type": "function", "function": {
+    "name": SOLVER_TOOL,
+    "description": "Returns the solver's allocation of the ships (capacity-constrained Wardrop equilibrium) with the "
+                   "travel time of each option.",
+    "parameters": {"type": "object", "properties": {}, "required": []}}}
+
+
+def _fmt(x, nd=2):
+    return "-" if x is None else f"{x:.{nd}f}"
+
+
+def max_ships(room_per_day, days):
+    """Whole-ship cap at a port over the event: ceil(room per day x days), at least 0. Rounding up allows less than
+    one ship of rounding, the same for the code's plan and the LLM's (the code's whole ships come from rounding)."""
+    return max(0, math.ceil(room_per_day * days - 1e-9))
+
+
+def option_rows(alts, days):
+    rows = []
+    for a in alts:
+        C, u = a.get("port_capacity"), a.get("port_utilization")
+        load = C * u if C is not None and u is not None else None
+        if a.get("wait"):
+            kind, room = "wait at canal", None
+        elif a.get("congested"):
+            kind, room = "port", C * route.RHO_MAX - load
+        else:
+            kind, room = "open-ocean route", None
+        rows.append({"name": a["name"], "type": kind, "distance_nm": a.get("distance_nm"),
+                     "sailing_days": a.get("sailing_time_days"), "port_days": a.get("port_time_days"),
+                     "capacity_per_day": C if kind == "port" else None,
+                     "current_use_per_day": load if kind == "port" else None, "room_below_95_per_day": room,
+                     "max_ships": max_ships(room, days) if kind == "port" else None,
+                     "max_ships_at_capacity": max_ships(C - load, days) if kind == "port" else None,
+                     "closure_days": a.get("closure_days") if a.get("wait") else None,
+                     "canal_room_after_reopening_per_day": (C - load) if a.get("wait") else None})
+    return rows
+
+
+def build_user_prompt(case, alts, arm):
+    days = evaluation.event_days(case["duration_hours"])
+    port = port_by_id(case["port_id"]) or {}
+    lines = [f"Disrupted: {port.get('name', case['port_id'])} ({port.get('port_type', 'port')}), severity "
+             f"{case['severity']}, expected duration {case['duration_hours']:.0f} h; event days {days:.2f} "
+             "(at least 1).",
+             f"Ships to allocate: {case['vessels']} in total ({route.ships_per_day(case['vessels'], case['duration_hours']):.2f} per day).",
+             "", "Options (computed by code):",
+             "name | type | distance nm | sailing days | port days | capacity/day | current use/day | room below 95%/day"
+             " | max ships | closure days | canal room after reopening/day"]
+    for r in option_rows(alts, days):
+        lines.append(" | ".join([r["name"], r["type"], _fmt(r["distance_nm"], 0), _fmt(r["sailing_days"], 3),
+                                 _fmt(r["port_days"], 3), _fmt(r["capacity_per_day"]), _fmt(r["current_use_per_day"]),
+                                 _fmt(r["room_below_95_per_day"]),
+                                 "-" if r["max_ships"] is None else str(r["max_ships"]), _fmt(r["closure_days"]),
+                                 _fmt(r["canal_room_after_reopening_per_day"])]))
+    lines.append(f"{HOLD} | hold | - | - | - | - | - | - | - | - | -")
+    return "\n".join(lines)
+
+
+def system_prompt(arm):
+    return SYSTEM_PROMPT + (TOOL_PROMPT if arm == "llm_tool" else "")
+
+
+def sha256_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def prompt_template_hash():
+    """Changes when the system prompts, the tool, or the prompt builder change (pilot rule)."""
+    parts = [SYSTEM_PROMPT, TOOL_PROMPT, json.dumps(TOOL_SCHEMA, sort_keys=True), inspect.getsource(build_user_prompt),
+             inspect.getsource(option_rows), inspect.getsource(max_ships), HOLD]
+    return sha256_text("\n".join(parts))
+
+
+# ── parser and validator ──────────────────────────────────────────────────────────────────────────────────────
+def parse_plan(text):
+    """{'allocation': {name: int}, 'reason': str} or None (broken JSON). Accepts a ```json fence around the object."""
+    if not text:
+        return None
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        return None
+    try:
+        obj = json.loads(m.group(0))
+    except json.JSONDecodeError:
+        return None
+    alloc = obj.get("allocation") if isinstance(obj, dict) else None
+    if not isinstance(alloc, dict):
+        return None
+    out = {}
+    for k, v in alloc.items():
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != int(v) or v < 0:
+            return None
+        out[str(k)] = int(v)
+    return {"allocation": out, "reason": str(obj.get("reason", ""))}
+
+
+def validate_plan(plan, case, alts):
+    """List of invalid reasons ([] = valid): broken_json, unknown_option, wrong_total, over_95, over_capacity."""
+    if plan is None:
+        return ["broken_json"]
+    reasons = []
+    names = {a["name"] for a in alts} | {HOLD}
+    if set(plan["allocation"]) - names:
+        reasons.append("unknown_option")
+    if sum(plan["allocation"].values()) != case["vessels"]:
+        reasons.append("wrong_total")
+    days = evaluation.event_days(case["duration_hours"])
+    for r in option_rows(alts, days):
+        n = plan["allocation"].get(r["name"], 0)
+        if r["type"] != "port" or n <= 0:
+            continue
+        if n > r["max_ships_at_capacity"]:
+            reasons.append("over_capacity")
+        elif n > r["max_ships"]:
+            reasons.append("over_95")
+    return sorted(set(reasons))
+
+
+def parser_hash():
+    return sha256_text(inspect.getsource(parse_plan) + inspect.getsource(validate_plan)
+                       + inspect.getsource(max_ships))
+
+
+# ── code arm, agreement, evaluator ────────────────────────────────────────────────────────────────────────────
+def code_plan(case, alts):
+    """Arm A: capped user equilibrium in whole ships (largest remainder); the excess is held at anchorage."""
+    per_day = route.ships_per_day(case["vessels"], case["duration_hours"])
+    flows = ga.allocations(alts, case["vessels"], case["duration_hours"])[ga.SUPPLYPULSE_STRATEGY]
+    placed = min(case["vessels"], round(case["vessels"] * sum(flows) / per_day)) if per_day > 0 else 0
+    ships = route.split_vessels(placed, flows)
+    alloc = {a["name"]: n for a, n in zip(alts, ships) if n > 0}
+    if case["vessels"] - placed > 0:
+        alloc[HOLD] = case["vessels"] - placed
+    return {"allocation": alloc, "flows": flows}
+
+
+def shares(alloc):
+    total = sum(alloc.values())
+    return {k: v / total for k, v in alloc.items() if v > 0} if total else {}
+
+
+def agreement(code_alloc, llm_alloc):
+    """Same option with the most ships (ties: any shared top option counts) and share of ships at the same options."""
+    cs, ls = shares(code_alloc), shares(llm_alloc)
+    top = lambda s: {k for k, v in s.items() if v == max(s.values())} if s else set()
+    return {"same_top_option": bool(top(cs) & top(ls)),
+            "share_overlap": sum(min(cs.get(k, 0.0), ls.get(k, 0.0)) for k in set(cs) | set(ls))}
+
+
+def flows_from_alloc(alloc, case, alts):
+    per_day = route.ships_per_day(case["vessels"], case["duration_hours"])
+    return [per_day * alloc.get(a["name"], 0) / case["vessels"] for a in alts]
+
+
+def fair_travel_time(alloc, case, alts):
+    """The same fair evaluator as the gap ablation (held ships count as waiting excess demand)."""
+    flows = flows_from_alloc(alloc, case, alts)
+    per_day = route.ships_per_day(case["vessels"], case["duration_hours"])
+    origin = (port_by_id(case["port_id"]) or {}).get("country_code")
+    m = ga.evaluate_allocation(alts, flows, case["vessels"], origin, case["year"], per_day, case["duration_hours"])
+    return m["travel_time_days"]
+
+
+def tool_result(case, alts):
+    plan = code_plan(case, alts)
+    times = {a["name"]: round(route.link_times(a, f)["travel_time_days"], 3) for a, f in zip(alts, plan["flows"])}
+    return {"method": "capacity-constrained Wardrop user equilibrium (SupplyPulse)",
+            "allocation": plan["allocation"], "travel_time_days": times}
+
+
+# ── LLM calls ─────────────────────────────────────────────────────────────────────────────────────────────────
+def _usage(resp):
+    meta = getattr(resp, "usage_metadata", None) or {}
+    return {"input": int(meta.get("input_tokens") or 0), "output": int(meta.get("output_tokens") or 0),
+            "reasoning": int((meta.get("output_token_details") or {}).get("reasoning", 0) or 0),
+            "cached_input": int((meta.get("input_token_details") or {}).get("cache_read", 0) or 0)}
+
+
+def call_llm(llm, messages, sleep=time.sleep):
+    """One call with the same retry rules as agents/llm_utils (429: wait 60 s; 3 attempts). (response, usage)."""
+    last = None
+    for attempt in range(1, llm_utils.MAX_ATTEMPTS + 1):
+        try:
+            resp = llm.invoke(messages)
+            return resp, _usage(resp)
+        except Exception as err:  # noqa: BLE001
+            last = err
+            if attempt == llm_utils.MAX_ATTEMPTS:
+                break
+            if llm_utils._is_rate_limit(err):
+                sleep(llm_utils.RATE_LIMIT_WAIT_SECONDS)
+            elif llm_utils._is_timeout(err):
+                sleep(llm_utils.TIMEOUT_RETRY_WAIT_SECONDS)
+            else:
+                break
+    raise llm_utils.LLMError(str(last))
+
+
+def run_llm_arm(llm, case, alts, arm, sleep=time.sleep):
+    """Returns (final text, tool_called, calls, token totals, text the numbers may come from)."""
+    from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
+    user = build_user_prompt(case, alts, arm)
+    messages = [SystemMessage(content=system_prompt(arm)), HumanMessage(content=user)]
+    tokens = {"input": 0, "output": 0, "reasoning": 0, "cached_input": 0}
+    sources = system_prompt(arm) + "\n" + user
+    model = llm.bind_tools([TOOL_SCHEMA]) if arm == "llm_tool" else llm
+    tool_called, calls = False, 0
+    while True:
+        resp, u = call_llm(model, messages, sleep)
+        calls += 1
+        tokens = {k: tokens[k] + u[k] for k in tokens}
+        tool_calls = getattr(resp, "tool_calls", None) or []
+        if arm == "llm_tool" and tool_calls and calls < MAX_CALLS_TOOL_ARM:
+            tool_called = True
+            messages.append(resp)
+            result = json.dumps(tool_result(case, alts))
+            sources += "\n" + result
+            for tc in tool_calls:
+                messages.append(ToolMessage(content=result, tool_call_id=tc.get("id") or "call"))
+            continue
+        return (getattr(resp, "content", "") or "").strip(), tool_called, calls, tokens, sources, user
+
+
+def cost_usd(tokens):
+    paid_input = tokens["input"] - tokens["cached_input"]
+    return (paid_input * PRICES_PER_M["input"] + tokens["cached_input"] * PRICES_PER_M["cached_input"]
+            + tokens["output"] * PRICES_PER_M["output"]) / 1e6
+
+
+# ── cases ─────────────────────────────────────────────────────────────────────────────────────────────────────
+def case_id(c):
+    return f"{c['port_id']}-{c['severity']}-{c['vessels']}-{int(c['duration_hours'])}-{c['year']}"
+
+
+def select_cases(df, strata=STRATA, seed=common.SEED):
+    """Distinct cases (gap-ablation keys), stratified by severity, sampled with the seed; cases with no candidates
+    are skipped. Interleaved by severity so the pilot covers every severity."""
+    df = df.assign(year=df["event_date"].astype(str).str[:4].astype(int))
+    counts = df.groupby(CASE_KEYS).size().reset_index(name="events").sort_values(CASE_KEYS)
+    picked = {}
+    for sev, n in strata.items():
+        pool = counts[counts["severity"] == sev].reset_index(drop=True)
+        order = list(range(len(pool)))
+        random.Random(f"{seed}-{sev}").shuffle(order)
+        chosen = []
+        for i in order:
+            r = pool.iloc[i]
+            c = {"port_id": r["nearest_port_id"], "severity": sev, "vessels": int(r["vessels_affected"]),
+                 "duration_hours": float(r["duration_hours"]), "year": int(r["year"]), "events": int(r["events"])}
+            try:
+                route.get_alternate_ports(c["port_id"], sev, c["vessels"], c["duration_hours"])
+            except (route.UnknownPortError, route.NoAlternatesError):
+                continue
+            c["case_id"] = case_id(c)
+            chosen.append(c)
+            if len(chosen) == n:
+                break
+        if len(chosen) < n:
+            raise RuntimeError(f"only {len(chosen)} usable {sev} cases (need {n})")
+        picked[sev] = chosen
+    out = []
+    for i in range(max(strata.values())):
+        out += [picked[s][i] for s in strata if i < len(picked[s])]
+    return out
+
+
+def load_cases():
+    df = common.load_dev(columns=["nearest_port_id", "severity", "vessels_affected", "duration_hours", "event_date"])
+    df, _ = ga.apply_demand(df, "portwatch")
+    return select_cases(df)
+
+
+def run_order(cases):
+    """(case, repeat) in order: repeat 1 for every case, then repeat 2. The first PILOT_CASE_REPEATS are the pilot."""
+    return [(c, r) for r in range(1, REPEATS + 1) for c in cases]
+
+
+# ── estimate and budget ───────────────────────────────────────────────────────────────────────────────────────
+def estimate_run(case, alts):
+    """{arm: (expected tokens, worst-case tokens)} for one case-repeat."""
+    out = {}
+    for arm in LLM_ARMS:
+        inp = (len(system_prompt(arm)) + len(build_user_prompt(case, alts, arm))) / CHARS_PER_TOKEN
+        if arm == "llm_alone":
+            out[arm] = (inp + EXPECTED_ANSWER_TOKENS, inp + MAX_TOKENS)
+        else:
+            inp1 = inp + len(json.dumps(TOOL_SCHEMA)) / CHARS_PER_TOKEN
+            inp2 = inp1 + EXPECTED_TOOL_CALL_TOKENS + len(json.dumps(tool_result(case, alts))) / CHARS_PER_TOKEN
+            out[arm] = (inp1 + EXPECTED_TOOL_CALL_TOKENS + inp2 + EXPECTED_ANSWER_TOKENS,
+                        inp1 + MAX_TOKENS + inp2 + MAX_TOKENS)
+    return out
+
+
+def load_records(path=RECORDS):
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def tokens_today(records, today=None):
+    today = today or datetime.now(timezone.utc).date().isoformat()
+    return sum(r["tokens"]["input"] + r["tokens"]["output"] for r in records if r["utc"][:10] == today)
+
+
+def guard(used_today, worst_next, limit=DAILY_LIMIT):
+    """True if the next run may start without passing the daily limit."""
+    return used_today + worst_next <= limit
+
+
+# ── one run ───────────────────────────────────────────────────────────────────────────────────────────────────
+def run_one(llm, case, repeat, arm, pilot, git, sleep=time.sleep):
+    alts = route.get_alternate_ports(case["port_id"], case["severity"], case["vessels"], case["duration_hours"])
+    code = code_plan(case, alts)["allocation"]
+    rec = {"case_id": case["case_id"], "severity": case["severity"], "repeat": repeat, "arm": arm, "pilot": pilot,
+           "model": llm_utils.MODEL_NAME, "temperature": llm_utils.TEMPERATURE,
+           "reasoning_effort": llm_utils.REASONING_EFFORT, "max_tokens": MAX_TOKENS,
+           "prompt_template_hash": prompt_template_hash(), "parser_hash": parser_hash(), **git,
+           "utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    try:
+        text, tool_called, calls, tokens, sources, user = run_llm_arm(llm, case, alts, arm, sleep)
+        status = "answered"
+    except llm_utils.LLMError as e:
+        text, tool_called, calls, tokens, sources, user = "", False, 0, {"input": 0, "output": 0, "reasoning": 0,
+                                                                         "cached_input": 0}, "", ""
+        status = f"llm_error: {e}"[:300]
+    plan = parse_plan(text)
+    invalid = validate_plan(plan, case, alts)
+    rec.update({"status": status, "text": text, "prompt_sha256": sha256_text(system_prompt(arm) + "\n" + user),
+                "calls": calls, "tokens": tokens, "cost_usd": cost_usd(tokens), "invalid_reasons": invalid,
+                "valid": not invalid, "allocation": plan["allocation"] if plan else None,
+                "reason": plan["reason"] if plan else None, "code_allocation": code})
+    if arm == "llm_tool":
+        rec["tool_called"] = tool_called
+    if plan and plan["reason"]:
+        nc = check_text(sources, plan["reason"])
+        rec["number_errors"] = len(nc["not_from_code"])
+    else:
+        rec["number_errors"] = None
+    if not invalid:
+        rec["agreement"] = agreement(code, plan["allocation"])
+        rec["travel_time_days"] = fair_travel_time(plan["allocation"], case, alts)
+    return rec
+
+
+def append_record(rec, path=RECORDS):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec) + "\n")
+
+
+def run(llm, cases, pilot_only, used_elsewhere, max_runs=None, path=RECORDS, sleep=time.sleep, git=None):
+    """Run the next case-repeats not yet saved (both LLM arms each), within the daily guard."""
+    if git is None:
+        state = common.capture_git_state()
+        git = {"git_commit": state["commit"], "git_dirty": state["dirty"]}
+    if git["git_dirty"] is not False:
+        raise SystemExit("git tree is dirty: commit first (Groq runs are refused on a dirty tree)")
+    done = {(r["case_id"], r["repeat"], r["arm"]) for r in load_records(path)}
+    order = run_order(cases)
+    todo = order[:PILOT_CASE_REPEATS] if pilot_only else order
+    n = 0
+    for i, (case, repeat) in enumerate(todo):
+        arms = [a for a in LLM_ARMS if (case["case_id"], repeat, a) not in done]
+        if not arms:
+            continue
+        if max_runs is not None and n >= max_runs:
+            break
+        alts = route.get_alternate_ports(case["port_id"], case["severity"], case["vessels"], case["duration_hours"])
+        worst = sum(estimate_run(case, alts)[a][1] for a in arms)
+        used = tokens_today(load_records(path)) + used_elsewhere
+        if not guard(used, worst):
+            print(f"stopped: {used:,} tokens used today + up to {worst:,.0f} for the next run > {DAILY_LIMIT:,}")
+            break
+        for arm in arms:
+            rec = run_one(llm, case, repeat, arm, pilot=i < PILOT_CASE_REPEATS, git=git, sleep=sleep)
+            append_record(rec, path)
+            print(f"{case['case_id']} r{repeat} {arm:<9} valid={rec['valid']} {rec['invalid_reasons']} "
+                  f"tokens {rec['tokens']['input']}+{rec['tokens']['output']}")
+        n += 1
+    return n
+
+
+# ── report ────────────────────────────────────────────────────────────────────────────────────────────────────
+def bootstrap_ci(values_by_case, stat, resamples=BOOTSTRAP_RESAMPLES, seed=common.SEED):
+    """Percentile 95% CI, resampling CASES (each with all its repeats). values_by_case: {case_id: [values]}."""
+    ids = sorted(k for k, v in values_by_case.items() if v)
+    if not ids:
+        return None
+    rng = random.Random(seed)
+    stats = []
+    for _ in range(resamples):
+        sample = [x for _ in ids for x in values_by_case[ids[rng.randrange(len(ids))]]]
+        stats.append(stat(sample))
+    stats.sort()
+    return [stats[int(0.025 * (resamples - 1))], stats[int(0.975 * (resamples - 1))]]
+
+
+def mean(xs):
+    return sum(xs) / len(xs) if xs else None
+
+
+def usable_records(records):
+    """Pilot runs count only if the prompt template and parser are unchanged after the pilot (pilot rule). The main
+    runs must all share one prompt template (no prompt change after the main runs start)."""
+    main = [r for r in records if not r["pilot"]]
+    pilot = [r for r in records if r["pilot"]]
+    templates = {r["prompt_template_hash"] for r in main}
+    if len(templates) > 1:
+        raise RuntimeError("the prompt template changed during the main runs")
+    if not main:
+        return pilot, True
+    ref = main[0]
+    keep = all(r["prompt_template_hash"] == ref["prompt_template_hash"] and r["parser_hash"] == ref["parser_hash"]
+               for r in pilot)
+    return (pilot + main if keep else main), keep
+
+
+def summarise_arm(recs, arm):
+    rs = [r for r in recs if r["arm"] == arm]
+    by_case = lambda key: {c: [key(r) for r in rs if r["case_id"] == c and key(r) is not None]
+                           for c in {r["case_id"] for r in rs}}
+    valid = [r for r in rs if r["valid"]]
+    out = {"runs": len(rs), "valid_runs": len(valid),
+           "invalid_rate": 1 - len(valid) / len(rs) if rs else None,
+           "invalid_rate_ci": bootstrap_ci(by_case(lambda r: 0.0 if r["valid"] else 1.0), mean),
+           "invalid_reasons": {k: sum(k in r["invalid_reasons"] for r in rs)
+                               for k in ("broken_json", "unknown_option", "wrong_total", "over_95", "over_capacity")},
+           "same_top_option": mean([float(r["agreement"]["same_top_option"]) for r in valid]),
+           "same_top_option_ci": bootstrap_ci(by_case(lambda r: float(r["agreement"]["same_top_option"])
+                                                      if r["valid"] else None), mean),
+           "share_overlap": mean([r["agreement"]["share_overlap"] for r in valid]),
+           "share_overlap_ci": bootstrap_ci(by_case(lambda r: r["agreement"]["share_overlap"] if r["valid"] else None),
+                                            mean),
+           "travel_time_days": mean([r["travel_time_days"] for r in valid]),
+           "travel_time_days_ci": bootstrap_ci(by_case(lambda r: r.get("travel_time_days")), mean),
+           "number_errors_per_run": mean([r["number_errors"] for r in rs if r["number_errors"] is not None]),
+           "tokens_per_run": mean([r["tokens"]["input"] + r["tokens"]["output"] for r in rs]),
+           "cost_usd_per_run": mean([r["cost_usd"] for r in rs])}
+    if arm == "llm_tool":
+        out["tool_call_rate"] = mean([float(r["tool_called"]) for r in rs])
+        out["tool_call_rate_ci"] = bootstrap_ci(by_case(lambda r: float(r["tool_called"])), mean)
+    return out
+
+
+def report(cases, records):
+    recs, pilot_counted = usable_records(records)
+    code_tt = {}
+    for c in cases:
+        alts = route.get_alternate_ports(c["port_id"], c["severity"], c["vessels"], c["duration_hours"])
+        code_tt[c["case_id"]] = fair_travel_time(code_plan(c, alts)["allocation"], c, alts)
+    return {"cases": len(cases), "pilot_counted": pilot_counted,
+            "code": {"travel_time_days": mean(list(code_tt.values())),
+                     "travel_time_days_ci": bootstrap_ci({k: [v] for k, v in code_tt.items()}, mean)},
+            **{arm: summarise_arm(recs, arm) for arm in LLM_ARMS},
+            "settings": {"model": llm_utils.MODEL_NAME, "temperature": llm_utils.TEMPERATURE,
+                         "reasoning_effort": llm_utils.REASONING_EFFORT, "max_tokens": MAX_TOKENS,
+                         "prompt_template_hashes": sorted({r["prompt_template_hash"] for r in recs}),
+                         "parser_hashes": sorted({r["parser_hash"] for r in recs}),
+                         "run_commits": sorted({r["git_commit"] for r in recs})}}
+
+
+def dry_run(cases):
+    rows, exp, worst = [], 0.0, 0.0
+    for c in cases:
+        alts = route.get_alternate_ports(c["port_id"], c["severity"], c["vessels"], c["duration_hours"])
+        e = estimate_run(c, alts)
+        rows.append((c["case_id"], len(alts), e))
+        exp += REPEATS * sum(v[0] for v in e.values())
+        worst += REPEATS * sum(v[1] for v in e.values())
+    pilot = run_order(cases)[:PILOT_CASE_REPEATS]
+    pe = pw = 0.0
+    for c, _ in pilot:
+        alts = route.get_alternate_ports(c["port_id"], c["severity"], c["vessels"], c["duration_hours"])
+        e = estimate_run(c, alts)
+        pe += sum(v[0] for v in e.values())
+        pw += sum(v[1] for v in e.values())
+    return {"cases": len(cases), "case_repeats": len(cases) * REPEATS, "llm_calls_min": len(cases) * REPEATS * 2,
+            "expected_tokens": exp, "worst_case_tokens": worst, "pilot_expected": pe, "pilot_worst": pw,
+            "per_case": rows}
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--gate", choices=["off"], required=True,
+                   help="gate setting (protocol: off, so the sample can be stratified by severity)")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--dry-run", action="store_true")
+    g.add_argument("--pilot", action="store_true")
+    g.add_argument("--run", action="store_true")
+    g.add_argument("--report", action="store_true")
+    p.add_argument("--used-elsewhere", type=int, default=0, help="Groq tokens already used today outside this script")
+    p.add_argument("--max-runs", type=int, default=None)
+    args = p.parse_args(argv)
+    common.require_gate_setting(False)
+    os.environ["SUPPLYPULSE_STATIC_UTIL"] = "1"
+    os.environ["SUPPLYPULSE_QUIET"] = "1"
+    cases = load_cases()
+    if args.dry_run:
+        d = dry_run(cases)
+        by_sev = {}
+        for c in cases:
+            by_sev[c["severity"]] = by_sev.get(c["severity"], 0) + 1
+        print(f"cases {d['cases']} {by_sev}; case-repeats {d['case_repeats']}; LLM calls at least {d['llm_calls_min']}")
+        print(f"pilot (first {PILOT_CASE_REPEATS} case-repeats): expected {d['pilot_expected']:,.0f}, "
+              f"worst {d['pilot_worst']:,.0f} tokens")
+        print(f"all runs: expected {d['expected_tokens']:,.0f}, worst case {d['worst_case_tokens']:,.0f} tokens")
+        return
+    if args.report:
+        common.capture_git_state()
+        res = report(cases, load_records())
+        path = common.write_result("llm_vs_code_decision", res, {
+            "enforce_gate": False, "gate_role": "off: stratified by severity (protocol)",
+            "dataset_split": "development", "llm_enabled": True, **res["settings"]})
+        print(f"written: {path}")
+        return
+    os.environ.pop("SUPPLYPULSE_NO_LLM", None)
+    llm = llm_utils.get_llm(MAX_TOKENS)
+    n = run(llm, cases, pilot_only=args.pilot, used_elsewhere=args.used_elsewhere, max_runs=args.max_runs)
+    print(f"case-repeats run now: {n}")
+
+
+if __name__ == "__main__":
+    main()

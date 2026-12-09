@@ -1233,6 +1233,10 @@ and C (arm A is deterministic: once per case).
 with both repeats, because repeats of one case are not independent).
 - Invalid rate, over ALL runs: broken JSON (or no answer after retries), unknown option name, wrong ship total, a
   port above 95% of capacity or above capacity (per day, with its current use). Each invalid plan is a failure.
+  Whole-ship rule (fixed 9 Dec 2026, before any run): a port's cap over the event is ceil(room per day × event
+  days) ships, shown to the LLM as "max ships"; rounding up allows less than one ship of rounding, the same for
+  the code's plan (its whole ships come from largest-remainder rounding and can pass the continuous cap by a
+  fraction of a ship) and the LLM's. All 50 code plans are valid under this rule.
 - On valid plans only, with n stated: agreement with the code (same option with the most ships; share of ships at
   the same options = Σ min(code share, LLM share)); **fair-evaluator travel time** of each plan
   (`agents/evaluation.py`, the same evaluator as the gap ablation; added 9 Dec 2026, before any run).
