@@ -1213,12 +1213,24 @@ Groq budget: a confirmation run used 3,047 tokens (2,068 in, 979 out); the free 
 Question (Jannelli et al. 2025, journal version, printed p. 29, Appendix 4 Table 1): does an LLM make the routing
 decision as well as the code, alone or with the solver as a tool? `experiments/llm_vs_code_decision.py`.
 
-**Arms.** (A) code: SupplyPulse's capped user equilibrium, whole ships by largest-remainder rounding (0 tokens).
+**Arms.** (A) code: SupplyPulse's capped user equilibrium, exactly as in the main results (fractional ships; the
+excess is held at anchorage; 0 tokens). It is the reference system and is not checked by the whole-ship validator.
 (B) LLM alone: the prompt gives the event (disrupted node, severity, duration, ships in total and per day) and the
 candidate table the code uses (name, type, distance, sailing time, port time, capacity, current use, room below 95%
-per day; for a canal's wait option the expected closure and μ); the LLM returns a JSON allocation of whole ships.
-(C) LLM + solver tool: the same prompt plus one tool, `solve_allocation`, which returns arm A's allocation and travel
-times; the LLM may call it, then returns the same JSON. At most 3 LLM calls per run in arm C.
+over the whole event in ships, 2 decimals; for a canal's wait option the expected closure and μ) plus "Hold at
+anchorage"; the LLM returns a JSON allocation of whole ships.
+(C) LLM + solver tool: the same prompt plus one tool, `solve_allocation`, which returns arm A's allocation (exact
+ships, 2 decimals, and the "code (whole ships)" plan below) and each option's travel time; the LLM may call it, then
+returns the same JSON. At most 3 LLM calls per run in arm C.
+
+**Whole ships (Tanisha, 9 Dec 2026, after the pilot; replaces the rounded-up "max ships" cap, which gave the LLM up
+to one extra ship per full port).** The LLM must allocate whole ships; the code may split ships. A plan is valid only
+if every port's ships are within its room below 95% as shown (room 2.38 → at most 2 ships); ships that do not fit as
+whole ships go to "Hold at anchorage", and the plan must still add up to the total (both stated in the prompt).
+Reference **"code (whole ships)"**: arm A's plan rounded to whole ships by largest remainder, never above a port's
+room; leftover ships go to hold at anchorage; scored with the same fair evaluator. All 50 such plans pass the LLM's
+validator (test). The LLM is reported against both the code and the code (whole ships); the second comparison is
+like-for-like.
 
 **Settings (the same for B and C):** openai/gpt-oss-20b, temperature 0.1, reasoning_effort "low" (agents/llm_utils.py),
 max_tokens 600 per call (ASSUMPTION: room for low reasoning plus a JSON answer; not tuned).
@@ -1233,14 +1245,14 @@ and C (arm A is deterministic: once per case).
 with both repeats, because repeats of one case are not independent).
 - Invalid rate, over ALL runs: broken JSON (an empty answer counts as broken JSON), unknown option name, wrong ship total, a
   port above 95% of capacity or above capacity (per day, with its current use). Each invalid plan is a failure.
-  Whole-ship rule (fixed 9 Dec 2026, before any run): a port's cap over the event is ceil(room per day × event
-  days) ships, shown to the LLM as "max ships"; rounding up allows less than one ship of rounding, the same for
-  the code's plan (its whole ships come from largest-remainder rounding and can pass the continuous cap by a
-  fraction of a ship) and the LLM's. All 50 code plans are valid under this rule.
-- On valid plans only, with n stated: agreement with the code (same option with the most ships; share of ships at
-  the same options = Σ min(code share, LLM share)); **fair-evaluator travel time** of each plan
-  (`agents/evaluation.py`, the same evaluator as the gap ablation; added 9 Dec 2026, before any run).
-- Number errors in the LLM's one-sentence reason (`experiments/llm_number_check.py`).
+  Over 95% = ships above the room shown; over capacity = ships above the room at 100%.
+- On valid plans only, with n stated: agreement with the code and with the code (whole ships) (same option with
+  the most ships; share of ships at the same options = Σ min(code share, LLM share)); **fair-evaluator travel time**
+  of each plan (`agents/evaluation.py`, the same evaluator as the gap ablation; added 9 Dec 2026, before any run),
+  and the LLM minus code and LLM minus code (whole ships) difference, paired by case.
+- Number errors in the LLM's one-sentence reason (`experiments/llm_number_check.py`). A number that exactly
+  matches a ship count in the LLM's own JSON allocation counts as sourced (Tanisha, 9 Dec 2026, after the pilot);
+  any other number not in the prompt or tool result is an error.
 - Truncation (Tanisha, 9 Dec 2026, before the pilot): a call ending with finish_reason "length" is logged as
   "truncated", its own category, also counted in the invalid rate; the truncation rate is reported per arm. If
   any pilot call is truncated, stop after the pilot; raising the 600-token cap then counts as a change (the cap
@@ -1251,6 +1263,12 @@ with both repeats, because repeats of one case are not independent).
 **Pilot rule.** The first 4 case-repeats (arms B and C) are a pilot, run first. If the prompt or the parser changes
 after the pilot, the pilot runs are excluded from the results; if nothing changes, they count. This is checked from
 the prompt-template hash and parser hash stored in every run record. No prompt change after the main runs start.
+The prompt-template hash covers the system prompts, the tool schema, the tool-arm code (tool loop, what the tool
+returns, the code's plans), the prompt builder, the room/cap rule and the token cap.
+
+**Pilot outcome (9 Dec 2026).** 4 case-repeats, 8 runs, 6,711 tokens: all valid, none truncated, tool called in 1
+of 4. The rules above marked "after the pilot" changed the prompt and the validator, so the pilot runs are excluded
+and the same 4 case-repeats rerun as main runs.
 
 **Records.** Every run record and result file holds the model, temperature, reasoning_effort, max_tokens, the
 prompt-template hash, the parser hash, the SHA-256 of the exact prompt, the git commit and git_dirty (Groq calls are
