@@ -955,9 +955,9 @@ unshifted); the capacity measure does not change this.
 
 **E5, descriptive, added after seeing the results (not pre-registered).**
 - The observed Cape excess (37.83/day) is larger than the Suez loss the model diverts (22.12/day). Part of it is ships
-  avoiding the Panama Canal in the same months (flagged in the protocol); also, Bab el-Mandeb lost about 31
-  transits/day against about 22 at Suez, so some Red Sea traffic that never used Suez (e.g. Gulf - Europe via the
-  Red Sea ports) may also have gone round the Cape. The model's demand comes from the Suez loss only.
+  avoiding the Panama Canal in the same months (flagged in the protocol). Bab el-Mandeb also lost more traffic
+  (about 31 transits/day) than Suez (about 22); the difference is traffic that passes Bab el-Mandeb but not Suez
+  (to and from Red Sea ports), which the model does not include. The model's demand comes from the Suez loss only.
 - The predicted ÷ observed ratio below 1 in the perfect-foresight run therefore does not mean the model diverts too
   few of the ships it was given: it diverts all of them.
 
