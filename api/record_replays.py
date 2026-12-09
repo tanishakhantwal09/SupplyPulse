@@ -5,11 +5,12 @@ Groq LLM and static utilisation; the stream messages, the full result, the date,
 are saved. Replaying (POST /replays/{name}) needs no internet, Groq or PortWatch.
 About 13K Groq tokens in all (three runs of about 4.4K).
 
-Run:  python3 -m api.record_replays
+Run:  python3 -m api.record_replays [NAME ...]     (no NAME: all three)
 """
 import json
 import os
 import subprocess
+import sys
 from datetime import datetime, timezone
 
 from agents import simulation
@@ -24,7 +25,11 @@ SCENARIOS = {  # name: (port_id, severity, closure share, label)
 }
 
 
-def main():
+def main(names=None):
+    names = names or list(SCENARIOS)
+    unknown = set(names) - set(SCENARIOS)
+    if unknown:
+        raise SystemExit(f"unknown replay(s): {sorted(unknown)}; choose from {sorted(SCENARIOS)}")
     os.environ.pop("SUPPLYPULSE_NO_LLM", None)        # a replay must be a REAL run with LLM text
     os.environ["SUPPLYPULSE_STATIC_UTIL"] = "1"       # reproducible utilisation
     os.environ["SUPPLYPULSE_NO_SAVE"] = "1"
@@ -33,7 +38,8 @@ def main():
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     dirty = bool(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.strip())
     REPLAY_DIR.mkdir(parents=True, exist_ok=True)
-    for name, (port_id, severity, share, label) in SCENARIOS.items():
+    for name in names:
+        port_id, severity, share, label = SCENARIOS[name]
         event = simulation.build_event(port_id, severity, share)
         messages = []
         result = run_supplypulse(event, progress=messages.append)
@@ -50,4 +56,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
