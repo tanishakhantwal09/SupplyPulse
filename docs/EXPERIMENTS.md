@@ -167,6 +167,22 @@ For each event, the alternates of its port are taken from `ports.json`. Ships ar
 | `capped_system_optimal` | capacity-constrained system optimum, ceiling RHO_MAX = 0.95 |
 | `bpr_no_split` | all to the best port by the same score, using travel time with all ships there |
 
+**Baseline sources (checked 10 Dec 2026; nothing cited from memory).** Each source was read where stated; a baseline
+with no verifiable published source is labelled a constructed ablation.
+
+| Baseline | Source | Where it was checked |
+|---|---|---|
+| Uncapped UE | Wardrop, J.G. (1952), Some theoretical aspects of road traffic research, Proceedings of the Institution of Civil Engineers 1(3), 325–362, DOI 10.1680/ipeds.1952.11259: first criterion, p. 345. Beckmann, M.J., McGuire, C.B., Winsten, C.B. (1955), Studies in the Economics of Transportation, RAND RM-1488-PR: Ch. 3 "Equilibrium" (§3.1.1 Formulation of the Equilibrium Conditions, p. 3.5) | Wardrop: text of the local PDF `30 RESEARCH PAPERS/Maritime, congestion, routing/[7]Wardrop 1952.pdf`, journal p. 345 (both criteria read); volume, issue, pages, year from the Crossref record of the DOI (the ICE page refused access). Beckmann: RAND product page rand.org/pubs/research_memoranda/RM1488.html (title, authors, 1955, RM-1488-PR, publisher RAND) and the contents pages ii–iii of the RAND PDF (scanned; read as page images). The 1956 Yale University Press edition was not checked, so the RAND memorandum is cited |
+| Uncapped SO | Wardrop (1952), second criterion (average journey time a minimum), p. 345. Beckmann et al. (1955), Ch. 4 "Efficiency" (§4.3 Efficient Transportation in Networks, p. 4.13; §4.4.2 Equilibrium and Efficiency Flows, p. 4.25) | as above |
+| Capped SO | Correa, J.R., Schulz, A.S., Stier-Moses, N.E. (2004), Selfish routing in capacitated networks, Mathematics of Operations Research 29(4), 961–976, DOI 10.1287/moor.1040.0098: Wardrop equilibria and the system optimum in networks with arc capacities (also the source for SupplyPulse's capped UE) | Crossref record of the DOI, including the abstract (the INFORMS page refused access) |
+| BPR, no split | **Constructed ablation** (single-port rule: SupplyPulse's score with BPR travel time, all ships to one port). Its port-time function: U.S. Bureau of Public Roads (1964), Traffic Assignment Manual (Urban Planning Division, U.S. Department of Commerce) | Manual: Google Books record (title, Bureau of Public Roads, 1964). That the BPR function t = t0 (1 + (v/c)^α) comes from this manual: Spiess, H. (1990), Conical volume-delay functions, Transportation Science 24(2), 153–158, DOI 10.1287/trsc.24.2.153, p. 153 eq. (2) and reference 2 (local scanned PDF `[8]spiess-1990-…pdf`, read as page images; Crossref record). **Not checked:** the constants α = 0.15, β = 4 (wardrop.py) in the manual itself, which was not accessible; Spiess's form has no 0.15 coefficient |
+| Score, no BPR | **Constructed ablation** (SupplyPulse's earlier weighted score 0.40 risk + 0.35 sailing time + 0.25 cost, all ships to the best port) | no published source |
+| Free-capacity split | **Constructed ablation** (SupplyPulse's earlier split, in proportion to free daily capacity, ignoring distance) | no published source |
+| Nearest port | **Constructed ablation** (all ships to the nearest usable alternate). Related but not the same rule: Soltani and Al-e-Hashem (2023), Transportation Research Part C 153, 104146, send a skipped port's cargo to the nearest port of the new route | local PDF `[10]Soltani & Al-e-Hashem (2023)…pdf` (HAL preprint, pp. 4 and 9) |
+
+Not cited: Larsson and Patriksson (1999), Side constrained traffic equilibrium models, Transportation Research Part B
+33(4), 233–264: the Crossref record was read but the abstract was not accessible, so its content was not checked.
+
 Metrics: **one evaluator for every strategy** (since 29 Nov 2026, `fair_port` in `experiments/gap_ablation.py`),
 weighted by diverted ships and then by events. Whatever strategy sent the ships, each link is judged at its
 **real capacity C_i** (RHO_MAX is not used here) on the ships it serves over the event, x_i per day:
@@ -461,6 +477,51 @@ differences under 1e-9 d):
   faster.
 - SupplyPulse has the lowest travel time of all eight strategies in 57.0% of scenarios, zero planned overload in
   100%, and the lowest mean travel time at 27 of 44 ports.
+
+**Paired differences with cluster bootstrap and port-level Wilcoxon** (`experiments/sweep_significance.py`, result
+`sweep_significance.json`, commit a27da57, clean; reads the promoted `scenario_sweep.json.gz`, commit 4e2b4d0; no
+scenario rerun). Per scenario: SupplyPulse minus the baseline (negative = SupplyPulse lower, i.e. faster or less
+overload). Ties: |difference| ≤ 1e-9. 95% CI: cluster bootstrap of the scenario mean, ports resampled with
+replacement with all their scenarios (scenarios of one port are not independent), 10,000 resamples, seed 42,
+percentile interval. Wilcoxon signed-rank (two-sided) on the **port-level** mean differences (44 ports; 34 without
+fallback ports), not on single scenarios. Zero handling: Wilcoxon's original method (SciPy zero_method "wilcox"):
+ports whose mean difference is 0 (≤ 1e-9) are dropped before ranking; their number is the "zero" column; "+ / −"
+counts the remaining ports where SupplyPulse is higher / lower; exact null distribution when no |difference| ties,
+otherwise the normal approximation with tie correction (all planned-overload tests). **Descriptive over a fixed
+scenario grid** (44 ports × 3 closure shares × 4 durations), not a random sample of disruptions; no correction for
+multiple comparisons (7 baselines × 2 metrics × 2 subsets).
+
+*All 528 scenarios, 44 ports:*
+
+| SupplyPulse minus | Travel time: mean [95% CI] (d) | Median | Ties | SupplyPulse lower / higher | Wilcoxon, ports: zero; + / −; W; p | Planned overload: mean [95% CI] | Ties | Wilcoxon, ports: zero; p |
+|---|---|---|---|---|---|---|---|---|
+| Capped SO | -0.0014 [-0.0028, -0.0004] | +0.0000 | 338 | 152 / 38 | 13; 8 / 23; 92; 0.002 | +0.000 [+0.000, +0.000] | 528 | 44; not computed (all 0) |
+| Uncapped SO | +0.0122 [-0.0353, +0.0693] | +0.0000 | 166 | 164 / 198 | 4; 13 / 27; 296; 0.128 | -0.351 [-0.439, -0.263] | 303 | 15; <0.001 |
+| Uncapped UE | -0.3165 [-0.4553, -0.1891] | +0.0000 | 207 | 198 / 123 | 5; 6 / 33; 65; <0.001 | -0.500 [-0.592, -0.405] | 245 | 8; <0.001 |
+| Free-capacity split | -1.0770 [-1.3969, -0.8065] | -0.8456 | 0 | 493 / 35 | 0; 0 / 44; 0; <0.001 | -0.053 [-0.098, -0.015] | 500 | 38; 0.024 |
+| BPR, no split | -0.8465 [-1.3339, -0.4572] | -0.0884 | 142 | 310 / 76 | 3; 5 / 36; 45; <0.001 | -0.477 [-0.585, -0.369] | 276 | 11; <0.001 |
+| Score, no BPR | -1.1568 [-2.2259, -0.4858] | -0.0264 | 147 | 297 / 84 | 4; 5 / 35; 42; <0.001 | -0.502 [-0.608, -0.394] | 263 | 10; <0.001 |
+| Nearest port | -1.1717 [-2.2578, -0.4817] | +0.0000 | 183 | 237 / 108 | 4; 5 / 35; 42; <0.001 | -0.551 [-0.650, -0.453] | 237 | 7; <0.001 |
+
+*408 without fallback ports, 34 ports:*
+
+| SupplyPulse minus | Travel time: mean [95% CI] (d) | Median | Ties | SupplyPulse lower / higher | Wilcoxon, ports: zero; + / −; W; p | Planned overload: mean [95% CI] | Ties | Wilcoxon, ports: zero; p |
+|---|---|---|---|---|---|---|---|---|
+| Capped SO | -0.0016 [-0.0033, -0.0005] | +0.0000 | 244 | 131 / 33 | 6; 7 / 21; 69; 0.002 | +0.000 [+0.000, +0.000] | 408 | 34; not computed (all 0) |
+| Uncapped SO | -0.0405 [-0.0679, -0.0154] | +0.0000 | 129 | 131 / 148 | 3; 8 / 23; 105; 0.004 | -0.342 [-0.437, -0.246] | 236 | 11; <0.001 |
+| Uncapped UE | -0.3819 [-0.5452, -0.2372] | +0.0000 | 154 | 164 / 90 | 4; 5 / 25; 26; <0.001 | -0.493 [-0.602, -0.383] | 190 | 7; <0.001 |
+| Free-capacity split | -0.8006 [-0.9637, -0.6443] | -0.7793 | 0 | 381 / 27 | 0; 0 / 34; 0; <0.001 | -0.059 [-0.108, -0.010] | 384 | 29; 0.039 |
+| BPR, no split | -0.8873 [-1.4794, -0.4358] | -0.0937 | 109 | 247 / 52 | 2; 4 / 28; 17; <0.001 | -0.451 [-0.578, -0.324] | 224 | 10; <0.001 |
+| Score, no BPR | -1.2888 [-2.5898, -0.4702] | -0.0284 | 114 | 234 / 60 | 3; 4 / 27; 17; <0.001 | -0.483 [-0.613, -0.353] | 211 | 9; <0.001 |
+| Nearest port | -1.4480 [-2.7880, -0.5705] | +0.0000 | 134 | 196 / 78 | 3; 4 / 27; 17; <0.001 | -0.554 [-0.672, -0.436] | 182 | 6; <0.001 |
+Reading:
+- **Capped SO:** the same planned overload in every scenario (0) and a mean travel-time difference of −0.0014 d
+  [−0.0028, −0.0004] (SupplyPulse lower); 23 ports lower, 8 higher, 13 equal; p = 0.002 (port level). The size is
+  about two minutes per ship.
+- **Uncapped SO, all 528:** travel time not distinguishable (+0.0122 d [−0.0353, +0.0693], p = 0.13); planned overload
+  −0.351 [−0.439, −0.263] (p < 0.001). **Without fallback ports:** SupplyPulse lower, −0.0405 d [−0.0679, −0.0154],
+  p = 0.004.
+- **Every other baseline:** SupplyPulse lower in both travel time and planned overload, all CIs below 0, p ≤ 0.039.
 
 **3-port fallback:** 120 scenarios (10 ports) use the nearest-port fallback (fewer than 3 cargo ports within
 1,500 nm, ASSUMPTION): Brisbane, Callao, Cape Town, Colon, Durban, Lagos (Apapa), Melbourne, New York-New Jersey,

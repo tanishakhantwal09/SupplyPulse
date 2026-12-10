@@ -241,7 +241,39 @@ def sweep_rows(sweep):
     return ports, canals
 
 
-def table_sweep(sweep, out_dir, commit):
+# Short citations for Table I's footnote. Every source was checked on 10 Dec 2026 (where: docs/EXPERIMENTS.md,
+# "Baseline sources"); "constructed ablation" = no verifiable published source.
+BASELINE_SOURCES = {
+    "user_equilibrium": "Wardrop (1952, p. 345), Beckmann et al. (1955, Ch. 3)",
+    "system_optimal": "Wardrop (1952, p. 345), Beckmann et al. (1955, Ch. 4)",
+    "capped_system_optimal": "Correa et al. (2004)",
+    "bpr_no_split": "constructed ablation (port time: Bureau of Public Roads 1964)",
+    "score_no_bpr": "constructed ablation",
+    "free_capacity_split": "constructed ablation",
+    "nearest": "constructed ablation",
+}
+
+
+def p_text(p):
+    return "--" if p is None else ("$<$0.001" if p < 0.001 else f"{p:.3f}")
+
+
+def significance_rows(sig):
+    """Per baseline: travel-time difference mean [95% CI] and port-level Wilcoxon p, for both subsets."""
+    rows = []
+    for k in TABLE_ORDER[1:]:
+        cells = [tex_escape(LABELS[k])]
+        for sub in ("all", "without_fallback_ports"):
+            c = sig["subsets"][sub]["comparisons"][k]["travel_time_days"]
+            lo, hi = c["ci95_cluster_bootstrap"]
+            f4 = lambda x: f"{x:+.4f}".replace("-", "$-$")
+            cells += [f"{f4(c['mean'])} [{f4(lo)}, {f4(hi)}]",
+                      p_text(c["wilcoxon_port_level"]["p_value"])]
+        rows.append(cells)
+    return rows
+
+
+def table_sweep(sweep, sig, out_dir, commit):
     ports, canals = sweep_rows(sweep)
     n_all, n_nofb = sweep["scenarios"], sweep["scenarios"] - sweep["fallback"]["scenarios"]
     cs = sweep["canals_and_straits"]
@@ -264,8 +296,15 @@ def table_sweep(sweep, out_dir, commit):
     canal_rows = [[tex_escape(LABELS[k]), bold(canals[k][0], best_c, f), f(canals[k][1])] for k in TABLE_ORDER]
     canal_head = [r"\multicolumn{3}{l}{" + f"{n_canal} canal and strait scenarios ({', '.join(canal_names)})" +
                   r"} \\", r"\cmidrule(lr){1-3}"]
+    sig_head = [r"\multicolumn{5}{l}{SupplyPulse minus baseline, travel time per scenario (d)} \\",
+                r" & \multicolumn{2}{c}{All " + str(n_all) + r"} & \multicolumn{2}{c}{" + str(n_nofb) + r"} \\",
+                r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}"]
+    sig_cols = ["Baseline", "Mean [95\\% CI]", "$p$", "Mean [95\\% CI]", "$p$"]
     extra = [r"\par\medskip", *tabular("lcc", ["Strategy", "Travel time (d)", "Waiting share"], canal_rows,
-                                          canal_head)]
+                                          canal_head),
+             r"\par\medskip", *tabular("lcccc", sig_cols, significance_rows(sig), sig_head)]
+    over_p = max(sub["comparisons"][k]["planned_overload_share"]["wilcoxon_port_level"]["p_value"]
+                 for sub in sig["subsets"].values() for k in TABLE_ORDER[2:])
     note = (f"Equal weight per scenario. Port scenarios: {sweep['ports']} cargo ports $\\times$ closure shares "
             f"{'/'.join(str(x) for x in sweep['closure_shares'])} $\\times$ expected durations "
             f"{'/'.join(str(int(x)) for x in sweep['durations_hours'])} h; fallback ports have fewer than three cargo "
@@ -273,7 +312,15 @@ def table_sweep(sweep, out_dir, commit):
             f"ports: share of ships that wait at a receiving port; travel time: sailing plus port time plus waiting, "
             f"mean over all ships. Canal scenarios: the same closure shares and durations; ships may wait for the "
             f"reopening (waiting share: share of ships that wait at the canal; ports have no canal waiting). Nearest "
-            f"port, score without BPR and BPR without split send every ship to wait. Bold: lowest in the column.")
+            f"port, score without BPR and BPR without split send every ship to wait. Bold: lowest in the column. "
+            f"Lower block: paired differences, descriptive over this fixed grid; 95\\% CI by cluster bootstrap "
+            f"(ports resampled with all their scenarios, 10,000 resamples, seed 42); $p$: two-sided Wilcoxon "
+            f"signed-rank test on port-level mean differences ({sweep['ports']} and "
+            f"{sig['subsets']['without_fallback_ports']['n_ports']} ports; ports with zero difference dropped), no "
+            f"multiple-comparison correction. Planned overload: SupplyPulse's is 0 in every scenario, so its "
+            f"difference is minus the baseline's (upper block); port-level $p \\le$ {over_p:.3f} for every baseline "
+            f"that overloads, in both subsets (capped SO never overloads). Sources: "
+            + "; ".join(f"{tex_escape(LABELS[k])}: {BASELINE_SOURCES[k]}" for k in TABLE_ORDER[1:]) + ".")
     text = tex_table(cols, rows, "l" + "c" * 6, note, wide=True, label="tab:sweep", group_header=head, extra=extra)
     path = out_dir / f"table1_scenario_sweep_{commit}.tex"
     path.write_text(text)
@@ -695,8 +742,9 @@ def build(out_dir=OUT_DIR, results_dir=RESULTS, run_commit=None):
     record("Fig. 4", paths, ["llm_vs_code_decision.json", "raw/llm_vs_code_decision_runs.jsonl.gz"])
     captions.append(("Fig. 4", paths, cap))
 
-    paths, cap = table_sweep(sweep, out_dir, c_sweep)
-    record("Table I", paths, ["scenario_sweep.json.gz"])
+    sig, c_sig = src.load("sweep_significance.json")
+    paths, cap = table_sweep(sweep, sig, out_dir, tag(c_sweep, c_sig))
+    record("Table I", paths, ["scenario_sweep.json.gz", "sweep_significance.json"])
     captions.append(("Table I", paths, cap))
 
     paths, cap = table_llm(llm, out_dir, c_llm)

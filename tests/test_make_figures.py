@@ -86,7 +86,7 @@ def test_build_writes_every_output_named_with_its_source_commit(built):
         "llm_vs_code_decision.json")
     expected = {f"fig1_scenario_sweep_{sweep}.pdf", f"fig1_scenario_sweep_{sweep}.png",
                 f"fig2_price_of_anarchy_{sweep}.pdf", f"fig3_relevance_funnel_{rel}.png",
-                f"fig4_llm_vs_code_{llm}.pdf", f"table1_scenario_sweep_{sweep}.tex", f"table2_llm_vs_code_{llm}.tex",
+                f"fig4_llm_vs_code_{llm}.pdf", f"table1_scenario_sweep_{sweep}-{commit('sweep_significance.json')}.tex", f"table2_llm_vs_code_{llm}.tex",
                 f"sun_validation_text_{commit('validation_sun2026.json')}.md",
                 "table4_detection_placeholder_abc1234.tex", "captions_abc1234.md",
                 f"gap_ablation_text_{commit('gap_ablation.json.gz')}.md"}
@@ -147,7 +147,7 @@ def test_table1_is_the_scenario_sweep_with_a_canal_block(built):
     out, _ = built
     sweep = _results("scenario_sweep.json.gz")
     res, c = sweep["results"], sweep["config"]["git_commit"][:7]
-    t = (out / f"table1_scenario_sweep_{c}.tex").read_text()
+    t = next(out.glob(f"table1_scenario_sweep_{c}-*.tex")).read_text()
     ports, canals = mf.sweep_rows(res)
     assert len(ports) == len(canals) == 8
     ue = ports[mf.UE]
@@ -213,3 +213,34 @@ def test_no_fastest_claim_in_generated_texts_or_experiments(built):
     assert len(texts) > 5
     for name, text in texts.items():
         assert not re.search(r"fastest", text, re.I), name
+
+
+def test_table1_cites_a_checked_source_or_says_constructed_ablation(built):
+    out, _ = built
+    t = next(out.glob("table1_scenario_sweep_*.tex")).read_text()
+    docs = DOCS.read_text(encoding="utf-8")
+    section = docs.split("**Baseline sources", 1)[1].split("\n\n", 2)[1]
+    assert set(mf.BASELINE_SOURCES) == set(mf.STRATEGIES) - {mf.UE}           # all 7 baselines
+    for k, src in mf.BASELINE_SOURCES.items():
+        assert src in t
+        cited = [a for a in ("Wardrop (1952", "Beckmann et al. (1955", "Correa et al. (2004", "Bureau of Public Roads")
+                 if a in src]
+        assert cited or src == "constructed ablation"
+    for name, short in (("Wardrop", "Wardrop, J.G. (1952)"), ("Beckmann", "Beckmann, M.J., McGuire"),
+                        ("Correa", "Correa, J.R., Schulz"), ("BPR", "U.S. Bureau of Public Roads (1964)")):
+        assert short in section, name
+    assert section.count("**Constructed ablation**") == 4
+
+
+def test_table1_significance_block_matches_the_promoted_file(built):
+    out, _ = built
+    sig = _results("sweep_significance.json")
+    assert sig["config"]["git_dirty"] is False
+    assert sig["config"]["source"]["commit"] == _results("scenario_sweep.json.gz")["config"]["git_commit"]
+    t = next(out.glob("table1_scenario_sweep_*.tex")).read_text()
+    rows = {r[0]: r for r in mf.significance_rows(sig["results"])}
+    assert rows["Capped SO"][1:] == ["$-$0.0014 [$-$0.0028, $-$0.0004]", "0.002",
+                                     "$-$0.0016 [$-$0.0033, $-$0.0005]", "0.002"]
+    assert rows["Uncapped SO"][2] == "0.128" and rows["Uncapped SO"][4] == "0.004"
+    assert " & ".join(rows["Nearest port"]) in t
+    assert "10,000 resamples, seed 42" in t and "port-level mean differences" in t
