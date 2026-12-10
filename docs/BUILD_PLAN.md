@@ -5,6 +5,13 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
 
 ## 0. Where we are right now (read first)
 
+- **CODE FROZEN, 10 Dec 2026, at commit f29c027** (branch `major-project`; ahead of the planned 20 Dec date, on
+  Tanisha's instruction). The freeze covers every result and figure the paper uses: scenario sweep (4e2b4d0), its
+  significance (a27da57), gap ablation (4e2b4d0), case studies E1–E5, LLM vs code (6548d66), relevance counts
+  (1e31fa6), Sun et al. check (c012d19), figures and tables (make_figures at 053270d, outputs f29c027). **After the
+  freeze only two kinds of change are allowed:** (a) the held-out detection evaluation (Table IV), once both label
+  sheets (`relevance_sheet_tanisha.csv`, `relevance_sheet_mirza.csv`) are committed; (b) bug fixes. Any bug fix that
+  would change a reported number is shown to Tanisha first. Documentation may still be corrected.
 - **Priority order (Tanisha, 26 Nov 2026):** the research paper is the real goal. It will be published, so the system
   must be correct and every result defensible. Interviews matter less. Paper writing is ON HOLD until the project is
   complete.
@@ -32,12 +39,16 @@ before doing anything. If anything here is wrong, Tanisha corrects it and this f
        canal/strait scenarios, promoted (commit 951c0b7); paired comparison, fallback split and traffic-weighted
        line in docs/EXPERIMENTS.md.
     5. Case studies. PortWatch history checked 8 Dec 2026: daily port calls and chokepoint transits start 1 Jan 2019
-       (Suez 2021 covered). Nothing built yet.
+       (Suez 2021 covered). **Done 9 Dec 2026:** E1–E5 promoted, verdicts in docs/EXPERIMENTS.md.
     6. LLM-vs-code experiment only (`experiments/llm_vs_code_decision.py`, Section 4a), token estimate approved
-       before each day's Groq run.
-    7. Code freeze (20 Dec 2026).
-    8. Held-out evaluation (labelling kit; the 100 labels by Tanisha and Mirza).
-    9. Figures (`experiments/make_figures.py`, from promoted result files only).
+       before each day's Groq run. **Done 10 Dec 2026:** promoted (report 6548d66, runs ff5e364), raw answers archived.
+    7. Code freeze (planned 20 Dec 2026). **Done 10 Dec 2026 at f29c027** (see the first point of this section).
+    8. Held-out evaluation (labelling kit; the 100 labels by Tanisha and Mirza). Waiting for both label sheets.
+    9. Figures (`experiments/make_figures.py`, from promoted result files only). **Done 10 Dec 2026:** Figures 1–4,
+       Tables I–IV (IV a placeholder until step 8), Sun et al. text, supplementary gap ablation, captions; the
+       architecture diagram is drawn by hand. Also done before the freeze: baseline sources checked (EXPERIMENTS,
+       "Baseline sources") and the sweep's paired differences with cluster bootstrap and port-level Wilcoxon
+       (`experiments/sweep_significance.py`).
   - **Future work, not built:** the architecture benchmark (`agents/architectures.py`,
     `experiments/architecture_benchmark.py`).
   - **After paper submission:** PostgreSQL, Docker, deployment, retiring the old port-5001 dev server.
