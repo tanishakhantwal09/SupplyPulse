@@ -15,9 +15,9 @@
       }
     }
   },
-  "make_figures_commit": "053270d",
+  "make_figures_commit": "0406d23",
   "outputs": {
-    "captions_053270d.md": {
+    "captions_0406d23.md": {
       "item": "Captions",
       "sources": [
         "case_study_E1.json",
@@ -121,7 +121,7 @@
         "case_study_E4.json"
       ]
     },
-    "table4_detection_placeholder_053270d.tex": {
+    "table4_detection_placeholder_0406d23.tex": {
       "item": "Table IV",
       "sources": []
     },
