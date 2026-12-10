@@ -21,9 +21,17 @@ def _cases():
     return {e: _results(f"case_study_{e}.json")["results"] for e in mf.CASE_ORDER}
 
 
+STALE = ["captions_0406d23.md", "table4_detection_placeholder_0406d23.tex", "table1_llm_vs_code_6548d66.tex",
+         "fig1_scenario_sweep_0000000.pdf", "table3_sun_validation_c012d19.tex"]
+NOT_GENERATED = ["architecture_diagram.pdf", "fig5_architecture.pdf", "notes.md", "captions_notes.md",
+                 "fig1_scenario_sweep_draft.png", "table1_mine.tex"]
+
+
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     out = tmp_path_factory.mktemp("figures")
+    for name in STALE + NOT_GENERATED:
+        (out / name).write_text("x")
     manifest = mf.build(out_dir=out, run_commit="abc1234")
     return out, manifest
 
@@ -88,7 +96,7 @@ def test_build_writes_every_output_named_with_its_source_commit(built):
                 f"fig2_price_of_anarchy_{sweep}.pdf", f"fig3_relevance_funnel_{rel}.png",
                 f"fig4_llm_vs_code_{llm}.pdf", f"table1_scenario_sweep_{sweep}-{commit('sweep_significance.json')}.tex", f"table2_llm_vs_code_{llm}.tex",
                 f"sun_validation_text_{commit('validation_sun2026.json')}.md",
-                "table4_detection_placeholder_abc1234.tex", "captions_abc1234.md",
+                "table4_detection_placeholder.tex", "captions.md",
                 f"gap_ablation_text_{commit('gap_ablation.json.gz')}.md"}
     assert expected <= names
     cases = "-".join(dict.fromkeys(commit(f"case_study_{e}.json") for e in mf.CASE_ORDER))
@@ -106,7 +114,7 @@ def test_build_writes_every_output_named_with_its_source_commit(built):
 
 def test_captions_separate_the_two_fifties_and_follow_the_wording_rule(built):
     out, _ = built
-    text = (out / "captions_abc1234.md").read_text()
+    text = (out / "captions.md").read_text()
     assert "unrelated to the 50 closure scenarios" in text            # Fig. 3
     assert "not the 50 news events of Fig. 3" in text                  # Fig. 4
     assert "not distinguishable on average" in text and "crosses 0" in text
@@ -164,7 +172,7 @@ def test_case_study_caption_agrees_with_the_e1_verdict(built):
     cases = _cases()
     lo, obs, hi = mf.e1_bracket(cases)
     assert mf.VERDICTS["E1"][0] == "bracketed" and lo < obs < hi       # the verdict holds on the numbers
-    text = (out / "captions_abc1234.md").read_text()
+    text = (out / "captions.md").read_text()
     section = text.split("## Table III:", 1)[1].split("\n## ", 1)[0]
     assert (f"E1's observed waiting share ({obs:.3f}) lies between the main run (p95 capacity, {lo:.3f}) and the "
             f"stated-capacity run ({hi:.3f})") in section
@@ -199,7 +207,7 @@ HEADLINE = ("Across all 528 port scenarios, SupplyPulse plans zero overload at t
 def test_headline_sentence_is_the_agreed_wording_and_in_the_captions(built):
     out, _ = built
     assert mf.headline_sentence(_results("scenario_sweep.json.gz")["results"]) == HEADLINE
-    captions = (out / "captions_abc1234.md").read_text()
+    captions = (out / "captions.md").read_text()
     for item in ("## Fig. 1:", "## Table I:"):
         section = captions.split(item, 1)[1].split("\n## ", 1)[0]
         assert HEADLINE.replace("%", "\\%") in section
@@ -265,3 +273,20 @@ def test_bpr_constants_cite_the_checked_page_everywhere():
     assert src.count("Sheffi (1985), Urban Transportation Networks, p. 358, eq. [13.20]") == 2
     assert "p. 358, eq. [13.20]" in DOCS.read_text(encoding="utf-8").split("| 0.15, 4 |", 1)[1].split("\n", 1)[0]
     assert "Sheffi 1985, p. 358, eq. 13.20" in mf.BASELINE_SOURCES["bpr_no_split"]
+
+
+def test_output_names_never_carry_the_build_commit(built):
+    out, manifest = built
+    assert manifest["make_figures_commit"] == "abc1234"
+    assert not any("abc1234" in n for n in manifest["outputs"])
+    assert "abc1234" not in (out / "captions.md").read_text()
+    assert json.loads((out / "MANIFEST.json").read_text())["make_figures_commit"] == "abc1234"
+
+
+def test_stale_generated_outputs_are_removed_and_nothing_else(built):
+    out, manifest = built
+    assert sorted(manifest["removed"]) == sorted(STALE)
+    assert not any((out / n).exists() for n in STALE)
+    assert all((out / n).read_text() == "x" for n in NOT_GENERATED)          # hand-made files untouched
+    assert "removed" not in json.loads((out / "MANIFEST.json").read_text())
+    assert all(mf.GENERATED_NAMES.match(n) for n in manifest["outputs"])
