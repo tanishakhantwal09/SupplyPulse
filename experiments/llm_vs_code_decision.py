@@ -698,8 +698,10 @@ def report(cases, records):
         alts = route.get_alternate_ports(c["port_id"], c["severity"], c["vessels"], c["duration_hours"])
         refs["code"][c["case_id"]] = fair_travel_time(code_plan(c, alts)["allocation"], c, alts)
         refs["code_whole_ships"][c["case_id"]] = fair_travel_time(whole_ship_plan(c, alts), c, alts)
+    # per-case travel times are stored so figures can pair each saved LLM run with its reference (no rerun)
     ref_out = {k: {"travel_time_days": mean(list(v.values())), "n_cases": len(v),
-                   "travel_time_days_ci": bootstrap_ci({c: [t] for c, t in v.items()}, mean)} for k, v in refs.items()}
+                   "travel_time_days_ci": bootstrap_ci({c: [t] for c, t in v.items()}, mean),
+                   "per_case_travel_time_days": dict(sorted(v.items()))} for k, v in refs.items()}
     arms = {arm: summarise_arm(recs, arm, refs) for arm in LLM_ARMS}
     return {"cases": len(cases), "case_repeats_per_arm": {a: arms[a]["tokens"]["case_repeats"] for a in LLM_ARMS},
             "pilot_counted": pilot_counted, "references": ref_out, **arms,

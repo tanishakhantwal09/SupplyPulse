@@ -305,6 +305,9 @@ def test_report_counts_invalid_over_all_runs_and_rest_on_valid_only(tmp_path):
     assert a["cost_usd"]["total"] == pytest.approx(4 * m.cost_usd({"input": 100, "cached_input": 0, "output": 50}))
     assert a["repeat_consistency"]["cases_both_valid"] == 1 and a["repeat_consistency"]["same_plan"] == 1.0
     assert set(res["references"]) == {"code", "code_whole_ships"}
+    per = res["references"]["code_whole_ships"]["per_case_travel_time_days"]
+    assert set(per) == {c["case_id"] for c in cases}
+    assert res["references"]["code_whole_ships"]["travel_time_days"] == pytest.approx(sum(per.values()) / len(per))
     t = res["llm_tool"]
     assert t["tool_call_rate"]["mean"] == 1.0 and t["invalid_rate"]["mean"] == 0.0
     assert t["tool_call_rate_by_severity"]["critical"] == {"rate": 1.0, "runs": 4}
