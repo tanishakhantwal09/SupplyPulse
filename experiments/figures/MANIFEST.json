@@ -1,0 +1,178 @@
+{
+  "extra": {
+    "wait_share_by_duration": {
+      "capped_so": {
+        "12.0": 0.8050287961792386,
+        "36.0": 0.7400238867663687,
+        "72.0": 0.6295175657645189,
+        "144.0": 0.4581300525323296
+      },
+      "supplypulse": {
+        "12.0": 0.8942969518190758,
+        "36.0": 0.8133811068660706,
+        "72.0": 0.6884996479959039,
+        "144.0": 0.5965311334581284
+      }
+    }
+  },
+  "make_figures_commit": "836009a",
+  "outputs": {
+    "captions_836009a.md": {
+      "item": "Captions",
+      "sources": [
+        "case_study_E1.json",
+        "case_study_E2.json",
+        "case_study_E3.json",
+        "case_study_E4.json",
+        "case_study_E5.json",
+        "gap_ablation.json.gz",
+        "gap_ablation_gate_off.json.gz",
+        "llm_vs_code_decision.json",
+        "raw/llm_vs_code_decision_runs.jsonl.gz",
+        "relevance_counts.json.gz",
+        "scenario_sweep.json.gz",
+        "validation_sun2026.json"
+      ]
+    },
+    "fig1_scenario_sweep_4e2b4d0.pdf": {
+      "item": "Fig. 1",
+      "sources": [
+        "scenario_sweep.json.gz"
+      ]
+    },
+    "fig1_scenario_sweep_4e2b4d0.png": {
+      "item": "Fig. 1",
+      "sources": [
+        "scenario_sweep.json.gz"
+      ]
+    },
+    "fig2_price_of_anarchy_4e2b4d0.pdf": {
+      "item": "Fig. 2",
+      "sources": [
+        "scenario_sweep.json.gz"
+      ]
+    },
+    "fig2_price_of_anarchy_4e2b4d0.png": {
+      "item": "Fig. 2",
+      "sources": [
+        "scenario_sweep.json.gz"
+      ]
+    },
+    "fig3_relevance_funnel_1e31fa6.pdf": {
+      "item": "Fig. 3",
+      "sources": [
+        "relevance_counts.json.gz"
+      ]
+    },
+    "fig3_relevance_funnel_1e31fa6.png": {
+      "item": "Fig. 3",
+      "sources": [
+        "relevance_counts.json.gz"
+      ]
+    },
+    "fig4_llm_vs_code_6548d66.pdf": {
+      "item": "Fig. 4",
+      "sources": [
+        "llm_vs_code_decision.json",
+        "raw/llm_vs_code_decision_runs.jsonl.gz"
+      ]
+    },
+    "fig4_llm_vs_code_6548d66.png": {
+      "item": "Fig. 4",
+      "sources": [
+        "llm_vs_code_decision.json",
+        "raw/llm_vs_code_decision_runs.jsonl.gz"
+      ]
+    },
+    "gap_ablation_text_4e2b4d0.md": {
+      "item": "Supplementary S1",
+      "sources": [
+        "gap_ablation.json.gz",
+        "gap_ablation_gate_off.json.gz"
+      ]
+    },
+    "table1_llm_vs_code_6548d66.tex": {
+      "item": "Table I",
+      "sources": [
+        "llm_vs_code_decision.json"
+      ]
+    },
+    "table2_case_studies_ca6733a-633c011-4fbdef7-33a477a.tex": {
+      "item": "Table II",
+      "sources": [
+        "case_study_E1.json",
+        "case_study_E2.json",
+        "case_study_E5.json",
+        "case_study_E3.json",
+        "case_study_E4.json"
+      ]
+    },
+    "table3_sun_validation_c012d19.tex": {
+      "item": "Table III",
+      "sources": [
+        "validation_sun2026.json"
+      ]
+    },
+    "table4_detection_placeholder_836009a.tex": {
+      "item": "Table IV",
+      "sources": []
+    },
+    "tableS1_gap_ablation_4e2b4d0.tex": {
+      "item": "Supplementary S1",
+      "sources": [
+        "gap_ablation.json.gz",
+        "gap_ablation_gate_off.json.gz"
+      ]
+    }
+  },
+  "sources": {
+    "case_study_E1.json": {
+      "commit": "ca6733aa9c78c6f7f66c77b5319be86e5fa1efcf",
+      "sha256": "18b559bf937b0b30091cff0feaf6d56aa0f0d31250adaf999aa4f6761d413f42"
+    },
+    "case_study_E2.json": {
+      "commit": "633c0113c5b3852059da7a22a1e21a47fc37db1a",
+      "sha256": "968a45e04624b7ea18d2aceaee2952c9cd7985f7a4f239a3492c2330906c7e04"
+    },
+    "case_study_E3.json": {
+      "commit": "33a477ad345c563c5ac2e2f4e9aa224c89343006",
+      "sha256": "bdd829eaa101fc2a44606bcfa948d752fa645a40424ae9256218381ed3de2091"
+    },
+    "case_study_E4.json": {
+      "commit": "33a477ad345c563c5ac2e2f4e9aa224c89343006",
+      "sha256": "936c9de6c9e2fc12d68b7171213cab262e2c4f2fc5f6e6fef5a7ad33684b083e"
+    },
+    "case_study_E5.json": {
+      "commit": "4fbdef7b67fb33b996bbe16bfe56e625f514b2fb",
+      "sha256": "74f105bb789a98ca60510e0187719d64a5953e9256f93114560600312a4465a9"
+    },
+    "gap_ablation.json.gz": {
+      "commit": "4e2b4d0e2e9a8eb235e1a04e7a31d68cee528d95",
+      "sha256": "4fde59fe03ed3982b8b15a25fed757f9776aae02a0f09ef0b652a73c7c5e4a6e"
+    },
+    "gap_ablation_gate_off.json.gz": {
+      "commit": "4e2b4d0e2e9a8eb235e1a04e7a31d68cee528d95",
+      "sha256": "0ee89bb95e565f66251ca42984e85ad79a88d7a595609c67f6ddc30dff60110c"
+    },
+    "llm_vs_code_decision.json": {
+      "commit": "6548d664881124ca493c239b93e36f91c53250cd",
+      "sha256": "84de991bfee7bcf99957a5a98123df4aa596c947ee33ba106846d95e5e84ff72"
+    },
+    "raw/llm_vs_code_decision_runs.jsonl.gz": {
+      "commit": null,
+      "sha256": "395deac777cb6072c86bc2a27a70e0947132fec303586f2ee7737306e4b302f5"
+    },
+    "relevance_counts.json.gz": {
+      "commit": "1e31fa6d5e11822ae7565c1c773fd184dcd689a4",
+      "sha256": "4bf7a810e5ad0c987406c737a08f8722250a0c50722364049293c4b0071d6899"
+    },
+    "scenario_sweep.json.gz": {
+      "commit": "4e2b4d0e2e9a8eb235e1a04e7a31d68cee528d95",
+      "sha256": "44485c5bd4e91da8cd8ce31fd0224b9ffed517355b98e25a179d1d7efcfde6ee"
+    },
+    "validation_sun2026.json": {
+      "commit": "c012d19757fb9147243787724314042431edf9e0",
+      "sha256": "4ceadee5effd70468453cfe5ab4f517418f1b4b00b51975a440250cefe909d1e"
+    }
+  }
+}
