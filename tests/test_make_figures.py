@@ -86,18 +86,19 @@ def test_build_writes_every_output_named_with_its_source_commit(built):
         "llm_vs_code_decision.json")
     expected = {f"fig1_scenario_sweep_{sweep}.pdf", f"fig1_scenario_sweep_{sweep}.png",
                 f"fig2_price_of_anarchy_{sweep}.pdf", f"fig3_relevance_funnel_{rel}.png",
-                f"fig4_llm_vs_code_{llm}.pdf", f"table1_llm_vs_code_{llm}.tex",
-                f"table3_sun_validation_{commit('validation_sun2026.json')}.tex",
+                f"fig4_llm_vs_code_{llm}.pdf", f"table1_scenario_sweep_{sweep}.tex", f"table2_llm_vs_code_{llm}.tex",
+                f"sun_validation_text_{commit('validation_sun2026.json')}.md",
                 "table4_detection_placeholder_abc1234.tex", "captions_abc1234.md",
                 f"gap_ablation_text_{commit('gap_ablation.json.gz')}.md"}
     assert expected <= names
     cases = "-".join(dict.fromkeys(commit(f"case_study_{e}.json") for e in mf.CASE_ORDER))
-    assert f"table2_case_studies_{cases}.tex" in names
+    assert f"table3_case_studies_{cases}.tex" in names
     assert all((out / n).exists() for n in names)
     figures = [n for n in names if n.startswith("fig")]
     assert len({n.split("_")[0] for n in figures}) == 4                 # at most 5 figures: 4 generated
     tables = [n for n in names if re.match(r"table\d_", n)]
-    assert len({n.split("_")[0] for n in tables}) == 4                  # 4 paper tables (+ supplementary S1)
+    assert sorted(n.split("_", 1)[0] for n in tables) == ["table1", "table2", "table3", "table4"]
+    assert not any("sun" in n for n in tables)                          # Sun et al.: text, not a table
     for name, info in manifest["sources"].items():
         import hashlib
         assert hashlib.sha256((common.RESULTS_DIR / name).read_bytes()).hexdigest() == info["sha256"]
@@ -131,10 +132,56 @@ def test_tables_are_valid_booktabs(built):
     for name in manifest["outputs"]:
         if name.endswith(".tex"):
             t = (out / name).read_text()
-            assert t.count(r"\toprule") == t.count(r"\bottomrule") == 1
-            cols = len(re.search(r"\\begin\{tabular\}\{(\w+)\}", t).group(1))
-            for line in t.split(r"\midrule")[1].split(r"\bottomrule")[0].strip().splitlines():
-                assert line.count(" & ") == cols - 1, (name, line)
+            blocks = re.findall(r"\\begin\{tabular\}\{(\w+)\}(.*?)\\end\{tabular\}", t, re.S)
+            assert blocks and t.count(r"\toprule") == t.count(r"\bottomrule") == len(blocks)
+            for spec, body in blocks:
+                head, rows = body.split(r"\midrule", 1)
+                for line in head.strip().splitlines():
+                    if not line.startswith((r"\toprule", r"\cmidrule")) and r"\multicolumn" not in line:
+                        assert line.count(" & ") == len(spec) - 1, (name, line)      # column names
+                for line in rows.split(r"\bottomrule")[0].strip().splitlines():
+                    assert line.count(" & ") == len(spec) - 1, (name, line)
+
+
+def test_table1_is_the_scenario_sweep_with_a_canal_block(built):
+    out, _ = built
+    sweep = _results("scenario_sweep.json.gz")
+    res, c = sweep["results"], sweep["config"]["git_commit"][:7]
+    t = (out / f"table1_scenario_sweep_{c}.tex").read_text()
+    ports, canals = mf.sweep_rows(res)
+    assert len(ports) == len(canals) == 8
+    ue = ports[mf.UE]
+    assert round(ue[0][2], 3) == 2.647 and round(ue[1][2], 3) == 2.172 and ue[0][0] == 0
+    assert round(canals[mf.UE][0], 3) == 4.005 and round(canals[mf.UE][1], 3) == 0.748
+    assert round(canals["capped_system_optimal"][0], 3) == 3.790
+    assert "All 528 port scenarios" in t and "408 without fallback ports" in t and "36 canal and strait" in t
+    assert r"SupplyPulse (capped UE) & \textbf{0.000} & \textbf{0.017} & 2.647" in t   # uncapped SO 2.635 is lower
+    assert r"Uncapped SO & 0.351 & 0.114 & \textbf{2.635}" in t
+
+
+def test_case_study_caption_agrees_with_the_e1_verdict(built):
+    out, _ = built
+    cases = _cases()
+    lo, obs, hi = mf.e1_bracket(cases)
+    assert mf.VERDICTS["E1"][0] == "bracketed" and lo < obs < hi       # the verdict holds on the numbers
+    text = (out / "captions_abc1234.md").read_text()
+    section = text.split("## Table III:", 1)[1].split("\n## ", 1)[0]
+    assert (f"E1's observed waiting share ({obs:.3f}) lies between the main run (p95 capacity, {lo:.3f}) and the "
+            f"stated-capacity run ({hi:.3f})") in section
+    assert (lo, obs, hi) == pytest.approx((0.417, 0.868, 1.0), abs=5e-4)
+    assert "own inputs" not in section and "brackets" not in section
+    rows = {r["event"]: r for r in mf.case_rows(cases)}
+    assert rows["E1"]["stated_capacity"] == "waiting 1.000"
+    assert rows["E2"]["stated_capacity"] == rows["E3"]["stated_capacity"] == "--"
+    tex = next(out.glob("table3_case_studies_*.tex")).read_text()
+    assert "Stated capacity" in tex and "closure share 0.71 is measured; its runs use 1.0" in tex
+
+
+def test_sun_text_reports_both_co2_ratios_against_the_published_one(built):
+    out, _ = built
+    text = next(out.glob("sun_validation_text_*.md")).read_text()
+    assert "(1.40)" in text and "published 1.53" in text and "it is 1.58" in text
+    assert "sailing time only" in text and "1.249" in text and "including port time" in text
 
 
 def test_dirty_source_is_refused(tmp_path):
