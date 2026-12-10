@@ -1,0 +1,696 @@
+{
+  "experiment": "llm_vs_code_decision",
+  "config": {
+    "enforce_gate": false,
+    "gate_role": "off: stratified by severity (protocol)",
+    "dataset_split": "development",
+    "llm_enabled": true,
+    "model": "openai/gpt-oss-20b",
+    "temperature": 0.1,
+    "reasoning_effort": "low",
+    "max_tokens": 600,
+    "prompt_template_hashes": [
+      "906321fcab36e3c01fa99de216673f909561a30add5122dd8e379b460852663f"
+    ],
+    "parser_hashes": [
+      "438f8c44be3924a2978eb046bd38933a5060ea6d1fa9802dddb5c5d3f07b4fb3"
+    ],
+    "run_commits": [
+      "ff5e3649ec993e8a8f55ceca505ee2a0dde2ac5c"
+    ],
+    "runs_git_dirty": [
+      false
+    ],
+    "dev_file": "training_set_v2_original.parquet",
+    "dev_file_sha256": "abed3c3124b8abe48c47cde4e6458d4ad7933804b567a48cb99c1d9c26715ef2",
+    "seed": 42,
+    "git_commit": "18bec75fedcffe4c61fa6e50d5d04b3dafb2007b",
+    "git_dirty": false,
+    "git_dirty_files": [],
+    "created_utc": "2026-12-10T07:59:33+00:00",
+    "python": "3.14.7",
+    "llm_model": "openai/gpt-oss-20b",
+    "constants": {
+      "bpr_alpha": 0.15,
+      "bpr_beta": 4.0,
+      "gate_weights": {
+        "mention_volume": 0.4,
+        "signal_strength": 0.35,
+        "tone": 0.25
+      },
+      "gate_thresholds": [
+        0.35,
+        0.6
+      ],
+      "eua_price_eur": 69.38,
+      "co2_kg_per_nm": 1027.0,
+      "sailing_speed_nm_per_day": 388.79999999999995
+    }
+  },
+  "results": {
+    "cases": 50,
+    "case_repeats_per_arm": {
+      "llm_alone": 100,
+      "llm_tool": 100
+    },
+    "pilot_counted": false,
+    "references": {
+      "code": {
+        "travel_time_days": 2.862245957620039,
+        "n_cases": 50,
+        "travel_time_days_ci": [
+          2.5074161893270066,
+          3.2722745109943925
+        ]
+      },
+      "code_whole_ships": {
+        "travel_time_days": 2.8855674589481244,
+        "n_cases": 50,
+        "travel_time_days_ci": [
+          2.5210238611606055,
+          3.2971303955059312
+        ]
+      }
+    },
+    "llm_alone": {
+      "runs": 100,
+      "invalid_rate": {
+        "mean": 0.03,
+        "n": 100,
+        "ci95": [
+          0.0,
+          0.08
+        ]
+      },
+      "invalid_reasons": {
+        "truncated": 0,
+        "broken_json": 1,
+        "unknown_option": 1,
+        "wrong_total": 1,
+        "over_95": 1,
+        "over_capacity": 0
+      },
+      "invalid_plans": [
+        {
+          "case_id": "P002-high-369-72-2023",
+          "repeat": 1,
+          "reasons": [
+            "over_95",
+            "wrong_total"
+          ],
+          "status": "answered"
+        },
+        {
+          "case_id": "P044-medium-9-36-2021",
+          "repeat": 1,
+          "reasons": [
+            "broken_json"
+          ],
+          "status": "answered"
+        },
+        {
+          "case_id": "P002-high-369-72-2023",
+          "repeat": 2,
+          "reasons": [
+            "unknown_option"
+          ],
+          "status": "answered"
+        }
+      ],
+      "truncation_rate": {
+        "mean": 0.0,
+        "n": 100,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "number_error_rate": {
+        "mean": 0.0,
+        "n": 99,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "runs_with_a_reason": 99,
+        "errors_per_run": 0.0
+      },
+      "valid_runs": 97,
+      "travel_time_days": {
+        "mean": 2.832144131255921,
+        "n": 97,
+        "ci95": [
+          2.482418074326151,
+          3.2201782757716253
+        ]
+      },
+      "vs_code": {
+        "same_top_option": {
+          "mean": 0.9381443298969072,
+          "n": 97,
+          "ci95": [
+            0.8736842105263158,
+            0.9897959183673469
+          ]
+        },
+        "share_overlap": {
+          "mean": 0.9074325859554515,
+          "n": 97,
+          "ci95": [
+            0.8685764387486301,
+            0.9397590724501667
+          ]
+        },
+        "travel_time_minus_ref_days": {
+          "mean": 0.03263342237213287,
+          "n": 97,
+          "ci95": [
+            0.019791177115646374,
+            0.04774157901384217
+          ]
+        }
+      },
+      "vs_code_whole_ships": {
+        "same_top_option": {
+          "mean": 0.9381443298969072,
+          "n": 97,
+          "ci95": [
+            0.8736842105263158,
+            0.9897959183673469
+          ]
+        },
+        "share_overlap": {
+          "mean": 0.9310136794499507,
+          "n": 97,
+          "ci95": [
+            0.8900001728946346,
+            0.9654154966831294
+          ]
+        },
+        "travel_time_minus_ref_days": {
+          "mean": 0.01055883003592371,
+          "n": 97,
+          "ci95": [
+            -0.006072361896482686,
+            0.024909681655212786
+          ]
+        }
+      },
+      "repeat_consistency": {
+        "cases_with_both_repeats": 50,
+        "cases_both_valid": 48,
+        "same_top_option": 0.9583333333333334,
+        "same_plan": 0.5,
+        "same_answer_text": 0.06
+      },
+      "tokens": {
+        "case_repeats": 100,
+        "total": 80476,
+        "per_case_repeat": 804.76,
+        "input_per_case_repeat": 616.14,
+        "cached_input_per_case_repeat": 130.56,
+        "output_per_case_repeat": 188.62,
+        "reasoning_per_case_repeat": 125.19,
+        "calls_per_case_repeat": 1.0
+      },
+      "cost_usd": {
+        "total": 0.01622022,
+        "per_case_repeat": 0.0001622022
+      }
+    },
+    "llm_tool": {
+      "runs": 100,
+      "invalid_rate": {
+        "mean": 0.02,
+        "n": 100,
+        "ci95": [
+          0.0,
+          0.06
+        ]
+      },
+      "invalid_reasons": {
+        "truncated": 0,
+        "broken_json": 2,
+        "unknown_option": 0,
+        "wrong_total": 0,
+        "over_95": 0,
+        "over_capacity": 0
+      },
+      "invalid_plans": [
+        {
+          "case_id": "P044-medium-9-36-2021",
+          "repeat": 1,
+          "reasons": [
+            "broken_json"
+          ],
+          "status": "answered"
+        },
+        {
+          "case_id": "P044-medium-9-36-2021",
+          "repeat": 2,
+          "reasons": [
+            "broken_json"
+          ],
+          "status": "answered"
+        }
+      ],
+      "truncation_rate": {
+        "mean": 0.0,
+        "n": 100,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "number_error_rate": {
+        "mean": 0.01020408163265306,
+        "n": 98,
+        "ci95": [
+          0.0,
+          0.030612244897959183
+        ],
+        "runs_with_a_reason": 98,
+        "errors_per_run": 0.01020408163265306
+      },
+      "valid_runs": 98,
+      "travel_time_days": {
+        "mean": 3.017416036283464,
+        "n": 98,
+        "ci95": [
+          2.5689497197858944,
+          3.5691743452872666
+        ]
+      },
+      "vs_code": {
+        "same_top_option": {
+          "mean": 0.9693877551020408,
+          "n": 98,
+          "ci95": [
+            0.9285714285714286,
+            1.0
+          ]
+        },
+        "share_overlap": {
+          "mean": 0.9291415074835503,
+          "n": 98,
+          "ci95": [
+            0.8982843434582416,
+            0.9547368929415412
+          ]
+        },
+        "travel_time_minus_ref_days": {
+          "mean": 0.2011085634956852,
+          "n": 98,
+          "ci95": [
+            0.020835761164230165,
+            0.5491230532617307
+          ]
+        }
+      },
+      "vs_code_whole_ships": {
+        "same_top_option": {
+          "mean": 0.9693877551020408,
+          "n": 98,
+          "ci95": [
+            0.9285714285714286,
+            1.0
+          ]
+        },
+        "share_overlap": {
+          "mean": 0.956432085413267,
+          "n": 98,
+          "ci95": [
+            0.9248123029115953,
+            0.981261806775496
+          ]
+        },
+        "travel_time_minus_ref_days": {
+          "mean": 0.1814445721062699,
+          "n": 98,
+          "ci95": [
+            0.007101530223751935,
+            0.5268852424923363
+          ]
+        }
+      },
+      "repeat_consistency": {
+        "cases_with_both_repeats": 50,
+        "cases_both_valid": 49,
+        "same_top_option": 0.9387755102040817,
+        "same_plan": 0.673469387755102,
+        "same_answer_text": 0.08
+      },
+      "tokens": {
+        "case_repeats": 100,
+        "total": 129576,
+        "per_case_repeat": 1295.76,
+        "input_per_case_repeat": 1115.57,
+        "cached_input_per_case_repeat": 232.96,
+        "output_per_case_repeat": 180.19,
+        "reasoning_per_case_repeat": 107.03,
+        "calls_per_case_repeat": 1.41
+      },
+      "cost_usd": {
+        "total": 0.02358785,
+        "per_case_repeat": 0.0002358785
+      },
+      "tool_call_rate": {
+        "mean": 0.41,
+        "n": 100,
+        "ci95": [
+          0.28,
+          0.53
+        ]
+      },
+      "tool_call_rate_by_severity": {
+        "critical": {
+          "rate": 0.5,
+          "runs": 26
+        },
+        "high": {
+          "rate": 0.38461538461538464,
+          "runs": 26
+        },
+        "medium": {
+          "rate": 0.375,
+          "runs": 24
+        },
+        "low": {
+          "rate": 0.375,
+          "runs": 24
+        }
+      },
+      "by_tool_called": {
+        "called": {
+          "runs": 41,
+          "valid_runs": 41,
+          "travel_time_days": {
+            "mean": 2.3208210119394717,
+            "n": 41,
+            "ci95": [
+              2.0106133145112874,
+              2.701484270485
+            ]
+          },
+          "vs_code": {
+            "same_top_option": {
+              "mean": 1.0,
+              "n": 41,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "share_overlap": {
+              "mean": 0.9740671302186958,
+              "n": 41,
+              "ci95": [
+                0.9660526465483457,
+                0.9807559347459679
+              ]
+            },
+            "travel_time_minus_ref_days": {
+              "mean": 0.0018721349197598613,
+              "n": 41,
+              "ci95": [
+                -0.004529925245685495,
+                0.008184362683176006
+              ]
+            }
+          },
+          "vs_code_whole_ships": {
+            "same_top_option": {
+              "mean": 1.0,
+              "n": 41,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "share_overlap": {
+              "mean": 1.0,
+              "n": 41,
+              "ci95": [
+                1.0,
+                1.0
+              ]
+            },
+            "travel_time_minus_ref_days": {
+              "mean": 0.0,
+              "n": 41,
+              "ci95": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "not_called": {
+          "runs": 59,
+          "valid_runs": 57,
+          "travel_time_days": {
+            "mean": 3.5184756151975636,
+            "n": 57,
+            "ci95": [
+              2.8519552919494395,
+              4.389477560906001
+            ]
+          },
+          "vs_code": {
+            "same_top_option": {
+              "mean": 0.9473684210526315,
+              "n": 57,
+              "ci95": [
+                0.8771929824561403,
+                1.0
+              ]
+            },
+            "share_overlap": {
+              "mean": 0.896826585867042,
+              "n": 57,
+              "ci95": [
+                0.846320014286968,
+                0.9380747832748875
+              ]
+            },
+            "travel_time_minus_ref_days": {
+              "mean": 0.3444189770327543,
+              "n": 57,
+              "ci95": [
+                0.039043720801561155,
+                0.9454770592692939
+              ]
+            }
+          },
+          "vs_code_whole_ships": {
+            "same_top_option": {
+              "mean": 0.9473684210526315,
+              "n": 57,
+              "ci95": [
+                0.8771929824561403,
+                1.0
+              ]
+            },
+            "share_overlap": {
+              "mean": 0.9250937608859678,
+              "n": 57,
+              "ci95": [
+                0.8734572799468435,
+                0.9659690936265612
+              ]
+            },
+            "travel_time_minus_ref_days": {
+              "mean": 0.31195733449849916,
+              "n": 57,
+              "ci95": [
+                0.012501338203888128,
+                0.9096195788493343
+              ]
+            }
+          }
+        }
+      }
+    },
+    "post_hoc_numeric_strings": {
+      "label": "descriptive, added after seeing the results (not pre-registered): saved answers re-parsed accepting numeric strings (\"2\" as 2); no new Groq calls",
+      "llm_alone": {
+        "runs_changed_to_valid": [
+          {
+            "case_id": "P044-medium-9-36-2021",
+            "repeat": 1
+          }
+        ],
+        "invalid_rate": {
+          "mean": 0.02,
+          "n": 100,
+          "ci95": [
+            0.0,
+            0.06
+          ]
+        },
+        "invalid_rate_main": 0.03,
+        "valid_runs": 98,
+        "travel_time_days": {
+          "mean": 2.8574872646382445,
+          "n": 98,
+          "ci95": [
+            2.504174339099401,
+            3.2524446808315473
+          ]
+        },
+        "vs_code": {
+          "same_top_option": {
+            "mean": 0.9387755102040817,
+            "n": 98,
+            "ci95": [
+              0.8775510204081632,
+              0.9897959183673469
+            ]
+          },
+          "share_overlap": {
+            "mean": 0.9080494870057928,
+            "n": 98,
+            "ci95": [
+              0.8692934443028729,
+              0.940046111393419
+            ]
+          },
+          "travel_time_minus_ref_days": {
+            "mean": 0.0343671577389774,
+            "n": 98,
+            "ci95": [
+              0.020524347970575774,
+              0.05042222973997375
+            ]
+          }
+        },
+        "vs_code_whole_ships": {
+          "same_top_option": {
+            "mean": 0.9387755102040817,
+            "n": 98,
+            "ci95": [
+              0.8775510204081632,
+              0.9897959183673469
+            ]
+          },
+          "share_overlap": {
+            "mean": 0.9317176214963798,
+            "n": 98,
+            "ci95": [
+              0.8908602182377626,
+              0.9658468994760401
+            ]
+          },
+          "travel_time_minus_ref_days": {
+            "mean": 0.010451086872291836,
+            "n": 98,
+            "ci95": [
+              -0.006015029111186266,
+              0.02454311845772735
+            ]
+          }
+        }
+      },
+      "llm_tool": {
+        "runs_changed_to_valid": [
+          {
+            "case_id": "P044-medium-9-36-2021",
+            "repeat": 1
+          },
+          {
+            "case_id": "P044-medium-9-36-2021",
+            "repeat": 2
+          }
+        ],
+        "invalid_rate": {
+          "mean": 0.0,
+          "n": 100,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "invalid_rate_main": 0.02,
+        "valid_runs": 100,
+        "travel_time_days": {
+          "mean": 3.0633831396122684,
+          "n": 100,
+          "ci95": [
+            2.6178534867875562,
+            3.63715041330754
+          ]
+        },
+        "vs_code": {
+          "same_top_option": {
+            "mean": 0.97,
+            "n": 100,
+            "ci95": [
+              0.93,
+              1.0
+            ]
+          },
+          "share_overlap": {
+            "mean": 0.929916455111657,
+            "n": 100,
+            "ci95": [
+              0.8986111425044443,
+              0.9557256083822705
+            ]
+          },
+          "travel_time_minus_ref_days": {
+            "mean": 0.20113718199222944,
+            "n": 100,
+            "ci95": [
+              0.02395548562754538,
+              0.536752954144961
+            ]
+          }
+        },
+        "vs_code_whole_ships": {
+          "same_top_option": {
+            "mean": 0.97,
+            "n": 100,
+            "ci95": [
+              0.93,
+              1.0
+            ]
+          },
+          "share_overlap": {
+            "mean": 0.9573034437050016,
+            "n": 100,
+            "ci95": [
+              0.9255063848814723,
+              0.9824189235811626
+            ]
+          },
+          "travel_time_minus_ref_days": {
+            "mean": 0.17781568066414452,
+            "n": 100,
+            "ci95": [
+              0.0068044854232355775,
+              0.5085593368445754
+            ]
+          }
+        }
+      }
+    },
+    "settings": {
+      "model": "openai/gpt-oss-20b",
+      "temperature": 0.1,
+      "reasoning_effort": "low",
+      "max_tokens": 600,
+      "prompt_template_hashes": [
+        "906321fcab36e3c01fa99de216673f909561a30add5122dd8e379b460852663f"
+      ],
+      "parser_hashes": [
+        "438f8c44be3924a2978eb046bd38933a5060ea6d1fa9802dddb5c5d3f07b4fb3"
+      ],
+      "run_commits": [
+        "ff5e3649ec993e8a8f55ceca505ee2a0dde2ac5c"
+      ],
+      "runs_git_dirty": [
+        false
+      ]
+    }
+  }
+}
