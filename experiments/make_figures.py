@@ -247,7 +247,8 @@ BASELINE_SOURCES = {
     "user_equilibrium": "Wardrop (1952, p. 345), Beckmann et al. (1955, Ch. 3)",
     "system_optimal": "Wardrop (1952, p. 345), Beckmann et al. (1955, Ch. 4)",
     "capped_system_optimal": "Correa et al. (2004)",
-    "bpr_no_split": "constructed ablation (port time: Bureau of Public Roads 1964)",
+    "bpr_no_split": "constructed ablation (port time: Bureau of Public Roads 1964; $\\alpha$ 0.15, $\\beta$ 4 as in "
+                    "Sheffi 1985, p. 358, eq. 13.20)",
     "score_no_bpr": "constructed ablation",
     "free_capacity_split": "constructed ablation",
     "nearest": "constructed ablation",
@@ -271,6 +272,16 @@ def significance_rows(sig):
                       p_text(c["wilcoxon_port_level"]["p_value"])]
         rows.append(cells)
     return rows
+
+
+def capped_so_sentence(sig):
+    """Agreed wording (10 Dec 2026); refused if the data no longer give about 2 minutes and p < 0.05 in both subsets."""
+    c = [sig["subsets"][s]["comparisons"]["capped_system_optimal"]["travel_time_days"] for s in sig["subsets"]]
+    if not all(round(abs(x["mean"]) * 24 * 60) == 2 and x["wilcoxon_port_level"]["p_value"] < 0.05 for x in c):
+        raise SystemExit("capped-SO sentence no longer matches the significance result: rewrite it")
+    return ("SupplyPulse vs capped SO differs by about 2 minutes per ship: statistically detectable but practically "
+            "negligible; it arises because SO minimises the planning model's cost while all strategies are scored "
+            "by the separate fair evaluator.")
 
 
 def table_sweep(sweep, sig, out_dir, commit):
@@ -319,7 +330,8 @@ def table_sweep(sweep, sig, out_dir, commit):
             f"{sig['subsets']['without_fallback_ports']['n_ports']} ports; ports with zero difference dropped), no "
             f"multiple-comparison correction. Planned overload: SupplyPulse's is 0 in every scenario, so its "
             f"difference is minus the baseline's (upper block); port-level $p \\le$ {over_p:.3f} for every baseline "
-            f"that overloads, in both subsets (capped SO never overloads). Sources: "
+            f"that overloads, in both subsets (capped SO never overloads). " + capped_so_sentence(sig) +
+            " Sources: "
             + "; ".join(f"{tex_escape(LABELS[k])}: {BASELINE_SOURCES[k]}" for k in TABLE_ORDER[1:]) + ".")
     text = tex_table(cols, rows, "l" + "c" * 6, note, wide=True, label="tab:sweep", group_header=head, extra=extra)
     path = out_dir / f"table1_scenario_sweep_{commit}.tex"

@@ -13,7 +13,8 @@ Travel time of a diverted ship at link i, with x_i diverted ships per day:
   p_i  free-flow time at the port / canal (congested by the BPR term)
   L_i  ships already using the port per day (current utilisation * capacity)
   C_i  full daily capacity (vessel_capacity in ports.json)
-  BPR: U.S. Bureau of Public Roads (1964), Traffic Assignment Manual: alpha 0.15, beta 4.
+  BPR: U.S. Bureau of Public Roads (1964), Traffic Assignment Manual; alpha 0.15, beta 4 as stated in
+  Sheffi, Y. (1985), Urban Transportation Networks, Prentice-Hall, p. 358, eq. [13.20] (attributed to the BPR; c' there is the "practical capacity").
 
 Open-ocean bypass routes (port_type 'alternate_route') are uncongested: t_i = s_i,
 with no capacity limit. If one is used, T = its s_i.
@@ -41,8 +42,8 @@ System objective (all ships at each port, diverted + existing):
 """
 from dataclasses import dataclass
 
-BPR_ALPHA = 0.15  # U.S. Bureau of Public Roads (1964), Traffic Assignment Manual.
-BPR_BETA = 4.0    # U.S. Bureau of Public Roads (1964), Traffic Assignment Manual.
+BPR_ALPHA = 0.15  # BPR (1964); value as stated in Sheffi (1985), Urban Transportation Networks, p. 358, eq. [13.20].
+BPR_BETA = 4.0    # BPR (1964); value as stated in Sheffi (1985), Urban Transportation Networks, p. 358, eq. [13.20].
 SO_FACTOR = BPR_ALPHA * (BPR_BETA + 1)  # = 0.75, from the derivative above (not a separate constant)
 
 # Numerical settings of the solver (not data values).

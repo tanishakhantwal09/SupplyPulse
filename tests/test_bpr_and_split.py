@@ -7,7 +7,7 @@ from agents import route_optimization_agent as ra
 
 
 def test_bpr_constants_are_the_standard_values():
-    # U.S. Bureau of Public Roads (1964), Traffic Assignment Manual.
+    # U.S. Bureau of Public Roads (1964); values as stated in Sheffi, Y. (1985), Urban Transportation Networks, Prentice-Hall, p. 358, eq. [13.20].
     assert ra.BPR_ALPHA == 0.15
     assert ra.BPR_BETA == 4.0
 

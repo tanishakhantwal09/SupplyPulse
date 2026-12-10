@@ -5,7 +5,7 @@ Code allocates the ships; the LLM only explains the code's result (Gap 3).
 Gap 1: ships are allocated by a Wardrop (1952) user equilibrium (agents/wardrop.py):
 every receiving port gets ships until its travel time (sailing + BPR-congested port
 time) equals one common time T, and no unused port is faster.
-  BPR: U.S. Bureau of Public Roads (1964), Traffic Assignment Manual (alpha 0.15, beta 4).
+  BPR: U.S. Bureau of Public Roads (1964), Traffic Assignment Manual (alpha 0.15, beta 4: Sheffi, Y. (1985), Urban Transportation Networks, Prentice-Hall, p. 358, eq. [13.20]).
   Wardrop, J.G. (1952), Proc. Inst. Civil Engineers 1(3): user equilibrium.
 The old free-capacity split is kept only as an ablation strategy ("free-capacity split").
 """

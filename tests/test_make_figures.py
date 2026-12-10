@@ -244,3 +244,24 @@ def test_table1_significance_block_matches_the_promoted_file(built):
     assert rows["Uncapped SO"][2] == "0.128" and rows["Uncapped SO"][4] == "0.004"
     assert " & ".join(rows["Nearest port"]) in t
     assert "10,000 resamples, seed 42" in t and "port-level mean differences" in t
+
+
+CAPPED_SO = ("SupplyPulse vs capped SO differs by about 2 minutes per ship: statistically detectable but practically "
+             "negligible; it arises because SO minimises the planning model's cost while all strategies are scored by "
+             "the separate fair evaluator.")
+
+
+def test_capped_so_sentence_in_table1_and_experiments(built):
+    out, _ = built
+    assert mf.capped_so_sentence(_results("sweep_significance.json")["results"]) == CAPPED_SO
+    assert CAPPED_SO in next(out.glob("table1_scenario_sweep_*.tex")).read_text()
+    assert CAPPED_SO in " ".join(DOCS.read_text(encoding="utf-8").split())
+
+
+def test_bpr_constants_cite_the_checked_page_everywhere():
+    from agents import wardrop
+    src = (common.ROOT / "agents" / "wardrop.py").read_text()
+    assert wardrop.BPR_ALPHA == 0.15 and wardrop.BPR_BETA == 4.0                # values unchanged
+    assert src.count("Sheffi (1985), Urban Transportation Networks, p. 358, eq. [13.20]") == 2
+    assert "p. 358, eq. [13.20]" in DOCS.read_text(encoding="utf-8").split("| 0.15, 4 |", 1)[1].split("\n", 1)[0]
+    assert "Sheffi 1985, p. 358, eq. 13.20" in mf.BASELINE_SOURCES["bpr_no_split"]
