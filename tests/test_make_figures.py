@@ -188,3 +188,28 @@ def test_dirty_source_is_refused(tmp_path):
     (tmp_path / "x.json").write_text(json.dumps({"config": {"git_dirty": True}, "results": {}}))
     with pytest.raises(SystemExit, match="not from a clean commit"):
         mf.Sources(tmp_path).load("x.json")
+
+
+HEADLINE = ("Across all 528 port scenarios, SupplyPulse plans zero overload at the travel time of the capacity-constrained "
+            "optimum (within 0.01 d); the uncapped optimum is 0.012 d faster only by sending 35% of ships above "
+            "capacity. Without the 10 fallback ports (408 scenarios), the uncapped optimum is slower than SupplyPulse "
+            "(2.213 vs 2.172 d).")
+
+
+def test_headline_sentence_is_the_agreed_wording_and_in_the_captions(built):
+    out, _ = built
+    assert mf.headline_sentence(_results("scenario_sweep.json.gz")["results"]) == HEADLINE
+    captions = (out / "captions_abc1234.md").read_text()
+    for item in ("## Fig. 1:", "## Table I:"):
+        section = captions.split(item, 1)[1].split("\n## ", 1)[0]
+        assert HEADLINE.replace("%", "\\%") in section
+    assert HEADLINE in " ".join(DOCS.read_text(encoding="utf-8").split())         # wrapped lines joined
+
+
+def test_no_fastest_claim_in_generated_texts_or_experiments(built):
+    out, manifest = built
+    texts = {n: (out / n).read_text() for n in manifest["outputs"] if n.endswith((".md", ".tex"))}
+    texts["EXPERIMENTS.md"] = DOCS.read_text(encoding="utf-8")
+    assert len(texts) > 5
+    for name, text in texts.items():
+        assert not re.search(r"fastest", text, re.I), name

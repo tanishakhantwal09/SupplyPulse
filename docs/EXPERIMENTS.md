@@ -372,15 +372,15 @@ Reading:
   1.56 million to 0.59 million (−62%); at New York-New Jersey, the most frequent port (18% of events), from 429,450 to
   71,915. So waiting drops a lot compared with the previous run (SupplyPulse: 42.7% → 11.6% of ships waiting,
   ship-weighted; travel time 5.520 → 3.526 d; both figures from before the canal-wait option of 9 Dec).
-- **SupplyPulse never overloads a port at allocation** (planned overload 0), but with the canal-wait option it is
-  **not the fastest on average** with the gate enforced: capped SO 3.379 d and uncapped SO 3.384 d against
-  SupplyPulse's 3.416 d. The gap is on canal closures, where each ship weighs only its own wait (price of anarchy:
+- **SupplyPulse never overloads a port at allocation** (planned overload 0), but with the canal-wait option both
+  system optima have a **shorter mean travel time** with the gate enforced: capped SO 3.379 d and uncapped SO
+  3.384 d against SupplyPulse's 3.416 d. The gap is on canal closures, where each ship weighs only its own wait (price of anarchy:
   ratio 1.147 on the 38 canal cases, 0.9996 on the 668 port cases; "Canal closures: wait or divert"). Slower:
   free-capacity split 3.930, uncapped UE 4.112, single-port strategies 4.88–5.38 d. The uncapped SO sends 41.7% of
   ships into ports above C_i and 19.0% queue. (Before the canal-wait option SupplyPulse had the lowest average
   travel time, 3.526 d; that statement no longer holds.)
-- **Gate off**, the uncapped SO is fastest (2.960 d) against SupplyPulse's 3.129 d (capped SO 3.123 d), at a planned
-  overload of 41.8%.
+- **Gate off**, the uncapped SO's mean travel time is 2.960 d (planned overload 41.8%) against SupplyPulse's 3.129 d
+  (capped SO 3.123 d).
 - **Single-port strategies** (gate enforced) send 69–81% of ships above C_i, and 41–47% of ships queue, 7.7–10.0 days
   each on average.
 - **Closure share** matters most at the ports: at 0.5 almost no ship queues at a port (0.02%) and travel time is
@@ -436,6 +436,11 @@ EU ETS year 2026 (ASSUMPTION).
 | Free-capacity split | 0.053 | 0.0169 | 3.724 |
 | Score, no BPR | 0.502 | 0.2335 | 3.804 |
 | Nearest port | 0.551 | 0.2645 | 3.818 |
+
+**In short (agreed wording, 10 Dec 2026):** Across all 528 port
+scenarios, SupplyPulse plans zero overload at the travel time of the capacity-constrained optimum (within 0.01 d);
+the uncapped optimum is 0.012 d faster only by sending 35% of ships above capacity. Without the 10 fallback ports
+(408 scenarios), the uncapped optimum is slower than SupplyPulse (2.213 vs 2.172 d).
 
 **Extra line, weighted by the disrupted port's PortWatch traffic (mean daily calls):** SupplyPulse 2.473 d (overload
 0), capped SO 2.474 d, uncapped SO 2.545 d (overload 0.541), nearest port 6.024 d (overload 0.767).

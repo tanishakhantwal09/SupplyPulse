@@ -155,6 +155,25 @@ STRATEGY_PHRASES = {"bpr_no_split": "all ships to the one port with the best sco
                     "score_no_bpr": "all ships to the one port with the best score using sailing time only"}
 
 
+def headline_sentence(sweep):
+    """The sweep's headline in the agreed wording (10 Dec 2026): never "fastest". Raises if the data no longer
+    support any part of it, so the text cannot go stale silently."""
+    allp, nofb = sweep["summary"]["equal_weights"], sweep["summary_without_fallback_ports"]["equal_weights"]
+    ue, so, uso = (allp[k] for k in (UE, "capped_system_optimal", "system_optimal"))
+    n_all, n_fb = sweep["scenarios"], len(sweep["fallback"]["ports"])
+    n_nofb = n_all - sweep["fallback"]["scenarios"]
+    if not (ue["planned_overload_share"] == 0 and abs(ue["travel_time_days"] - so["travel_time_days"]) < 0.01
+            and uso["travel_time_days"] < ue["travel_time_days"]
+            and nofb["system_optimal"]["travel_time_days"] > nofb[UE]["travel_time_days"]):
+        raise SystemExit("headline sentence no longer matches the sweep: rewrite it")
+    return (f"Across all {n_all} port scenarios, SupplyPulse plans zero overload at the travel time of the "
+            f"capacity-constrained optimum (within 0.01 d); the uncapped optimum is "
+            f"{ue['travel_time_days'] - uso['travel_time_days']:.3f} d faster only by sending "
+            f"{uso['planned_overload_share']:.0%} of ships above capacity. Without the {n_fb} fallback ports "
+            f"({n_nofb} scenarios), the uncapped optimum is slower than SupplyPulse "
+            f"({nofb['system_optimal']['travel_time_days']:.3f} vs {nofb[UE]['travel_time_days']:.3f} d).")
+
+
 def fig_sweep(plt, sweep, out_dir, commit):
     allp, nofb = sweep["summary"]["equal_weights"], sweep["summary_without_fallback_ports"]["equal_weights"]
     from matplotlib.lines import Line2D
@@ -200,10 +219,9 @@ def fig_sweep(plt, sweep, out_dir, commit):
         f"{STRATEGY_PHRASES['bpr_no_split']}; score, no BPR: {STRATEGY_PHRASES['score_no_bpr']}. "
         f"SupplyPulse (capped user equilibrium) plans no overload and has a mean travel time of "
         f"{ue['travel_time_days']:.3f} d ({nofb[UE]['travel_time_days']:.3f} d without fallback ports); the capped "
-        f"system optimum lies on the same point ({so['travel_time_days']:.3f} d). The uncapped system optimum is "
-        f"{ue['travel_time_days'] - uso['travel_time_days']:.3f} d faster on average but sends "
-        f"{uso['planned_overload_share']:.0%} of ships above port capacity; the nearest port overloads "
-        f"{near['planned_overload_share']:.0%} at {near['travel_time_days']:.3f} d.").replace("%", "\\%")
+        f"system optimum lies on the same point ({so['travel_time_days']:.3f} d). " + headline_sentence(sweep) +
+        f" The nearest port overloads {near['planned_overload_share']:.0%} at {near['travel_time_days']:.3f} d."
+    ).replace("%", "\\%")
     return paths, caption
 
 
@@ -264,9 +282,8 @@ def table_sweep(sweep, out_dir, commit):
         f"Scenario sweep, eight allocation strategies: planned overload, share of ships queued at ports and mean "
         f"travel time over the {n_all} port-closure scenarios and the {n_nofb} without fallback ports (upper "
         f"block), and mean travel time and waiting share over the {n_canal} canal and strait closure scenarios "
-        f"(lower block). SupplyPulse and the capped system optimum plan no overload and give the same port result "
-        f"({ue[2]:.3f} and {so[2]:.3f} d); on canals the capped system optimum is faster "
-        f"({canals['capped_system_optimal'][0]:.3f} vs {canals[UE][0]:.3f} d; Fig. 2).")
+        f"(lower block). " + headline_sentence(sweep) + f" On canals the capped system optimum is faster "
+        f"({canals['capped_system_optimal'][0]:.3f} vs {canals[UE][0]:.3f} d; Fig. 2).").replace("%", "\\%")
     return [path], caption
 
 
@@ -618,7 +635,11 @@ def gap_ablation_outputs(gap, gap_off, out_dir, commit):
     singles = [s[k]["travel_time_days"] for k in ("nearest", "score_no_bpr", "bpr_no_split")]
     faster_txt = ("; ".join(f"{TEXT_LABELS[k]} {s[k]['travel_time_days']:.3f} d"
                             f" (planned overload {s[k]['planned_overload_share']:.1%})" for k in faster))
-    fast_off = min(STRATEGIES, key=lambda k: so[k]["travel_time_days"])
+    shorter_off = sorted((k for k in STRATEGIES if so[k]["travel_time_days"] < so[UE]["travel_time_days"]),
+                         key=lambda k: so[k]["travel_time_days"])
+    off_txt = ("; shorter: " + "; ".join(f"{TEXT_LABELS[k]} {so[k]['travel_time_days']:.3f} d (planned overload "
+                                         f"{so[k]['planned_overload_share']:.1%})" for k in shorter_off)
+               if shorter_off else "; no strategy is shorter")
     text = (
         f"Secondary result, news-event gap ablation (`gap_ablation` and `gap_ablation_gate_off`, commit {commit}). "
         f"Over the {gap['events_evaluated']:,} development-set news events that the gate passes "
@@ -636,9 +657,8 @@ def gap_ablation_outputs(gap, gap_off, out_dir, commit):
         f"{s['user_equilibrium']['planned_overload_share']:.1%}), single-port strategies "
         f"{min(singles):.2f}-{max(singles):.2f} d. Under SupplyPulse {ue['queued_share']:.1%} of ships queue "
         f"({ue['queued_at_ports_share']:.1%} at receiving ports, {ue['waiting_at_canal_share']:.1%} waiting at a "
-        f"closed canal). With the gate off ({gap_off['events_evaluated']:,} events) the fastest strategy is "
-        f"{TEXT_LABELS[fast_off]} ({so[fast_off]['travel_time_days']:.3f} d, planned overload "
-        f"{so[fast_off]['planned_overload_share']:.1%}) against SupplyPulse's {so[UE]['travel_time_days']:.3f} d. "
+        f"closed canal). With the gate off ({gap_off['events_evaluated']:,} events), SupplyPulse's mean travel time "
+        f"is {so[UE]['travel_time_days']:.3f} d{off_txt}. "
         f"Full table: `{tex.name}` (supplementary).\n")
     md = out_dir / f"gap_ablation_text_{commit}.md"
     md.write_text(text)
