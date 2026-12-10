@@ -1,0 +1,9 @@
+{
+  "llm_vs_code_decision_runs.jsonl.gz": {
+    "lines": 208,
+    "note": "Stage 2b raw answers: 208 records = 8 pilot runs (9 Dec, old prompt template, excluded by the pilot rule) + 200 main runs (ff5e364, clean). Source of experiments/results/llm_vs_code_decision.json.",
+    "sha256_gz": "395deac777cb6072c86bc2a27a70e0947132fec303586f2ee7737306e4b302f5",
+    "sha256_uncompressed": "9225395af16f714fd8a2f5d3b2c0152ac3e973ee401072839dc3a05e3ef6a1cf",
+    "source": "experiments/runs/llm_vs_code_decision/runs.jsonl"
+  }
+}
