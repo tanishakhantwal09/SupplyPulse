@@ -15,9 +15,9 @@
       }
     }
   },
-  "make_figures_commit": "d389e48",
+  "make_figures_commit": "053270d",
   "outputs": {
-    "captions_d389e48.md": {
+    "captions_053270d.md": {
       "item": "Captions",
       "sources": [
         "case_study_E1.json",
@@ -31,6 +31,7 @@
         "raw/llm_vs_code_decision_runs.jsonl.gz",
         "relevance_counts.json.gz",
         "scenario_sweep.json.gz",
+        "sweep_significance.json",
         "validation_sun2026.json"
       ]
     },
@@ -97,10 +98,11 @@
         "validation_sun2026.json"
       ]
     },
-    "table1_scenario_sweep_4e2b4d0.tex": {
+    "table1_scenario_sweep_4e2b4d0-a27da57.tex": {
       "item": "Table I",
       "sources": [
-        "scenario_sweep.json.gz"
+        "scenario_sweep.json.gz",
+        "sweep_significance.json"
       ]
     },
     "table2_llm_vs_code_6548d66.tex": {
@@ -119,7 +121,7 @@
         "case_study_E4.json"
       ]
     },
-    "table4_detection_placeholder_d389e48.tex": {
+    "table4_detection_placeholder_053270d.tex": {
       "item": "Table IV",
       "sources": []
     },
@@ -175,6 +177,10 @@
     "scenario_sweep.json.gz": {
       "commit": "4e2b4d0e2e9a8eb235e1a04e7a31d68cee528d95",
       "sha256": "44485c5bd4e91da8cd8ce31fd0224b9ffed517355b98e25a179d1d7efcfde6ee"
+    },
+    "sweep_significance.json": {
+      "commit": "a27da57e438df8d489d35abcd0e7c45b831e188e",
+      "sha256": "2d81d45558a90a30cf86b80ea080b46ec68c0b9a523676e29b2b4ae6d4762406"
     },
     "validation_sun2026.json": {
       "commit": "c012d19757fb9147243787724314042431edf9e0",
