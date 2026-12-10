@@ -291,13 +291,27 @@ def test_report_counts_invalid_over_all_runs_and_rest_on_valid_only(tmp_path):
     m.run(FakeLLM(script), cases, False, 0, path=path, git=GIT)
     res = m.report(cases, m.load_records(path))
     a = res["llm_alone"]
-    assert a["runs"] == 4 and a["valid_runs"] == 3 and a["invalid_rate"] == pytest.approx(0.25)
-    assert a["invalid_reasons"]["broken_json"] == 1 and a["share_overlap_vs_whole_ships"] == 1.0
-    assert a["travel_time_minus_code_whole_ships"] == pytest.approx(0.0)
-    assert isinstance(a["travel_time_minus_code"], float)    # can be < 0: the UE does not minimise mean travel time
-    assert set(res) >= {"code", "code_whole_ships"}
-    assert res["llm_tool"]["tool_call_rate"] == 1.0 and res["llm_tool"]["invalid_rate"] == 0.0
+    assert a["runs"] == 4 and a["valid_runs"] == 3 and a["invalid_rate"]["mean"] == pytest.approx(0.25)
+    assert a["invalid_rate"]["n"] == 4                                  # invalid rate over ALL runs
+    assert a["invalid_plans"] == [{"case_id": cases[0]["case_id"], "repeat": 1, "reasons": ["broken_json"],
+                                   "status": "answered"}]
+    assert a["vs_code_whole_ships"]["share_overlap"]["mean"] == 1.0
+    assert a["vs_code_whole_ships"]["share_overlap"]["n"] == 3            # valid plans only
+    assert a["vs_code_whole_ships"]["travel_time_minus_ref_days"]["mean"] == pytest.approx(0.0)
+    assert isinstance(a["vs_code"]["travel_time_minus_ref_days"]["mean"], float)   # can be < 0 (UE is not SO)
+    assert a["travel_time_days"]["n"] == 3 and len(a["vs_code"]["same_top_option"]["ci95"]) == 2
+    assert a["truncation_rate"]["mean"] == 0.0 and a["number_error_rate"]["mean"] == 0.0
+    assert a["tokens"]["case_repeats"] == 4 and a["tokens"]["per_case_repeat"] == 150
+    assert a["cost_usd"]["total"] == pytest.approx(4 * m.cost_usd({"input": 100, "cached_input": 0, "output": 50}))
+    assert a["repeat_consistency"]["cases_both_valid"] == 1 and a["repeat_consistency"]["same_plan"] == 1.0
+    assert set(res["references"]) == {"code", "code_whole_ships"}
+    t = res["llm_tool"]
+    assert t["tool_call_rate"]["mean"] == 1.0 and t["invalid_rate"]["mean"] == 0.0
+    assert t["tool_call_rate_by_severity"]["critical"] == {"rate": 1.0, "runs": 4}
+    assert t["by_tool_called"]["called"]["runs"] == 4 and t["by_tool_called"]["not_called"]["runs"] == 0
     assert res["settings"]["model"] == llm_utils.MODEL_NAME and res["pilot_counted"] is True
+    assert res["post_hoc_numeric_strings"]["llm_alone"]["runs_changed_to_valid"] == []
+    assert "not pre-registered" in res["post_hoc_numeric_strings"]["label"]
 
 
 def test_dry_run_estimate():
@@ -342,8 +356,9 @@ def test_truncated_call_is_its_own_invalid_category(tmp_path):
     alone, tool = recs
     assert alone["truncated"] and alone["invalid_reasons"] == ["truncated"] and not alone["valid"]
     assert not tool["truncated"] and tool["valid"]
-    res = m.summarise_arm(recs, "llm_alone")
-    assert res["truncation_rate"] == 1.0 and res["invalid_reasons"]["truncated"] == 1 and res["invalid_rate"] == 1.0
+    res = m.summarise_arm(recs, "llm_alone", {"code": {}, "code_whole_ships": {}})
+    assert res["truncation_rate"]["mean"] == 1.0 and res["invalid_reasons"]["truncated"] == 1
+    assert res["invalid_rate"]["mean"] == 1.0
 
 
 def test_raising_the_token_cap_changes_the_prompt_hash(monkeypatch):
@@ -377,3 +392,34 @@ def test_tool_code_and_cap_rule_are_in_the_template_hash(monkeypatch):
         return out + "# changed" if obj is m.tool_result else out
     monkeypatch.setattr(m.inspect, "getsource", changed)
     assert m.prompt_template_hash() != before
+
+
+def test_lenient_post_hoc_parser_reads_numeric_strings_only():
+    text = '{"allocation": {"A": "2", "B": 3, "C": "4.0"}, "reason": "r"}'
+    assert m.parse_plan(text) is None                                   # main results: strict parser unchanged
+    assert m.parse_plan_lenient(text)["allocation"] == {"A": 2, "B": 3, "C": 4}
+    for bad in ('{"allocation": {"A": "two"}}', '{"allocation": {"A": "2.5"}}', '{"allocation": {"A": "-1"}}'):
+        assert m.parse_plan_lenient(bad) is None
+
+
+def test_post_hoc_rejudges_saved_answers_without_llm_calls():
+    c = _case()
+    whole = m.whole_ship_plan(c, _alts(c))
+    text = json.dumps({"allocation": {k: str(v) for k, v in whole.items()}, "reason": "x"})
+    rec = {"case_id": c["case_id"], "repeat": 1, "arm": "llm_alone", "text": text, "truncated": False,
+           "valid": False, "invalid_reasons": ["broken_json"]}
+    out = m.lenient_records([rec], [c])[0]
+    assert out["valid"] and out["changed"] and out["agreement_whole_ships"]["share_overlap"] == 1.0
+    cut = dict(rec, truncated=True)
+    assert not m.lenient_records([cut], [c])[0]["valid"]                # truncated stays invalid
+
+
+def test_repeat_consistency():
+    r = lambda case, rep, alloc, valid=True, text="t": {"case_id": case, "repeat": rep, "valid": valid,
+                                                        "allocation": alloc, "text": text}
+    rs = [r("a", 1, {"X": 3, "Y": 1}), r("a", 2, {"X": 3, "Y": 1}),
+          r("b", 1, {"X": 3, "Y": 1}), r("b", 2, {"X": 2, "Y": 1}),
+          r("c", 1, {"X": 1}), r("c", 2, None, valid=False)]
+    out = m.repeat_consistency(rs)
+    assert out["cases_with_both_repeats"] == 3 and out["cases_both_valid"] == 2
+    assert out["same_top_option"] == 1.0 and out["same_plan"] == 0.5

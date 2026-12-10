@@ -544,40 +544,150 @@ def usable_records(records):
     return (pilot + main if keep else main), keep
 
 
-def summarise_arm(recs, arm, refs=None):
-    """refs: {reference name: {case_id: travel time}}; differences are LLM minus reference, valid plans only."""
+INVALID_KINDS = ("truncated", "broken_json", "unknown_option", "wrong_total", "over_95", "over_capacity")
+REFS = ("code", "code_whole_ships")
+
+
+def _top(alloc):
+    s = shares(alloc)
+    return {k for k, v in s.items() if v == max(s.values())} if s else set()
+
+
+def _by_case(rs, key):
+    """{case_id: [key(r) for its runs, None dropped]} for the cluster bootstrap (cases resampled with repeats)."""
+    out = {}
+    for r in rs:
+        v = key(r)
+        out.setdefault(r["case_id"], [])
+        if v is not None:
+            out[r["case_id"]].append(v)
+    return out
+
+
+def _stat(rs, key):
+    """Mean over runs where key is not None, its n, and the case-bootstrap 95% CI."""
+    vals = [key(r) for r in rs if key(r) is not None]
+    return {"mean": mean(vals), "n": len(vals), "ci95": bootstrap_ci(_by_case(rs, key), mean)}
+
+
+def comparison(rs, refs):
+    """Agreement and fair-evaluator travel time on valid plans, against each reference (LLM minus reference)."""
+    agree_key = {"code": "agreement", "code_whole_ships": "agreement_whole_ships"}
+    out = {"valid_runs": sum(r["valid"] for r in rs),
+           "travel_time_days": _stat(rs, lambda r: r["travel_time_days"] if r["valid"] else None)}
+    for ref in REFS:
+        out[f"vs_{ref}"] = {
+            "same_top_option": _stat(rs, lambda r: float(r[agree_key[ref]]["same_top_option"]) if r["valid"] else None),
+            "share_overlap": _stat(rs, lambda r: r[agree_key[ref]]["share_overlap"] if r["valid"] else None),
+            "travel_time_minus_ref_days": _stat(
+                rs, lambda r: r["travel_time_days"] - refs[ref][r["case_id"]] if r["valid"] else None)}
+    return out
+
+
+def repeat_consistency(rs):
+    """Share of cases whose two repeats (both valid) give the same top option, and exactly the same plan."""
+    by = {}
+    for r in rs:
+        by.setdefault(r["case_id"], {})[r["repeat"]] = r
+    pairs = [(d[1], d[2]) for d in by.values() if 1 in d and 2 in d]
+    both = [(a, b) for a, b in pairs if a["valid"] and b["valid"]]
+    return {"cases_with_both_repeats": len(pairs), "cases_both_valid": len(both),
+            "same_top_option": mean([float(_top(a["allocation"]) == _top(b["allocation"])) for a, b in both]),
+            "same_plan": mean([float(a["allocation"] == b["allocation"]) for a, b in both]),
+            "same_answer_text": mean([float(a["text"] == b["text"]) for a, b in pairs])}
+
+
+def summarise_arm(recs, arm, refs):
     rs = [r for r in recs if r["arm"] == arm]
-    by_case = lambda key: {c: [key(r) for r in rs if r["case_id"] == c and key(r) is not None]
-                           for c in {r["case_id"] for r in rs}}
-    valid = [r for r in rs if r["valid"]]
-    out = {"runs": len(rs), "valid_runs": len(valid),
-           "invalid_rate": 1 - len(valid) / len(rs) if rs else None,
-           "invalid_rate_ci": bootstrap_ci(by_case(lambda r: 0.0 if r["valid"] else 1.0), mean),
-           "invalid_reasons": {k: sum(k in r["invalid_reasons"] for r in rs)
-                               for k in ("truncated", "broken_json", "unknown_option", "wrong_total", "over_95",
-                                         "over_capacity")},
-           "truncation_rate": mean([float(r["truncated"]) for r in rs]),
-           "same_top_option": mean([float(r["agreement"]["same_top_option"]) for r in valid]),
-           "same_top_option_ci": bootstrap_ci(by_case(lambda r: float(r["agreement"]["same_top_option"])
-                                                      if r["valid"] else None), mean),
-           "share_overlap": mean([r["agreement"]["share_overlap"] for r in valid]),
-           "share_overlap_ci": bootstrap_ci(by_case(lambda r: r["agreement"]["share_overlap"] if r["valid"] else None),
-                                            mean),
-           "same_top_option_vs_whole_ships": mean([float(r["agreement_whole_ships"]["same_top_option"])
-                                                   for r in valid]),
-           "share_overlap_vs_whole_ships": mean([r["agreement_whole_ships"]["share_overlap"] for r in valid]),
-           "travel_time_days": mean([r["travel_time_days"] for r in valid]),
-           "travel_time_days_ci": bootstrap_ci(by_case(lambda r: r.get("travel_time_days")), mean),
-           "number_errors_per_run": mean([r["number_errors"] for r in rs if r["number_errors"] is not None]),
-           "tokens_per_run": mean([r["tokens"]["input"] + r["tokens"]["output"] for r in rs]),
-           "cost_usd_per_run": mean([r["cost_usd"] for r in rs])}
-    for name, tt in (refs or {}).items():
-        out[f"travel_time_minus_{name}"] = mean([r["travel_time_days"] - tt[r["case_id"]] for r in valid])
-        out[f"travel_time_minus_{name}_ci"] = bootstrap_ci(
-            by_case(lambda r: r["travel_time_days"] - tt[r["case_id"]] if r["valid"] else None), mean)
+    with_reason = [r for r in rs if r["number_errors"] is not None]
+    case_repeats = {(r["case_id"], r["repeat"]) for r in rs}
+    tok = lambda r: r["tokens"]["input"] + r["tokens"]["output"]
+    out = {"runs": len(rs),
+           "invalid_rate": _stat(rs, lambda r: 0.0 if r["valid"] else 1.0),
+           "invalid_reasons": {k: sum(k in r["invalid_reasons"] for r in rs) for k in INVALID_KINDS},
+           "invalid_plans": [{"case_id": r["case_id"], "repeat": r["repeat"], "reasons": r["invalid_reasons"],
+                              "status": r["status"]} for r in rs if not r["valid"]],
+           "truncation_rate": _stat(rs, lambda r: float(r["truncated"])),
+           "number_error_rate": {**_stat(rs, lambda r: float(r["number_errors"] > 0)
+                                         if r["number_errors"] is not None else None),
+                                 "runs_with_a_reason": len(with_reason),
+                                 "errors_per_run": mean([r["number_errors"] for r in with_reason])},
+           **comparison(rs, refs),
+           "repeat_consistency": repeat_consistency(rs),
+           "tokens": {"case_repeats": len(case_repeats), "total": sum(tok(r) for r in rs),
+                      "per_case_repeat": mean([tok(r) for r in rs]),
+                      "input_per_case_repeat": mean([r["tokens"]["input"] for r in rs]),
+                      "cached_input_per_case_repeat": mean([r["tokens"]["cached_input"] for r in rs]),
+                      "output_per_case_repeat": mean([r["tokens"]["output"] for r in rs]),
+                      "reasoning_per_case_repeat": mean([r["tokens"]["reasoning"] for r in rs]),
+                      "calls_per_case_repeat": mean([r["calls"] for r in rs])},
+           "cost_usd": {"total": sum(r["cost_usd"] for r in rs), "per_case_repeat": mean([r["cost_usd"] for r in rs])}}
     if arm == "llm_tool":
-        out["tool_call_rate"] = mean([float(r["tool_called"]) for r in rs])
-        out["tool_call_rate_ci"] = bootstrap_ci(by_case(lambda r: float(r["tool_called"])), mean)
+        out["tool_call_rate"] = _stat(rs, lambda r: float(r["tool_called"]))
+        out["tool_call_rate_by_severity"] = {
+            s: {"rate": mean([float(r["tool_called"]) for r in rs if r["severity"] == s]),
+                "runs": sum(r["severity"] == s for r in rs)} for s in STRATA}
+        out["by_tool_called"] = {
+            "called": {"runs": sum(r["tool_called"] for r in rs),
+                       **comparison([r for r in rs if r["tool_called"]], refs)},
+            "not_called": {"runs": sum(not r["tool_called"] for r in rs),
+                           **comparison([r for r in rs if not r["tool_called"]], refs)}}
+    return out
+
+
+# ── descriptive post-hoc check (added after seeing the results, not pre-registered) ──────────────────────────
+_NUMERIC_STRING = re.compile(r"^\s*\d+(?:\.0+)?\s*$")
+
+
+def parse_plan_lenient(text):
+    """As parse_plan, but a ship count written as a numeric string ("2") is read as the number. Post-hoc only."""
+    if not text:
+        return None
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        return None
+    try:
+        obj = json.loads(m.group(0))
+    except json.JSONDecodeError:
+        return None
+    alloc = obj.get("allocation") if isinstance(obj, dict) else None
+    if not isinstance(alloc, dict):
+        return None
+    fixed = {k: (float(v) if isinstance(v, str) and _NUMERIC_STRING.match(v) else v) for k, v in alloc.items()}
+    return parse_plan(json.dumps({"allocation": fixed, "reason": obj.get("reason", "")}))
+
+
+def lenient_records(recs, cases):
+    """Re-judge the SAVED answers with the lenient parser (no new LLM call). Truncated runs stay invalid."""
+    by_id = {c["case_id"]: c for c in cases}
+    out = []
+    for r in recs:
+        c = by_id[r["case_id"]]
+        alts = route.get_alternate_ports(c["port_id"], c["severity"], c["vessels"], c["duration_hours"])
+        plan = parse_plan_lenient(r["text"])
+        invalid = sorted(set(validate_plan(plan, c, alts)) | ({"truncated"} if r["truncated"] else set()))
+        n = dict(r, invalid_reasons=invalid, valid=not invalid, allocation=plan["allocation"] if plan else None,
+                 changed=(not invalid) != r["valid"])
+        if not invalid:
+            n["agreement"] = agreement(code_plan(c, alts)["allocation"], plan["allocation"])
+            n["agreement_whole_ships"] = agreement(whole_ship_plan(c, alts), plan["allocation"])
+            n["travel_time_days"] = fair_travel_time(plan["allocation"], c, alts)
+        out.append(n)
+    return out
+
+
+def post_hoc_numeric_strings(recs, cases, refs, main):
+    lenient = lenient_records(recs, cases)
+    out = {"label": "descriptive, added after seeing the results (not pre-registered): saved answers re-parsed "
+                    "accepting numeric strings (\"2\" as 2); no new Groq calls"}
+    for arm in LLM_ARMS:
+        rs = [r for r in lenient if r["arm"] == arm]
+        cmp = comparison(rs, refs)
+        out[arm] = {"runs_changed_to_valid": [{"case_id": r["case_id"], "repeat": r["repeat"]}
+                                              for r in rs if r["changed"]],
+                    "invalid_rate": _stat(rs, lambda r: 0.0 if r["valid"] else 1.0),
+                    "invalid_rate_main": main[arm]["invalid_rate"]["mean"],
+                    **cmp}
     return out
 
 
@@ -588,15 +698,18 @@ def report(cases, records):
         alts = route.get_alternate_ports(c["port_id"], c["severity"], c["vessels"], c["duration_hours"])
         refs["code"][c["case_id"]] = fair_travel_time(code_plan(c, alts)["allocation"], c, alts)
         refs["code_whole_ships"][c["case_id"]] = fair_travel_time(whole_ship_plan(c, alts), c, alts)
-    ref_out = {k: {"travel_time_days": mean(list(v.values())),
+    ref_out = {k: {"travel_time_days": mean(list(v.values())), "n_cases": len(v),
                    "travel_time_days_ci": bootstrap_ci({c: [t] for c, t in v.items()}, mean)} for k, v in refs.items()}
-    return {"cases": len(cases), "pilot_counted": pilot_counted, **ref_out,
-            **{arm: summarise_arm(recs, arm, refs) for arm in LLM_ARMS},
+    arms = {arm: summarise_arm(recs, arm, refs) for arm in LLM_ARMS}
+    return {"cases": len(cases), "case_repeats_per_arm": {a: arms[a]["tokens"]["case_repeats"] for a in LLM_ARMS},
+            "pilot_counted": pilot_counted, "references": ref_out, **arms,
+            "post_hoc_numeric_strings": post_hoc_numeric_strings(recs, cases, refs, arms),
             "settings": {"model": llm_utils.MODEL_NAME, "temperature": llm_utils.TEMPERATURE,
                          "reasoning_effort": llm_utils.REASONING_EFFORT, "max_tokens": MAX_TOKENS,
                          "prompt_template_hashes": sorted({r["prompt_template_hash"] for r in recs}),
                          "parser_hashes": sorted({r["parser_hash"] for r in recs}),
-                         "run_commits": sorted({r["git_commit"] for r in recs})}}
+                         "run_commits": sorted({r["git_commit"] for r in recs}),
+                         "runs_git_dirty": sorted({r["git_dirty"] for r in recs})}}
 
 
 def dry_run(cases):
