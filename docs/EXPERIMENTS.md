@@ -309,31 +309,33 @@ closure share, capacity source and percentile, radius, RHO_MAX, p_i, SCV, CO2 pe
 zero-call days per port. Bypass-route events (Lombok 1,467, Cape of Good Hope 63, Cape Horn 38 in the development set)
 use the labelled FALLBACK demand.
 
+Values updated 10 Dec 2026 to the promoted files (commit 4e2b4d0, clean), which include the canal-wait option (9 Dec, OPEN_ITEMS B24): ships at a closed canal can wait for the reopening, and waiting ships emit no extra CO2 (ASSUMPTION). Values before the canal-wait option are kept only in the labelled "before → now" note under "Canal closures: wait or divert" and in git history (before 7ecc7dd).
+
 **Run 1, gate enforced: 13,272 events, 706 distinct cases** (852 with the old fix_severity label: severity is part of the case key) (demand: 13,237 events PortWatch, 35 FALLBACK).
 
-| Strategy | Planned overload share | Queued share | Waiting ships, ship-weighted | Avg wait of waiting ships | Avg travel time, all ships | Avg port time | M/G/1 wait (stable ports) | Unstable M/G/1 share | Own excess demand | Max offered V/C | CO2 (t) | EU ETS (USD) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| nearest | 0.848 | 0.468 | 0.620 | 10.922 d | 5.959 d | 1.138 d | 0.361 d | 0.848 | 0.000 | 1.68 | 35,782 | 32,847 |
-| score without BPR | 0.729 | 0.408 | 0.498 | 10.368 d | 5.473 d | 1.090 d | 0.179 d | 0.729 | 0.000 | 1.56 | 39,086 | 17,003 |
-| free-capacity split | 0.147 | 0.054 | 0.116 | 2.817 d | 3.982 d | 1.038 d | 0.313 d | 0.147 | 0.000 | 0.90 | 55,198 | 52,897 |
-| uncapped UE | 0.709 | 0.332 | 0.379 | 4.875 d | 4.222 d | 1.089 d | 1.023 d | 0.709 | 0.000 | 1.34 | 40,479 | 34,602 |
-| **capped UE (SupplyPulse)** | 0.000 | 0.054 | 0.116 | 2.830 d | 3.526 d | 1.065 d | 0.888 d | 0.147 | 0.069 | 0.98 | 50,277 | 47,263 |
-| uncapped SO | 0.417 | 0.166 | 0.231 | 3.284 d | 3.533 d | 1.073 d | 0.709 d | 0.417 | 0.000 | 1.12 | 44,558 | 40,496 |
-| capped SO | 0.000 | 0.054 | 0.116 | 2.830 d | 3.527 d | 1.064 d | 0.864 d | 0.147 | 0.069 | 0.98 | 50,319 | 47,086 |
-| BPR without split | 0.693 | 0.372 | 0.456 | 7.475 d | 4.974 d | 1.089 d | 0.626 d | 0.693 | 0.000 | 1.39 | 44,138 | 18,483 |
+| Strategy | Planned overload share | Queued share (all) | (a) Queued at ports | (b) Waiting at canals | Waiting ships, ship-weighted | Avg wait of waiting ships | Avg travel time, all ships | Avg port time | M/G/1 wait (stable ports) | Unstable M/G/1 share | Own excess demand | Max offered V/C | CO2 (t) | EU ETS (USD) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| nearest | 0.810 | 0.474 | 0.434 | 0.040 | 0.644 | 9.867 d | 5.368 d | 1.094 d | 0.289 d | 0.810 | 0.000 | 1.58 | 16,987 | 32,847 |
+| score without BPR | 0.729 | 0.449 | 0.408 | 0.040 | 0.616 | 10.043 d | 5.380 d | 1.090 d | 0.179 d | 0.729 | 0.000 | 1.56 | 18,621 | 17,003 |
+| free-capacity split | 0.147 | 0.055 | 0.054 | 0.002 | 0.122 | 2.800 d | 3.930 d | 1.038 d | 0.313 d | 0.147 | 0.000 | 0.90 | 53,989 | 52,897 |
+| uncapped UE | 0.709 | 0.371 | 0.332 | 0.039 | 0.484 | 5.493 d | 4.112 d | 1.089 d | 1.023 d | 0.709 | 0.000 | 1.34 | 21,289 | 34,602 |
+| **capped UE (SupplyPulse)** | 0.000 | 0.093 | 0.054 | 0.039 | 0.221 | 5.152 d | 3.416 d | 1.065 d | 0.888 d | 0.147 | 0.069 | 0.98 | 31,087 | 47,263 |
+| uncapped SO | 0.417 | 0.190 | 0.166 | 0.025 | 0.295 | 3.717 d | 3.384 d | 1.073 d | 0.709 d | 0.417 | 0.000 | 1.12 | 32,571 | 40,496 |
+| capped SO | 0.000 | 0.078 | 0.054 | 0.025 | 0.180 | 3.701 d | 3.379 d | 1.064 d | 0.864 d | 0.147 | 0.069 | 0.98 | 38,331 | 47,086 |
+| BPR without split | 0.693 | 0.412 | 0.372 | 0.040 | 0.574 | 7.723 d | 4.882 d | 1.089 d | 0.626 d | 0.693 | 0.000 | 1.39 | 23,673 | 18,483 |
 
 **Run 2, gate off: 435,889 events, 1,466 distinct cases** (3,221 with the old label) (demand: 434,321 events PortWatch, 1,568 FALLBACK).
 
-| Strategy | Planned overload share | Queued share | Waiting ships, ship-weighted | Avg wait of waiting ships | Avg travel time, all ships | Avg port time | M/G/1 wait (stable ports) | Unstable M/G/1 share | Own excess demand | Max offered V/C | CO2 (t) | EU ETS (USD) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| nearest | 0.885 | 0.500 | 0.657 | 5.644 d | 4.401 d | 1.140 d | 0.255 d | 0.885 | 0.000 | 1.73 | 18,985 | 15,057 |
-| score without BPR | 0.729 | 0.412 | 0.521 | 5.267 d | 4.120 d | 1.078 d | 0.268 d | 0.729 | 0.000 | 1.55 | 20,916 | 9,173 |
-| free-capacity split | 0.146 | 0.046 | 0.098 | 1.515 d | 3.896 d | 1.029 d | 0.307 d | 0.146 | 0.000 | 0.90 | 30,500 | 27,782 |
-| uncapped UE | 0.719 | 0.347 | 0.416 | 2.577 d | 3.543 d | 1.078 d | 7.129 d | 0.719 | 0.000 | 1.36 | 21,580 | 16,219 |
-| **capped UE (SupplyPulse)** | 0.000 | 0.046 | 0.098 | 1.519 d | 3.465 d | 1.054 d | 0.928 d | 0.143 | 0.064 | 0.98 | 28,111 | 24,304 |
-| uncapped SO | 0.418 | 0.168 | 0.246 | 1.721 d | 3.303 d | 1.061 d | 0.822 d | 0.418 | 0.000 | 1.12 | 24,157 | 19,977 |
-| capped SO | 0.000 | 0.046 | 0.098 | 1.519 d | 3.466 d | 1.052 d | 0.889 d | 0.143 | 0.064 | 0.97 | 28,143 | 24,241 |
-| BPR without split | 0.682 | 0.372 | 0.484 | 3.921 d | 3.991 d | 1.076 d | 0.534 d | 0.682 | 0.000 | 1.39 | 23,112 | 10,542 |
+| Strategy | Planned overload share | Queued share (all) | (a) Queued at ports | (b) Waiting at canals | Waiting ships, ship-weighted | Avg wait of waiting ships | Avg travel time, all ships | Avg port time | M/G/1 wait (stable ports) | Unstable M/G/1 share | Own excess demand | Max offered V/C | CO2 (t) | EU ETS (USD) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| nearest | 0.836 | 0.507 | 0.456 | 0.051 | 0.677 | 5.064 d | 3.759 d | 1.084 d | 0.179 d | 0.836 | 0.000 | 1.60 | 7,793 | 15,057 |
+| score without BPR | 0.729 | 0.463 | 0.412 | 0.051 | 0.642 | 5.157 d | 3.787 d | 1.078 d | 0.268 d | 0.729 | 0.000 | 1.55 | 8,711 | 9,173 |
+| free-capacity split | 0.146 | 0.048 | 0.046 | 0.002 | 0.103 | 1.501 d | 3.823 d | 1.029 d | 0.307 d | 0.146 | 0.000 | 0.90 | 29,710 | 27,782 |
+| uncapped UE | 0.719 | 0.397 | 0.347 | 0.051 | 0.533 | 3.002 d | 3.208 d | 1.078 d | 7.129 d | 0.719 | 0.000 | 1.36 | 9,514 | 16,219 |
+| **capped UE (SupplyPulse)** | 0.000 | 0.097 | 0.046 | 0.051 | 0.216 | 3.143 d | 3.129 d | 1.054 d | 0.928 d | 0.143 | 0.064 | 0.98 | 16,046 | 24,304 |
+| uncapped SO | 0.418 | 0.216 | 0.168 | 0.048 | 0.349 | 2.270 d | 2.960 d | 1.061 d | 0.822 d | 0.418 | 0.000 | 1.12 | 13,465 | 19,977 |
+| capped SO | 0.000 | 0.094 | 0.046 | 0.048 | 0.201 | 2.574 d | 3.123 d | 1.052 d | 0.889 d | 0.143 | 0.064 | 0.97 | 17,451 | 24,241 |
+| BPR without split | 0.682 | 0.423 | 0.372 | 0.051 | 0.605 | 4.075 d | 3.658 d | 1.076 d | 0.534 d | 0.682 | 0.000 | 1.39 | 10,906 | 10,542 |
 
 **Gate split by severity** (development set, 435,889 events; severity = original `assign_severity` label since 8 Dec 2026):
 
@@ -351,34 +353,40 @@ events reach PROCEED) is not evidence of detection quality; detection is reporte
 
 **Sensitivity (SupplyPulse = capped UE, gate enforced):**
 
-| Run | File | Planned overload | Queued share | Avg wait of waiting ships | Avg travel time, all ships | M/G/1 wait | CO2 (t) | EU ETS (USD) |
-|---|---|---|---|---|---|---|---|---|
-| main (closure 1.0, p95, 1,500 nm, SCV 1.0, 1,027 kg/nm, 16.20 kn) | `gap_ablation.json.gz` | 0.000 | 0.0537 | 2.830 d | 3.526 d | 0.888 d | 50,277 | 47,263 |
-| closure share 0.5 | `gap_ablation_closure_0.5.json.gz` | 0.000 | 0.0002 | 1.897 d | 3.067 d | 1.288 d | 22,964 | 22,351 |
-| closure share 0.25 | `gap_ablation_closure_0.25.json.gz` | 0.000 | 0.0000 | 1.757 d | 2.799 d | 0.708 d | 10,082 | 8,361 |
-| capacity p90 | `gap_ablation_capacity_p90.json.gz` | 0.000 | 0.0785 | 3.477 d | 3.766 d | 6.371 d | 52,007 | 48,099 |
-| capacity p99 | `gap_ablation_capacity_p99.json.gz` | 0.000 | 0.0161 | 2.159 d | 3.230 d | 0.728 d | 47,964 | 45,445 |
-| radius 1,000 nm | `gap_ablation_radius_1000.json.gz` | 0.000 | 0.0834 | 4.015 d | 3.682 d | 0.877 d | 48,878 | 47,263 |
-| radius 2,000 nm | `gap_ablation_radius_2000.json.gz` | 0.000 | 0.0086 | 2.804 d | 3.487 d | 1.346 d | 52,909 | 48,544 |
-| Cs 0.2 (SCV 0.04) | `gap_ablation_scv_0.04.json.gz` | 0.000 | 0.0537 | 2.830 d | 3.526 d | 0.462 d | 50,277 | 47,263 |
-| Cs 0.114 (SCV 0.013) | `gap_ablation_scv_0.013.json.gz` | 0.000 | 0.0537 | 2.830 d | 3.526 d | 0.450 d | 50,277 | 47,263 |
-| CO2 597 kg/nm | `gap_ablation_co2_597.json.gz` | 0.000 | 0.0537 | 2.830 d | 3.526 d | 0.888 d | 29,226 | 27,474 |
-| speed 15.28 kn | `gap_ablation_speed_15.28.json.gz` | 0.000 | 0.0537 | 2.830 d | 3.666 d | 0.888 d | 50,276 | 47,261 |
+| Run | File | Planned overload | Queued share (all) | (a) at ports | (b) at canals | Avg wait of waiting ships | Avg travel time, all ships | M/G/1 wait | CO2 (t) | EU ETS (USD) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| main (closure 1.0, p95, 1,500 nm, SCV 1.0, 1,027 kg/nm, 16.20 kn) | `gap_ablation.json.gz` | 0.000 | 0.0927 | 0.0537 | 0.0389 | 5.152 d | 3.416 d | 0.888 d | 31,087 | 47,263 |
+| closure share 0.5 | `gap_ablation_closure_0.5.json.gz` | 0.000 | 0.0399 | 0.0002 | 0.0397 | 4.847 d | 2.841 d | 1.288 d | 13,009 | 22,351 |
+| closure share 0.25 | `gap_ablation_closure_0.25.json.gz` | 0.000 | 0.0399 | 0.0000 | 0.0399 | 3.264 d | 2.510 d | 0.708 d | 5,074 | 8,361 |
+| capacity p90 | `gap_ablation_capacity_p90.json.gz` | 0.000 | 0.1147 | 0.0785 | 0.0362 | 5.376 d | 3.693 d | 6.371 d | 34,248 | 48,099 |
+| capacity p99 | `gap_ablation_capacity_p99.json.gz` | 0.000 | 0.0553 | 0.0161 | 0.0393 | 4.917 d | 3.051 d | 0.728 d | 28,476 | 45,445 |
+| radius 1,000 nm | `gap_ablation_radius_1000.json.gz` | 0.000 | 0.1224 | 0.0834 | 0.0389 | 5.441 d | 3.572 d | 0.877 d | 29,688 | 47,263 |
+| radius 2,000 nm | `gap_ablation_radius_2000.json.gz` | 0.000 | 0.0475 | 0.0086 | 0.0389 | 6.261 d | 3.377 d | 1.346 d | 33,719 | 48,544 |
+| Cs 0.2 (SCV 0.04) | `gap_ablation_scv_0.04.json.gz` | 0.000 | 0.0927 | 0.0537 | 0.0389 | 5.152 d | 3.416 d | 0.462 d | 31,087 | 47,263 |
+| Cs 0.114 (SCV 0.013) | `gap_ablation_scv_0.013.json.gz` | 0.000 | 0.0927 | 0.0537 | 0.0389 | 5.152 d | 3.416 d | 0.450 d | 31,087 | 47,263 |
+| CO2 597 kg/nm | `gap_ablation_co2_597.json.gz` | 0.000 | 0.0927 | 0.0537 | 0.0389 | 5.152 d | 3.416 d | 0.888 d | 18,071 | 27,474 |
+| speed 15.28 kn | `gap_ablation_speed_15.28.json.gz` | 0.000 | 0.0928 | 0.0537 | 0.0390 | 5.169 d | 3.533 d | 0.888 d | 31,005 | 47,261 |
 
 Reading:
 - **Demand is much smaller than the severity rule assumed.** Over the gate-enforced events, the diverted ships fall from
   1.56 million to 0.59 million (−62%); at New York-New Jersey, the most frequent port (18% of events), from 429,450 to
   71,915. So waiting drops a lot compared with the previous run (SupplyPulse: 42.7% → 11.6% of ships waiting,
-  ship-weighted; travel time 5.520 → 3.526 d).
-- **SupplyPulse never overloads a port at allocation** (planned overload 0) and has the **lowest average travel time
-  over all ships with the gate enforced** (3.526 d; capped SO 3.527, uncapped SO 3.533, free-capacity split 3.982,
-  uncapped UE 4.222, single-port strategies 4.97–5.96 d). The uncapped SO is nearly as fast but sends 41.7% of ships
-  into ports above C_i and 16.6% wait.
-- **Gate off**, the uncapped SO is fastest (3.303 d) against SupplyPulse's 3.465 d, at a planned overload of 41.8%.
-- **Single-port strategies** (gate enforced) send 69–85% of ships above C_i, and 37–47% of ships wait, 7.5–10.9 days each.
-- **Closure share** matters most: at 0.5 almost nothing waits (0.02%) and travel time is 3.067 d; at 0.25, 2.799 d.
-  Then capacity percentile (p90: 7.8% queued; p99: 1.6%) and radius (1,000 nm: 8.3%; 2,000 nm: 0.9%).
-- **Cs changes only the M/G/1 wait**, CO2 597 kg/nm scales CO2 and ETS by 597/1,027, 15.28 kn adds 0.14 d.
+  ship-weighted; travel time 5.520 → 3.526 d; both figures from before the canal-wait option of 9 Dec).
+- **SupplyPulse never overloads a port at allocation** (planned overload 0), but with the canal-wait option it is
+  **not the fastest on average** with the gate enforced: capped SO 3.379 d and uncapped SO 3.384 d against
+  SupplyPulse's 3.416 d. The gap is on canal closures, where each ship weighs only its own wait (price of anarchy:
+  ratio 1.147 on the 38 canal cases, 0.9996 on the 668 port cases; "Canal closures: wait or divert"). Slower:
+  free-capacity split 3.930, uncapped UE 4.112, single-port strategies 4.88–5.38 d. The uncapped SO sends 41.7% of
+  ships into ports above C_i and 19.0% queue. (Before the canal-wait option SupplyPulse had the lowest average
+  travel time, 3.526 d; that statement no longer holds.)
+- **Gate off**, the uncapped SO is fastest (2.960 d) against SupplyPulse's 3.129 d (capped SO 3.123 d), at a planned
+  overload of 41.8%.
+- **Single-port strategies** (gate enforced) send 69–81% of ships above C_i, and 41–47% of ships queue, 7.7–10.0 days
+  each on average.
+- **Closure share** matters most at the ports: at 0.5 almost no ship queues at a port (0.02%) and travel time is
+  2.841 d; at 0.25, 2.510 d; about 4% of ships still wait at a closed canal in both. Then capacity percentile (p90:
+  7.9% queued at ports; p99: 1.6%) and radius (1,000 nm: 8.3%; 2,000 nm: 0.9%).
+- **Cs changes only the M/G/1 wait**, CO2 597 kg/nm scales CO2 and ETS by 597/1,027, 15.28 kn adds 0.12 d.
 - The **unstable M/G/1 share** of the capped plans (0.147) is not a planned overload: it comes from the waiting ships,
   which the evaluator adds to the arrivals at the ports that serve them.
 
@@ -401,10 +409,12 @@ The gate alone passes 13,272 events; only 103 of them have a shipping keyword. M
 hurricane 705, port 661, houthi 642, strait 534. These counts say nothing yet about precision: that comes from the
 held-out labels (experiments/labeling/README.md).
 
-**Sensitivity: gap ablation on the relevant events** (`gap_ablation_relevance_0.5.json.gz`, commit 1bfc81d, gate
-enforced, threshold 0.5: 50 events, 40 distinct cases). SupplyPulse (capped UE): planned overload 0.000, queued
-0.055, average travel time 3.536 d (main run 3.526 d); capped SO 3.537 d, uncapped SO 3.554 d (planned overload
-0.466), nearest port 6.605 d (planned overload 0.940). Same ranking as the main run, on far fewer events.
+**Sensitivity: gap ablation on the relevant events** (`gap_ablation_relevance_0.5.json.gz`, commit 4e2b4d0 with the
+canal-wait option, gate enforced, threshold 0.5: 50 events, 40 distinct cases). SupplyPulse (capped UE): planned
+overload 0.000, queued 0.095, average travel time 3.470 d (main run 3.416 d); capped SO 3.449 d, uncapped SO 3.466 d
+(planned overload 0.466), nearest port 6.277 d (planned overload 0.920). Same order as the main run (capped SO,
+uncapped SO, then SupplyPulse), on far fewer events. (Before the canal-wait option: 3.536 d, capped SO 3.537 d,
+uncapped SO 3.554 d, commit 1bfc81d.)
 
 ### Scenario sweep: the main rerouting result (8 Dec 2026, BUILD_PLAN 0 step 4)
 
