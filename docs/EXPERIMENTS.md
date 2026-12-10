@@ -1280,3 +1280,82 @@ runs; a run counts as done only under the current prompt template and parser.
 **Token budget.** Never above 180K tokens a day: the script stops before a run that would take the day's total
 (this experiment's runs that day plus tokens declared used elsewhere that day) past 175K. `--dry-run` prints the
 estimate without any call; the estimate is shown to Tanisha before each day's run.
+
+### LLM vs code decision: results (10 Dec 2026)
+
+`experiments/results/llm_vs_code_decision.json`: report at 18bec75 (clean); all 200 main runs from ff5e364 (clean),
+one prompt-template hash and one parser hash. Run over two days: 9 Dec 79 case-repeats, 10 Dec 21 (Groq total for
+the day stayed under 175K both days). The 4 pilot case-repeats are excluded (pilot rule: the rules changed after
+the pilot) and were rerun as main runs. 50 cases × 2 repeats per LLM arm. 95% CIs: case bootstrap (cases resampled
+with both repeats, 2,000 resamples, seed 42). Agreement and travel time are on valid plans only, n stated.
+Travel time = fair-evaluator travel time in days; "difference" = LLM minus reference, paired by case (> 0: the LLM's
+plan is slower).
+
+References (50 cases): code (fractional capped UE) 2.862 days [2.507, 3.272]; code (whole ships) 2.886 [2.521, 3.297].
+
+| | LLM alone | LLM + tool |
+|---|---|---|
+| Invalid rate (all 100 runs) | 0.030 [0.000, 0.080] (3) | 0.020 [0.000, 0.060] (2) |
+| Truncation rate | 0 of 100 | 0 of 100 |
+| Number-error rate (runs with a reason) | 0 of 99 | 1 of 98 (0.010 [0.000, 0.031]) |
+| Valid plans (n) | 97 | 98 |
+| Same top option as code | 0.938 [0.874, 0.990] | 0.969 [0.929, 1.000] |
+| Share of ships at the same options as code | 0.907 [0.869, 0.940] | 0.929 [0.898, 0.955] |
+| Same top option as code (whole ships) | 0.938 [0.874, 0.990] | 0.969 [0.929, 1.000] |
+| Share of ships, vs code (whole ships) | 0.931 [0.890, 0.965] | 0.956 [0.925, 0.981] |
+| Travel time (days) | 2.832 [2.482, 3.220] | 3.017 [2.569, 3.569] |
+| Difference vs code (days) | +0.033 [+0.020, +0.048] | +0.201 [+0.021, +0.549] |
+| Difference vs code (whole ships) (days) | +0.011 [−0.006, +0.025] | +0.181 [+0.007, +0.527] |
+
+Invalid plans (each counted as a failure):
+- LLM alone: P002-high-369-72-2023 repeat 1, wrong total (361 of 369 ships) and above 95% (14 ships to Laem Chabang,
+  room for 13); P002-high-369-72-2023 repeat 2, unknown option name; P044-medium-9-36-2021 repeat 1, broken JSON
+  (ship counts written as strings, "2").
+- LLM + tool: P044-medium-9-36-2021 repeats 1 and 2, broken JSON (ship counts written as strings). The parser was
+  not changed; these stay invalid in the main results.
+
+**Tool use (arm C).** Tool-call rate 0.41 [0.28, 0.53] (41 of 100 runs): critical 13 of 26 (0.50), high 10 of 26
+(0.38), medium 9 of 24 (0.38), low 9 of 24 (0.38).
+
+| Arm C | Tool called (41 runs, 41 valid) | Tool not called (59 runs, 57 valid) |
+|---|---|---|
+| Same top option as code | 1.000 [1.000, 1.000] | 0.947 [0.877, 1.000] |
+| Share of ships, vs code | 0.974 [0.966, 0.981] | 0.897 [0.846, 0.938] |
+| Share of ships, vs code (whole ships) | 1.000 [1.000, 1.000] | 0.925 [0.873, 0.966] |
+| Difference vs code (days) | +0.002 [−0.005, +0.008] | +0.344 [+0.039, +0.945] |
+| Difference vs code (whole ships) (days) | 0.000 [0.000, 0.000] | +0.312 [+0.013, +0.910] |
+
+When the LLM called the solver, it returned the solver's whole-ship plan unchanged in all 41 runs.
+
+**Repeat consistency** (cases whose two repeats were both valid): LLM alone 48 cases, same top option 46 (0.958),
+exactly the same plan 24 (0.500); LLM + tool 49 cases, same top option 46 (0.939), same plan 33 (0.673).
+Temperature 0.1 still gives different plans for the same case in about a third to a half of cases.
+
+**Tokens and cost** (per case-repeat, list prices, BUILD_PLAN 4a): LLM alone 805 tokens (input 616, of which cached
+131; output 189, of which reasoning 125), 1.0 call, USD 0.00016; LLM + tool 1,296 tokens (input 1,116, cached 233;
+output 180, reasoning 107), 1.4 calls, USD 0.00024. Totals over 100 case-repeats: 80,476 and 129,576 tokens;
+USD 0.016 and 0.024. The code arm uses 0 tokens.
+
+**Post-hoc check: numeric strings (descriptive, added after seeing the results, not pre-registered).** The saved
+answers were re-parsed accepting a ship count written as a numeric string ("2" as 2); no new Groq calls.
+- LLM alone: 1 run becomes valid; invalid rate 0.030 → 0.020 [0.000, 0.060]; same top option vs code 0.938 →
+  0.939; share vs code 0.907 → 0.908; share vs code (whole ships) 0.931 → 0.932; difference vs code (whole ships)
+  +0.011 → +0.010 days.
+- LLM + tool: 2 runs become valid; invalid rate 0.020 → 0.000; same top option 0.969 → 0.970; share vs code
+  0.929 → 0.930; share vs code (whole ships) 0.956 → 0.957; difference vs code (whole ships) +0.181 → +0.178 days.
+The format slip changes the invalid rate but not the agreement or travel-time results.
+
+**Descriptive notes (added after seeing the results, not pre-registered).**
+- One run dominates the arm C difference: P049-low-31-12-2020 (Panama Canal, 12 h closure), repeat 1, tool not
+  called: the LLM sent all 31 ships round Cape Horn instead of waiting for the canal, +16.1 days against the code
+  (whole ships), which waits. The other three runs of this case waited. Without that run, arm C's mean difference
+  vs code (whole ships) is +0.017 days (n 97). Median difference vs code (whole ships): 0.000 days in both arms.
+- Against code (whole ships), the LLM's plan was slower by more than 0.01 days in 22 of 97 valid runs (LLM alone)
+  and 13 of 98 (LLM + tool), and faster by more than 0.01 days in 2 and 0.
+
+**In short.** The LLM's plans were nearly always valid (97–98%) and usually picked the code's top option (94–97%),
+but they were never clearly better than the code: alone, the like-for-like difference against the code's
+whole-ship plan was +0.011 days [−0.006, +0.025]. When the LLM called the solver, it copied the solver's plan; it
+called the solver in only 41% of runs, and the largest single error (diverting round Cape Horn for a 12 h closure)
+came in a run where it did not. The repeats of one case disagreed on the exact plan in a third to a half of cases.
+The code gives the same plan every time, at 0 tokens.
