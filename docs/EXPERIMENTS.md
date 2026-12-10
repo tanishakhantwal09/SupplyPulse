@@ -1286,7 +1286,8 @@ estimate without any call; the estimate is shown to Tanisha before each day's ru
 `experiments/results/llm_vs_code_decision.json`: report at 18bec75 (clean); all 200 main runs from ff5e364 (clean),
 one prompt-template hash and one parser hash. Run over two days: 9 Dec 79 case-repeats, 10 Dec 21 (Groq total for
 the day stayed under 175K both days). The 4 pilot case-repeats are excluded (pilot rule: the rules changed after
-the pilot) and were rerun as main runs. 50 cases × 2 repeats per LLM arm. 95% CIs: case bootstrap (cases resampled
+the pilot) and were rerun as main runs. 50 closure scenarios drawn from development events × 2 repeats per
+LLM arm. 95% CIs: case bootstrap (cases resampled
 with both repeats, 2,000 resamples, seed 42). Agreement and travel time are on valid plans only, n stated.
 Travel time = fair-evaluator travel time in days; "difference" = LLM minus reference, paired by case (> 0: the LLM's
 plan is slower).
@@ -1306,6 +1307,27 @@ References (50 cases): code (fractional capped UE) 2.862 days [2.507, 3.272]; co
 | Travel time (days) | 2.832 [2.482, 3.220] | 3.017 [2.569, 3.569] |
 | Difference vs code (days) | +0.033 [+0.020, +0.048] | +0.201 [+0.021, +0.549] |
 | Difference vs code (whole ships) (days) | +0.011 [−0.006, +0.025] | +0.181 [+0.007, +0.527] |
+
+Descriptive, added after seeing the results (not pre-registered), next to each mean above: the median, the single
+worst run, and the mean without the one Panama Cape Horn run (P049-low-31-12-2020, arm C, repeat 1; see the notes
+below), with its CI and n. Computed from the archived raw answers (`experiments/results/raw/`), no reruns. The
+Panama run is in arm C only, so the LLM-alone column is the same with or without it. For the yes/no rows the median
+is 1 and the worst run is 0 in both arms.
+
+| | LLM alone: median / worst / without Panama | LLM + tool: median / worst / without Panama |
+|---|---|---|
+| Invalid rate | – / – / 0.030 [0.000, 0.080] (n 100) | – / – / 0.020 [0.000, 0.061] (n 99) |
+| Same top option as code | – / – / 0.938 [0.874, 0.990] (n 97) | – / – / 0.979 [0.948, 1.000] (n 97) |
+| Share of ships, vs code | 0.964 / 0.368 / 0.907 [0.869, 0.940] | 0.973 / 0.000 / 0.939 [0.914, 0.961] |
+| Share of ships, vs code (whole ships) | 1.000 / 0.368 / 0.931 [0.890, 0.965] | 1.000 / 0.000 / 0.966 [0.942, 0.986] |
+| Travel time (days) | 2.568 / 8.482 / 2.832 [2.482, 3.220] | 2.589 / 19.249 / 2.850 [2.494, 3.240] |
+| Difference vs code (days) | +0.007 / +0.422 / +0.033 [+0.020, +0.048] | +0.007 / +16.114 / +0.037 [+0.017, +0.063] |
+| Difference vs code (whole ships) (days) | 0.000 / +0.224 / +0.011 [−0.006, +0.025] | 0.000 / +16.114 / +0.017 [+0.005, +0.033] |
+
+Single worst difference per arm: LLM alone +0.422 days vs code (P043-high-13-72-2022, repeat 1) and +0.224 days
+vs code (whole ships) (P012-low-19-12-2026, both repeats: 13 of 19 ships to Singapore); LLM + tool +16.114 days
+vs both references (the Panama Cape Horn run). The worst travel time for LLM alone (8.482 days) is a case where
+the code's own travel time is also high (P036-low, most ships held at anchorage); it is not a large difference.
 
 Invalid plans (each counted as a failure):
 - LLM alone: P002-high-369-72-2023 repeat 1, wrong total (361 of 369 ships) and above 95% (14 ships to Laem Chabang,
@@ -1353,9 +1375,10 @@ The format slip changes the invalid rate but not the agreement or travel-time re
 - Against code (whole ships), the LLM's plan was slower by more than 0.01 days in 22 of 97 valid runs (LLM alone)
   and 13 of 98 (LLM + tool), and faster by more than 0.01 days in 2 and 0.
 
-**In short.** The LLM's plans were nearly always valid (97–98%) and usually picked the code's top option (94–97%),
-but they were never clearly better than the code: alone, the like-for-like difference against the code's
-whole-ship plan was +0.011 days [−0.006, +0.025]. When the LLM called the solver, it copied the solver's plan; it
-called the solver in only 41% of runs, and the largest single error (diverting round Cape Horn for a 12 h closure)
-came in a run where it did not. The repeats of one case disagreed on the exact plan in a third to a half of cases.
-The code gives the same plan every time, at 0 tokens.
+**In short.** The LLM's plans were nearly always valid (97–98%) and usually picked the code's top option (94–97%).
+LLM alone against the code (whole ships), like for like: not distinguishable on average (+0.011 days, CI −0.006
+to +0.025, crosses 0), less consistent across repeats (the same plan in 24 of 48 cases; the code gives the same
+plan every time), with occasional large errors (up to +0.224 days in one case). With the solver as a tool, the
+LLM copied the solver's plan whenever it called it, but it called it in only 41% of runs, and the largest single
+error (diverting round Cape Horn for a 12 h closure, +16.1 days) came in a run where it did not. The code does
+this at 0 tokens.
