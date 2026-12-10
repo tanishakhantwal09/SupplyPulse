@@ -15,9 +15,9 @@
       }
     }
   },
-  "make_figures_commit": "836009a",
+  "make_figures_commit": "d389e48",
   "outputs": {
-    "captions_836009a.md": {
+    "captions_d389e48.md": {
       "item": "Captions",
       "sources": [
         "case_study_E1.json",
@@ -91,14 +91,26 @@
         "gap_ablation_gate_off.json.gz"
       ]
     },
-    "table1_llm_vs_code_6548d66.tex": {
+    "sun_validation_text_c012d19.md": {
+      "item": "Text: Sun et al. validation",
+      "sources": [
+        "validation_sun2026.json"
+      ]
+    },
+    "table1_scenario_sweep_4e2b4d0.tex": {
       "item": "Table I",
+      "sources": [
+        "scenario_sweep.json.gz"
+      ]
+    },
+    "table2_llm_vs_code_6548d66.tex": {
+      "item": "Table II",
       "sources": [
         "llm_vs_code_decision.json"
       ]
     },
-    "table2_case_studies_ca6733a-633c011-4fbdef7-33a477a.tex": {
-      "item": "Table II",
+    "table3_case_studies_ca6733a-633c011-4fbdef7-33a477a.tex": {
+      "item": "Table III",
       "sources": [
         "case_study_E1.json",
         "case_study_E2.json",
@@ -107,13 +119,7 @@
         "case_study_E4.json"
       ]
     },
-    "table3_sun_validation_c012d19.tex": {
-      "item": "Table III",
-      "sources": [
-        "validation_sun2026.json"
-      ]
-    },
-    "table4_detection_placeholder_836009a.tex": {
+    "table4_detection_placeholder_d389e48.tex": {
       "item": "Table IV",
       "sources": []
     },
